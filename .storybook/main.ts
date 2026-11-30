@@ -1,5 +1,6 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import { jsxInJsPlugin } from '../jsx-in-js-plugin.js';
+import { idleStoriesPlugin } from '../storybook-idle-stories-plugin.js';
 
 const config: StorybookConfig = {
   core: {
@@ -30,7 +31,7 @@ const config: StorybookConfig = {
     config.base = process.env.STORYBOOK_PUBLIC === 'true'
       ? './'
       : configType === 'PRODUCTION' ? '/crm-design-system/' : '/';
-    config.plugins = [...(config.plugins ?? []), jsxInJsPlugin()];
+    config.plugins = [...(config.plugins ?? []), idleStoriesPlugin(), jsxInJsPlugin()];
     // Tell Rolldown's dep scanner that .js files contain JSX
     const existingRolldown = (config.optimizeDeps as any)?.rolldownOptions ?? {};
     (config.optimizeDeps as any) = {

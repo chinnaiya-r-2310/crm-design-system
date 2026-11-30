@@ -413,8 +413,20 @@ async function checkPatternReorder(canvasElement: HTMLElement) {
   await expect(numbers()).toEqual(['4', '1', '2', '3', '5', '6', '7']);
   const operator = tokens.getAllByRole('button', { name: /Toggle pattern operator/ })[0];
   await expect(operator).toHaveTextContent('AND');
+  const patternList = editor.querySelector('.dragger')!;
+  const followingSyntax = Array.from(patternList.children).filter(element =>
+    element.compareDocumentPosition(operator) & Node.DOCUMENT_POSITION_PRECEDING
+    && !element.hasAttribute('data-item')
+    && element.textContent?.trim()
+  );
+  await expect(followingSyntax.length).toBeGreaterThan(0);
   await userEvent.click(operator);
   await expect(operator).toHaveTextContent('OR');
+  // Operators and bracket groups glide with the numbers when AND/OR changes width.
+  for (const syntax of followingSyntax) {
+    await expect(view.getComputedStyle(syntax).transitionProperty).toBe('transform');
+    await expect(view.getComputedStyle(syntax).transitionDuration).toBe('0.22s');
+  }
   await userEvent.click(operator);
   await expect(operator).toHaveTextContent('AND');
   fourth.focus();

@@ -43,8 +43,13 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
   // Layout offsets (not bounding rects) are used so an entity mid-glide is measured where it belongs.
   useLayoutEffect(() => {
     const next = new Map();
-    containerRef.current?.querySelectorAll('[data-item]').forEach(el => {
-      const id = el.dataset.item ?? '';
+    const elements = renderBeforeItem || renderAfterItems
+      ? Array.from(containerRef.current?.children ?? [])
+      : containerRef.current?.querySelectorAll('[data-item]');
+    elements?.forEach(el => {
+      // Syntax rendered between items also moves when its content changes width.
+      // Track those nodes by identity without making them draggable items.
+      const id = el.hasAttribute('data-item') ? el.dataset.item : el;
       const top = horizontal ? el.offsetLeft : el.offsetTop;
       next.set(id, top);
       const previous = positions.current.get(id);
