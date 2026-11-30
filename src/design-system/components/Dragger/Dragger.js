@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon/Icon';
 import './Dragger.css';
 
@@ -22,7 +22,8 @@ import './Dragger.css';
      dragHandleOnly — start dragging only from the grip or a custom data-drag-handle
    ─────────────────────────────────────────────────────────────────────────────── */
 
-export function Dragger({ items, onChange, gripperOnHover = false, renderItem, dragHandleOnly = false, onDragStart, onDragEnd, onDragPositionChange }) {
+export function Dragger({ items, onChange, gripperOnHover = false, renderItem, dragHandleOnly = false, onDragStart, onDragEnd, onDragPositionChange, orientation = 'vertical', renderBeforeItem, renderAfterItems, dragPreviewClassName = '', freeDragPreview = false }) {
+  const horizontal = orientation === 'horizontal';
   const [dragging, setDragging] = useState(null);
   const [highlighted, setHighlighted] = useState(null);
   const containerRef = useRef(null);
@@ -44,12 +45,12 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     const next = new Map();
     containerRef.current?.querySelectorAll('[data-item]').forEach(el => {
       const id = el.dataset.item ?? '';
-      const top = el.offsetTop;
+      const top = horizontal ? el.offsetLeft : el.offsetTop;
       next.set(id, top);
       const previous = positions.current.get(id);
       if (previous !== undefined && previous !== top) {
         el.style.transition = 'none';
-        el.style.transform = `translateY(${previous - top}px)`;
+        el.style.transform = `${horizontal ? 'translateX' : 'translateY'}(${previous - top}px)`;
         void el.offsetHeight;
         el.style.transition = 'transform 220ms ease';
         el.style.transform = '';
@@ -82,26 +83,26 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     if (latest.current.items.length < 2 || event.button !== 0) return;
     const source = event.currentTarget;
     if (dragHandleOnly && !event.target.closest('.dragger-grip, [data-drag-handle]')) return;
-    const startY = event.clientY;
+    const startY = horizontal ? event.clientX : event.clientY;
     const disarm = () => {
       window.removeEventListener('pointermove', arm);
       window.removeEventListener('pointerup', disarm);
     };
     const arm = moveEvent => {
-      if (Math.abs(moveEvent.clientY - startY) < DRAG_THRESHOLD) return;
+      if (Math.abs((horizontal ? moveEvent.clientX : moveEvent.clientY) - startY) < DRAG_THRESHOLD) return;
       disarm();
-      beginDrag(source, item, startY);
+      beginDrag(source, item, startY, event.clientY);
     };
     window.addEventListener('pointermove', arm);
     window.addEventListener('pointerup', disarm);
   };
 
-  const beginDrag = (source, item, startY) => {
+  const beginDrag = (source, item, startY, pointerY) => {
     onDragStart?.(item);
     const rect = source.getBoundingClientRect();
 
     const ghost = document.createElement('div');
-    ghost.className = 'dragger-ghost';
+    ghost.className = `dragger-ghost${dragPreviewClassName ? ` ${dragPreviewClassName}` : ''}`;
     ghost.style.left = `${rect.left}px`;
     ghost.style.top = `${rect.top}px`;
     ghost.style.width = `${rect.width}px`;
@@ -133,15 +134,19 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     const move = (moveEvent) => {
       const drag = dragRef.current;
       if (!drag) return;
-      drag.ghost.style.transform = `translateY(${moveEvent.clientY - drag.startY}px)`;
+      drag.ghost.style.transform = horizontal && freeDragPreview
+        ? `translate(${moveEvent.clientX - drag.startY}px, ${moveEvent.clientY - pointerY}px)`
+        : `${horizontal ? 'translateX' : 'translateY'}(${(horizontal ? moveEvent.clientX : moveEvent.clientY) - drag.startY}px)`;
       const { items: current, onChange: notify } = latest.current;
       const container = containerRef.current;
       if (!container) return;
-      const pointer = moveEvent.clientY - container.getBoundingClientRect().top + container.scrollTop;
+      const pointer = horizontal
+        ? moveEvent.clientX - container.getBoundingClientRect().left + container.scrollLeft
+        : moveEvent.clientY - container.getBoundingClientRect().top + container.scrollTop;
       const others = current.filter(id => id !== drag.id);
       const midpoints = others.map(id => {
         const el = container.querySelector(`[data-item="${CSS.escape(id)}"]`);
-        return el ? el.offsetTop + el.offsetHeight / 2 : Infinity;
+        return el ? (horizontal ? el.offsetLeft + el.offsetWidth / 2 : el.offsetTop + el.offsetHeight / 2) : Infinity;
       });
       const slotIndex = midpoints.filter(middle => pointer > middle).length;
       onDragPositionChange?.(slotIndex, drag.ghost);
@@ -166,8 +171,10 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
   };
 
   return (
-    <div ref={containerRef} className="dragger">
-      {items.map(item => (
+    <div ref={containerRef} className={`dragger${horizontal ? ' dragger--horizontal' : ''}`}>
+      {items.map((item, index) => (
+        <Fragment key={item}>
+        {renderBeforeItem?.(item, index)}
         <div
           key={item}
           data-item={item}
@@ -181,7 +188,9 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
           )}
           {renderItem ? renderItem(item) : <span>{item}</span>}
         </div>
+        </Fragment>
       ))}
+      {renderAfterItems?.()}
     </div>
   );
 }

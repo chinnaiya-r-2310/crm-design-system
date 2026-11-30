@@ -5,6 +5,11 @@
   gap: 12px;
 }
 
+.dragger--horizontal {
+  flex-direction: row;
+  width: max-content;
+}
+
 .dragger-grip {
   display: inline-flex;
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { MessageBox } from './MessageBox';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const STAGE: React.CSSProperties = {
   position: 'fixed',
@@ -109,6 +110,24 @@ export const WithTitle: Story = {
 
 export const AllVariants: Story = {
   name: 'All Variants',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const view = canvasElement.ownerDocument.defaultView!;
+    for (const alert of canvas.getAllByRole('status')) {
+      await expect(view.getComputedStyle(alert).animationName).toBe(
+        view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'message-box-enter',
+      );
+      const close = within(alert).getByRole('button', { name: 'Dismiss' });
+      const bounds = close.getBoundingClientRect();
+      await expect(bounds.width).toBe(bounds.height);
+      await userEvent.hover(close);
+      await expect(view.getComputedStyle(close).borderRadius).toBe('50%');
+      await userEvent.unhover(close);
+      close.focus();
+      await expect(close).toHaveFocus();
+      await waitFor(() => expect(view.getComputedStyle(close).backgroundColor).toBe('rgb(237, 240, 249)'));
+    }
+  },
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 440 }}>
       <MessageBox variant="success" message="You have successfully created the account." onClose={() => {}} />

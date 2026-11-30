@@ -454,13 +454,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 9999;
-  pointer-events: none;
-  animation: toastFadeIn 200ms ease forwards;
-}
-
-@keyframes toastFadeIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  pointer-events: auto;
 }
 
 /* ── Criteria Pattern section — label and value in the same row ────────────── */
@@ -540,6 +534,126 @@
 }
 
 .criteria-builder-pattern-cancel-btn:hover { background: var(--ds-bg-scale-bg2, #F5F6FA); }
+
+/* An always-open input surface with draggable references and link operators. */
+.criteria-builder-pattern-token-input {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: calc(var(--ds-line-height-base) / 5);
+  padding: calc(var(--ds-line-height-base) / 5);
+  background: var(--ds-bg-common-white);
+}
+
+.criteria-builder-pattern-token-input:focus-within {
+  border-color: var(--ds-text-link);
+}
+
+.criteria-builder-pattern-drop-group {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--ds-line-height-base) / 5);
+  bottom: calc(var(--ds-line-height-base) / 5);
+  background: var(--ds-bg-scale-bg3);
+  border-radius: calc(var(--ds-line-height-base) / 5);
+  pointer-events: none;
+}
+
+.criteria-builder-pattern-token-input .dragger {
+  align-items: center;
+  gap: calc(var(--ds-line-height-base) / 10);
+  white-space: pre;
+}
+
+.criteria-builder-pattern-token-input .dragger-item {
+  padding: 0;
+  gap: calc(var(--ds-line-height-base) / 10);
+  white-space: pre;
+  cursor: default;
+  touch-action: auto;
+}
+
+.criteria-builder-pattern-token-input .dragger-grip {
+  display: none;
+}
+
+.criteria-builder-pattern-number,
+.criteria-builder-pattern-operator {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--ds-text-base);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.criteria-builder-pattern-number {
+  min-width: var(--ds-line-height-base);
+  min-height: var(--ds-line-height-base);
+  cursor: grab;
+  touch-action: none;
+}
+
+.criteria-builder-pattern-operator {
+  color: var(--ds-text-link);
+  cursor: pointer;
+}
+
+.criteria-builder-pattern-number:focus-visible,
+.criteria-builder-pattern-operator:focus-visible {
+  outline: 1px solid var(--ds-text-link);
+}
+
+/* Pattern numbers lift independently; operators and matching brackets stay put. */
+.criteria-builder-pattern-number {
+  border-radius: calc(var(--ds-line-height-base) / 5);
+}
+
+.criteria-builder-pattern-number:hover,
+.criteria-builder-pattern-number:focus-visible {
+  background: var(--ds-text-icon-bg-hover);
+}
+
+.criteria-builder-pattern-token-input .dragger-item--placeholder {
+  background: var(--ds-bg-scale-bg4);
+  border-radius: calc(var(--ds-line-height-base) / 5);
+  outline: 1px dashed var(--ds-icon-primary-greenish-cyan);
+}
+
+.criteria-builder-pattern-token-input .dragger-item--placeholder > .criteria-builder-pattern-number {
+  visibility: hidden;
+}
+
+.criteria-builder-pattern-token-input .dragger-item--highlight {
+  background: var(--ds-icon-bg-orange-yellow);
+  border-radius: calc(var(--ds-line-height-base) / 5);
+}
+
+.dragger-ghost.criteria-builder-pattern-ghost {
+  background: var(--ds-neutral-pastel1);
+  box-shadow: none;
+  border-radius: calc(var(--ds-line-height-base) / 5);
+}
+
+.criteria-builder-pattern-ghost .dragger-grip {
+  display: none;
+}
+
+.criteria-builder-pattern-ghost .criteria-builder-pattern-number {
+  color: var(--ds-text-base);
+  background: transparent;
+  cursor: grabbing;
+}
+
+.criteria-builder-pattern-bracket[data-bracket-color="0"] { color: var(--ds-icon-primary-orange); }
+.criteria-builder-pattern-bracket[data-bracket-color="1"] { color: var(--ds-icon-primary-green); }
+.criteria-builder-pattern-bracket[data-bracket-color="2"] { color: var(--ds-icon-primary-blue-purple); }
+.criteria-builder-pattern-bracket[data-bracket-color="3"] { color: var(--ds-text-link); }
+.criteria-builder-pattern-bracket[data-bracket-color="4"] { color: var(--ds-icon-primary-purple); }
+.criteria-builder-pattern-bracket[data-bracket-color="5"] { color: var(--ds-icon-primary-negative-red); }
 
 /* Pattern view mode — fills the right side of the .criteria-builder-pattern row */
 .criteria-builder-pattern-view {

@@ -244,10 +244,12 @@ function Interactive({
   initialRows,
   initialPattern,
   reorderable = false,
+  patternReorderable = false,
 }: {
   initialRows: CriteriaRow[];
   initialPattern: string;
   reorderable?: boolean;
+  patternReorderable?: boolean;
 }) {
   const [rows, setRows] = useState<CriteriaRow[]>(initialRows);
   const [pattern, setPattern] = useState(initialPattern);
@@ -258,6 +260,7 @@ function Interactive({
         rows={rows}
         pattern={pattern}
         reorderable={reorderable}
+        patternReorderable={patternReorderable}
         fieldOptions={FIELD_OPTIONS}
         getOperatorOptions={getOperatorOptions}
         getDefaultOperator={getDefaultOperator}
@@ -284,7 +287,164 @@ export const Default: Story = {
       initialPattern="( ( ( 1 and 2 ) or 3 ) and 4 )"
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const message = 'Save the pattern before changing criteria.';
+    const add = canvas.getByRole('button', { name: 'Add row' });
+    const remove = () => canvas.getAllByRole('button', { name: 'Remove row' });
+    const expectLocked = async () => {
+      await userEvent.click(add);
+      await expect(page.getByRole('status')).toHaveTextContent(message);
+      await expect(remove()).toHaveLength(4);
+      await userEvent.click(page.getByRole('button', { name: 'Dismiss' }));
+      await userEvent.click(remove()[0]);
+      await expect(page.getByRole('status')).toHaveTextContent(message);
+      await expect(remove()).toHaveLength(4);
+    };
+    const expectUnlocked = async () => {
+      await expect(page.queryByText(message)).not.toBeInTheDocument();
+      await expect(add).toBeEnabled();
+      for (const button of remove()) await expect(button).toBeEnabled();
+    };
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+    await expect(page.queryByText(message)).not.toBeInTheDocument();
+    await expectLocked();
+    await userEvent.click(page.getByRole('button', { name: 'Dismiss' }));
+    await expect(page.queryByText(message)).not.toBeInTheDocument();
+    await expectLocked();
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+    await expect(page.queryByText(message)).not.toBeInTheDocument();
+    await expectLocked();
+    await waitFor(() => expect(page.queryByText(message)).not.toBeInTheDocument(), { timeout: 3500 });
+    await expectLocked();
+    const input = canvas.getByRole('textbox', { name: 'Criteria pattern' });
+    await userEvent.clear(input);
+    await userEvent.type(input, '1 and');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save pattern' }));
+    await expectLocked();
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await expectUnlocked();
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+    await expectLocked();
+    await userEvent.click(canvas.getByRole('button', { name: 'Save pattern' }));
+    await expectUnlocked();
+    await userEvent.click(add);
+    await expect(remove()).toHaveLength(5);
+    await userEvent.click(remove()[4]);
+    await expect(remove()).toHaveLength(4);
+  },
 };
+
+async function checkPatternReorder(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+  const editor = canvas.getByRole('group', { name: 'Criteria pattern editor' });
+  const tokens = within(editor);
+  const numbers = () => Array.from(editor.querySelectorAll('.criteria-builder-pattern-number')).map(button => button.textContent);
+  const fields = () => Array.from(canvasElement.querySelectorAll('.criteria-builder-row .dropdown-root')).map(field => field.textContent);
+  const initialFields = fields();
+  const rowHandle = canvas.getByRole('button', { name: 'Reorder criterion 1' });
+  await expect(rowHandle).toBeDisabled();
+  await expect(rowHandle).not.toHaveAttribute('data-drag-handle');
+  rowHandle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  const handleBox = rowHandle.getBoundingClientRect();
+  rowHandle.dispatchEvent(new PointerEvent('pointerdown', {
+    bubbles: true, button: 0, clientX: handleBox.x + 5, clientY: handleBox.y + 5,
+  }));
+  canvasElement.ownerDocument.defaultView!.dispatchEvent(new PointerEvent('pointermove', { clientY: handleBox.y + 30 }));
+  await expect(canvasElement.ownerDocument.querySelector('.dragger-ghost')).toBeNull();
+  canvasElement.ownerDocument.defaultView!.dispatchEvent(new PointerEvent('pointerup'));
+  await expect(fields()).toEqual(initialFields);
+  await expect(canvas.getAllByRole('button', { name: 'Remove row' })).toHaveLength(7);
+  await expect(numbers()).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  const fourth = tokens.getByRole('button', { name: 'Move criterion 4 in pattern' });
+  fourth.focus();
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+  await expect(numbers()).toEqual(['4', '1', '2', '3', '5', '6', '7']);
+  await expect(fields()).toEqual(initialFields);
+  // Pointer dragging uses the same horizontal ordering as the keyboard.
+  const view = canvasElement.ownerDocument.defaultView!;
+  const pointerFrom = fourth.getBoundingClientRect();
+  fourth.dispatchEvent(new PointerEvent('pointerdown', {
+    bubbles: true, button: 0, clientX: pointerFrom.x + 5, clientY: pointerFrom.y + 5,
+  }));
+  view.dispatchEvent(new PointerEvent('pointermove', { clientX: pointerFrom.x + 11, clientY: pointerFrom.y + 5 }));
+  await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.dragger-ghost')).not.toBeNull());
+  // The destination's innermost bracketed group highlights while hovering.
+  const second = tokens.getByRole('button', { name: 'Move criterion 2 in pattern' }).getBoundingClientRect();
+  view.dispatchEvent(new PointerEvent('pointermove', { clientX: second.left, clientY: second.y + 5 }));
+  await waitFor(() => expect(editor.querySelector('.criteria-builder-pattern-drop-group')).not.toBeNull());
+  const groupHighlight = editor.querySelector('.criteria-builder-pattern-drop-group')!;
+  const highlightBounds = groupHighlight.getBoundingClientRect();
+  await expect(highlightBounds.width).toBeGreaterThan(0);
+  await expect(view.getComputedStyle(groupHighlight).pointerEvents).toBe('none');
+  await expect(view.getComputedStyle(groupHighlight).backgroundColor).toBe('rgb(248, 250, 255)');
+  const last = tokens.getByRole('button', { name: 'Move criterion 7 in pattern' }).getBoundingClientRect();
+  view.dispatchEvent(new PointerEvent('pointermove', { clientX: last.right + 10, clientY: last.y + 5 }));
+  await waitFor(() => expect(numbers()).toEqual(['1', '2', '3', '5', '6', '7', '4']));
+  await expect(editor.querySelector('.criteria-builder-pattern-drop-group')).toBeNull();
+  const preview = canvasElement.ownerDocument.querySelector('.criteria-builder-pattern-ghost')!;
+  await expect(preview).toHaveTextContent('4');
+  await expect(view.getComputedStyle(preview).backgroundColor).toBe('rgb(218, 245, 247)');
+  const placeholder = editor.querySelector('.dragger-item--placeholder')!;
+  await expect(placeholder).not.toBeNull();
+  await expect(view.getComputedStyle(placeholder).outlineStyle).toBe('dashed');
+  await expect(placeholder.querySelector('.criteria-builder-pattern-number')).not.toBeVisible();
+  await expect(placeholder.getBoundingClientRect().width).toBe(preview.getBoundingClientRect().width);
+  await expect(placeholder.getBoundingClientRect().height).toBe(preview.getBoundingClientRect().height);
+  // Resolve token colors through the browser rather than duplicating their values.
+  const colorProbe = canvasElement.ownerDocument.createElement('span');
+  editor.appendChild(colorProbe);
+  colorProbe.style.color = 'var(--ds-bg-scale-bg4)';
+  await expect(view.getComputedStyle(placeholder).backgroundColor).toBe(view.getComputedStyle(colorProbe).color);
+  view.dispatchEvent(new PointerEvent('pointerup'));
+  await waitFor(() => expect(editor.querySelector('.dragger-item--placeholder')).toBeNull());
+  const dropped = editor.querySelector('.dragger-item--highlight')!;
+  await expect(dropped).toHaveTextContent('4');
+  colorProbe.style.color = 'var(--ds-icon-bg-orange-yellow)';
+  await waitFor(() => expect(view.getComputedStyle(dropped).backgroundColor).toBe(view.getComputedStyle(colorProbe).color));
+  await waitFor(() => expect(editor.querySelector('.dragger-item--highlight')).toBeNull(), { timeout: 3000 });
+  colorProbe.remove();
+  await expect(fields()).toEqual(initialFields);
+  fourth.focus();
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+  await expect(numbers()).toEqual(['4', '1', '2', '3', '5', '6', '7']);
+  const operator = tokens.getAllByRole('button', { name: /Toggle pattern operator/ })[0];
+  await expect(operator).toHaveTextContent('AND');
+  await userEvent.click(operator);
+  await expect(operator).toHaveTextContent('OR');
+  await userEvent.click(operator);
+  await expect(operator).toHaveTextContent('AND');
+  fourth.focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+  await expect(numbers()).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  await userEvent.click(canvas.getByRole('button', { name: 'Add row' }));
+  await expect(canvas.getAllByRole('button', { name: 'Remove row' })).toHaveLength(7);
+  const page = within(canvasElement.ownerDocument.body);
+  await expect(page.getByRole('status')).toHaveTextContent('Save the pattern before changing criteria.');
+  await userEvent.click(page.getByRole('button', { name: 'Dismiss' }));
+  const brackets = editor.querySelectorAll('.criteria-builder-pattern-bracket');
+  await expect(brackets.length).toBeGreaterThan(0);
+  await expect(brackets[0].getAttribute('data-bracket-color')).toBe(
+    brackets[brackets.length - 1].getAttribute('data-bracket-color')
+  );
+  // Cancel discards token edits and Save explicitly commits them.
+  await userEvent.click(tokens.getAllByRole('button', { name: /Toggle pattern operator/ })[0]);
+  await userEvent.click(canvas.getByRole('button', { name: 'Cancel', exact: true }));
+  await expect(canvas.queryByRole('group', { name: 'Criteria pattern editor' })).not.toBeInTheDocument();
+  await expect(rowHandle).toBeEnabled();
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+  await expect(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]).toHaveTextContent('AND');
+  await userEvent.click(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]);
+  await userEvent.click(canvas.getByRole('button', { name: 'Save pattern' }));
+  await expect(canvasElement.querySelector('.criteria-builder-pattern-text')).toHaveTextContent('1 or 2');
+  await expect(rowHandle).toBeEnabled();
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+  await expect(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]).toHaveTextContent('OR');
+  await userEvent.click(canvas.getByRole('button', { name: 'Cancel', exact: true }));
+}
 
 /** Reorder rows while preserving custom pattern grouping and criterion references. */
 export const WithReorder: Story = {
@@ -308,6 +468,7 @@ export const WithReorder: Story = {
   render: () => (
     <Interactive
       reorderable
+      patternReorderable
       initialRows={[
         ...DEFAULT_ROWS,
         { id: 'r5', field: 'company', operator: 'contains', value: 'Zylker', type: 'text', connector: 'AND' },
@@ -318,6 +479,9 @@ export const WithReorder: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    // Exercise reordering in automated tests, not when someone opens the demo.
+    if (import.meta.env.MODE !== 'test') return;
+
     const canvas = within(canvasElement);
     const pattern = () => canvasElement.querySelector('.criteria-builder-pattern-text');
     const fields = () => Array.from(canvasElement.querySelectorAll('.criteria-builder-row .dropdown-root'))
@@ -540,15 +704,14 @@ export const WithReorder: Story = {
     canvas.getByRole('button', { name: 'Reorder criterion 1' }).focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
     await expect(fields()).toEqual(initialFields);
-    // Custom grouping survives a move rather than being regenerated.
-    await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
-    const input = canvas.getByRole('textbox', { name: 'Criteria pattern' });
-    await userEvent.clear(input);
-    await userEvent.type(input, '( 1 or 3 ) and ( 2 or 4 ) and 5 and 6 and 7');
-    await userEvent.click(canvas.getByRole('button', { name: 'Save pattern' }));
+    await checkPatternReorder(canvasElement);
+    // Row reordering resumes after saving and remaps the saved token pattern.
+    const savedPattern = pattern()!.textContent!;
     canvas.getByRole('button', { name: 'Reorder criterion 4' }).focus();
     await userEvent.keyboard('{ArrowUp}');
-    await expect(pattern()).toHaveTextContent('( 1 or 4 ) and ( 2 or 3 ) and 5 and 6 and 7');
+    await expect(pattern()).toHaveTextContent(savedPattern.replace(/\d+/g, number =>
+      number === '3' ? '4' : number === '4' ? '3' : number));
+    await expect(fields()).not.toEqual(initialFields);
     await userEvent.click(canvas.getAllByRole('button', { name: 'Remove row' })[3]);
     await expect(canvas.getAllByRole('button', { name: /Reorder criterion/ })).toHaveLength(6);
     await expect(root.getBoundingClientRect().top).toBe(initialTop);

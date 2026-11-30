@@ -108,11 +108,62 @@ export function CriteriaBuilder({
   allowRemoveLast = false,
   /** Enable drag handles and keyboard reordering without changing the saved criteria logic. */
   reorderable = false,
+  /** Enable draggable criterion references when editing the pattern. */
+  patternReorderable = reorderable,
 }) {
   const [editingPattern, setEditingPattern] = useState(false);
+  const [showPatternToast, setShowPatternToast] = useState(0);
+
+  useEffect(() => {
+    if (!editingPattern) {
+      setShowPatternToast(0);
+      return;
+    }
+    if (!showPatternToast) return;
+    const timer = setTimeout(() => setShowPatternToast(0), 2500);
+    return () => clearTimeout(timer);
+  }, [editingPattern, showPatternToast]);
   const [patternDraft, setPatternDraft] = useState(pattern);
   const [showLimitToast, setShowLimitToast] = useState(false);
   const [patternError, setPatternError] = useState('');
+  const [draggedPatternNumber, setDraggedPatternNumber] = useState(null);
+  const [patternDropIndex, setPatternDropIndex] = useState(null);
+  const patternEditorRef = useRef(null);
+  const [patternDropGroup, setPatternDropGroup] = useState(null);
+
+  // Highlight the innermost bracketed group around the live placeholder, not
+  // the lifted number. Syntax stays stationary as references are reordered.
+  useLayoutEffect(() => {
+    const editor = patternEditorRef.current;
+    if (!editor || draggedPatternNumber === null || patternDropIndex === null) {
+      setPatternDropGroup(null);
+      return;
+    }
+    const stack = [];
+    let targetGroup = null;
+    editor.querySelectorAll('.criteria-builder-pattern-bracket, .dragger-item--placeholder').forEach(element => {
+      if (element.classList.contains('dragger-item--placeholder')) {
+        stack.forEach(group => { group.containsDrop = true; });
+      } else if (element.textContent === '(') {
+        stack.push({ start: element, containsDrop: false });
+      } else {
+        const group = stack.pop();
+        if (group?.containsDrop && !targetGroup) targetGroup = { start: group.start, end: element };
+      }
+    });
+    if (!targetGroup) {
+      setPatternDropGroup(null);
+      return;
+    }
+    const bounds = editor.getBoundingClientRect();
+    const start = targetGroup.start.getBoundingClientRect();
+    const end = targetGroup.end.getBoundingClientRect();
+    setPatternDropGroup({
+      left: start.left - bounds.left + editor.scrollLeft - editor.clientLeft,
+      width: end.right - start.left,
+    });
+  }, [draggedPatternNumber, patternDropIndex, patternDraft]);
+
   const [dragHeight, setDragHeight] = useState(null);
   const [slotHeights, setSlotHeights] = useState([]);
   const reorderRef = useRef(null);
@@ -141,7 +192,13 @@ export function CriteriaBuilder({
   const updateRow = (id, updates) =>
     onChange(rows.map(r => (r.id === id ? { ...r, ...updates } : r)));
 
-  const removeRow = (id) => onChange(rows.filter(r => r.id !== id));
+  const removeRow = (id) => {
+    if (editingPattern) {
+      setShowPatternToast(request => request + 1);
+      return;
+    }
+    onChange(rows.filter(r => r.id !== id));
+  };
 
   const newRow = (suffix = '') => ({
     id: `row-${Date.now()}${suffix}`, field: '', operator: '', value: '', type: 'text', connector: 'AND',
@@ -149,6 +206,10 @@ export function CriteriaBuilder({
   });
 
   const addRow = () => {
+    if (editingPattern) {
+      setShowPatternToast(request => request + 1);
+      return;
+    }
     if (rows.length >= CRITERIA_LIMIT) {
       setShowLimitToast(true);
       return;
@@ -206,7 +267,7 @@ export function CriteriaBuilder({
   };
 
   const reorderRows = (ids) => {
-    if (ids.every((id, index) => id === rows[index].id)) return;
+    if (editingPattern || ids.every((id, index) => id === rows[index].id)) return;
     const nextRows = ids.map(id => rows.find(row => row.id === id));
     // Replace all references simultaneously so custom grouping and AND/OR logic survive.
     const nextPattern = (pattern || generatePattern(rows)).replace(/\d+/g, number => {
@@ -224,6 +285,48 @@ export function CriteriaBuilder({
     setPatternError('');
   };
 
+  const patternParts = (patternDraft || '').split(/(\d+)/);
+  const patternNumbers = patternParts.filter((_, index) => index % 2 === 1);
+
+  const changePatternTokens = (text) => {
+    setPatternDraft(text);
+    setPatternError('');
+    // Pattern interactions remain a draft until explicitly saved.
+  };
+
+  const reorderPatternNumbers = (numbers) => {
+    let index = 0;
+    changePatternTokens(patternDraft.replace(/\d+/g, () => numbers[index++]));
+  };
+
+  const renderPatternSyntax = (text, partIndex) => text.split(/(and|or)/i).map((token, index) => (
+    /^(and|or)$/i.test(token) ? (
+      <button
+        key={index}
+        type="button"
+        className="criteria-builder-pattern-operator"
+        aria-label={`Toggle pattern operator ${(patternParts.slice(0, partIndex).join('').match(/\b(and|or)\b/gi)?.length ?? 0) + 1}, currently ${token}`}
+        onClick={() => {
+          const parts = [...patternParts];
+          const syntax = text.split(/(and|or)/i);
+          syntax[index] = token.toLowerCase() === 'and' ? 'or' : 'and';
+          parts[partIndex] = syntax.join('');
+          changePatternTokens(parts.join(''));
+        }}
+      >{token.toUpperCase()}</button>
+    ) : <span key={index} aria-hidden="true">{[...token].map((character, offset) => {
+      const prefix = patternParts.slice(0, partIndex).join('')
+        + text.split(/(and|or)/i).slice(0, index).join('') + token.slice(0, offset);
+      const depth = [...prefix].reduce((level, char) => level + (char === '(' ? 1 : char === ')' ? -1 : 0), 0);
+      const bracket = character === '(' || character === ')';
+      return <span
+        key={offset}
+        className={bracket ? 'criteria-builder-pattern-bracket' : undefined}
+        data-bracket-color={bracket ? ((depth - (character === ')' ? 1 : 0)) % 6 + 6) % 6 : undefined}
+      >{character}</span>;
+    })}</span>
+  ));
+
   const renderRow = (row, index) => (
         <div key={row.id} className='criteria-builder-row-content'>
           {/* ── Row ───────────────────────────────────────────────────────── */}
@@ -232,7 +335,7 @@ export function CriteriaBuilder({
               <button
                 type="button"
                 className="criteria-builder-reorder-handle"
-                data-drag-handle
+                data-drag-handle={editingPattern ? undefined : ''}
                 aria-label={`Reorder criterion ${index + 1}`}
                 title="Drag to reorder, or use Arrow Up and Arrow Down"
                 disabled={editingPattern}
@@ -497,8 +600,19 @@ export function CriteriaBuilder({
         </div>
       ) : rows.map(renderRow)}
 
+      {editingPattern && showPatternToast > 0 && createPortal(
+        <div key={showPatternToast} className='criteria-builder-limit-toast'>
+          <MessageBox
+            variant="info"
+            message="Save the pattern before changing criteria."
+            onClose={() => setShowPatternToast(0)}
+          />
+        </div>,
+        document.body
+      )}
+
       {/* ── Criteria limit toast (portal, fixed 100px from top, centered) ──── */}
-      {showLimitToast && createPortal(
+      {showLimitToast && !editingPattern && createPortal(
         <div className='criteria-builder-limit-toast'>
           <MessageBox
             variant="info"
@@ -516,7 +630,60 @@ export function CriteriaBuilder({
           <HelpCircle className='criteria-builder-help-icon' aria-hidden="true" />
         </div>
 
-        {editingPattern ? (
+        {patternReorderable && editingPattern ? (
+          <div className="criteria-builder-pattern-edit">
+          <div ref={patternEditorRef} className="criteria-builder-pattern-token-input" role="group" aria-label="Criteria pattern editor" data-pattern-dragging={draggedPatternNumber !== null ? '' : undefined}>
+            {patternDropGroup && <span className="criteria-builder-pattern-drop-group" aria-hidden="true" style={patternDropGroup} />}
+            <Dragger
+              orientation="horizontal"
+              freeDragPreview
+              dragPreviewClassName="criteria-builder-pattern-ghost"
+              onDragStart={number => {
+                setDraggedPatternNumber(number);
+                setPatternDropIndex(null);
+              }}
+              onDragPositionChange={index => setPatternDropIndex(index)}
+              onDragEnd={() => {
+                setDraggedPatternNumber(null);
+                setPatternDropIndex(null);
+              }}
+              items={patternNumbers}
+              onChange={reorderPatternNumbers}
+              renderBeforeItem={(_, index) => renderPatternSyntax(patternParts[index * 2], index * 2)}
+              renderAfterItems={() => renderPatternSyntax(patternParts[patternParts.length - 1], patternParts.length - 1)}
+              dragHandleOnly
+              renderItem={number => {
+                const index = patternNumbers.indexOf(number);
+                return <>
+                  <button
+                    type="button"
+                    className="criteria-builder-pattern-number"
+                    data-drop-target={draggedPatternNumber === number && patternDropIndex !== null ? '' : undefined}
+                    data-drag-handle
+                    aria-label={`Move criterion ${number} in pattern`}
+                    title="Drag to reorder, or use Arrow Left and Arrow Right"
+                    onKeyDown={event => {
+                      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                      event.preventDefault();
+                      const target = index + (event.key === 'ArrowLeft' ? -1 : 1);
+                      if (target < 0 || target >= patternNumbers.length) return;
+                      const numbers = [...patternNumbers];
+                      [numbers[index], numbers[target]] = [numbers[target], numbers[index]];
+                      reorderPatternNumbers(numbers);
+                    }}
+                  >{number}</button>
+                </>;
+              }}
+            />
+          </div>
+          <button type="button" className="criteria-builder-pattern-save-btn" onClick={savePattern} aria-label="Save pattern">
+            <Check />
+          </button>
+          <button type="button" className="criteria-builder-pattern-cancel-btn" onClick={cancelPattern} aria-label="Cancel">
+            <CloseSmall />
+          </button>
+          </div>
+        ) : editingPattern ? (
           <div className='criteria-builder-pattern-edit'>
             <div className='criteria-builder-pattern-input-wrap'>
               <Input
