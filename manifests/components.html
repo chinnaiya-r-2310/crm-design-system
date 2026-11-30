@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -3845,7 +3845,7 @@ export const Default: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> CriteriaBuilder</h2>
       <div class="badges">
-        <label for="c-8-design-system-components-criteriabuilder-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-8-design-system-components-criteriabuilder-props" class="badge ok as-toggle">7 prop types</label>
         <label for="c-8-design-system-components-criteriabuilder-info" class="badge info as-toggle">1 info</label>
         <label for="c-8-design-system-components-criteriabuilder-stories" class="badge ok as-toggle">9 stories</label>
         
@@ -3881,7 +3881,7 @@ export const Default: Story = {
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">6 prop types</span>
+              <span class="badge ok">7 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/CriteriaBuilder/CriteriaBuilder.js::CriteriaBuilder</code></pre>
             <pre><code>Props:</code></pre>
@@ -3890,6 +3890,8 @@ export const Default: Story = {
 fieldOptions?: any = []
 
 operatorOptions?: any = []
+
+patternReorderable?: any = reorderable = false
 
 placeholder?: any = &#39;None&#39;
 
@@ -3937,6 +3939,7 @@ valueWidth?: any = 390</code></pre>
               <pre><code>const WithReorder = () =&gt; (
   &lt;Interactive
     reorderable
+    patternReorderable
     initialRows={[
       ...DEFAULT_ROWS,
       { id: &#39;r5&#39;, field: &#39;company&#39;, operator: &#39;contains&#39;, value: &#39;Zylker&#39;, type: &#39;text&#39;, connector: &#39;AND&#39; },
@@ -6947,7 +6950,7 @@ width?: any = 320</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Dragger</h2>
       <div class="badges">
-        <label for="c-15-design-system-components-dragger-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-15-design-system-components-dragger-props" class="badge ok as-toggle">5 prop types</label>
         <label for="c-15-design-system-components-dragger-info" class="badge info as-toggle">1 info</label>
         <label for="c-15-design-system-components-dragger-stories" class="badge ok as-toggle">3 stories</label>
         
@@ -6983,13 +6986,19 @@ width?: any = 320</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">2 prop types</span>
+              <span class="badge ok">5 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/Dragger/Dragger.js::Dragger</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>dragHandleOnly?: any = false
 
-gripperOnHover?: any = false</code></pre>
+dragPreviewClassName?: any = &#39;&#39;
+
+freeDragPreview?: any = false
+
+gripperOnHover?: any = false
+
+orientation?: any = &#39;vertical&#39;</code></pre>
           </div>
         </div>
     

@@ -603,6 +603,13 @@
               "computed": false
             },
             "required": false
+          },
+          "patternReorderable": {
+            "defaultValue": {
+              "value": "reorderable = false",
+              "computed": false
+            },
+            "required": false
           }
         }
       },
@@ -616,7 +623,7 @@
         {
           "id": "design-system-components-criteriabuilder--with-reorder",
           "name": "With reorder",
-          "snippet": "const WithReorder = () => (\n  <Interactive\n    reorderable\n    initialRows={[\n      ...DEFAULT_ROWS,\n      { id: 'r5', field: 'company', operator: 'contains', value: 'Zylker', type: 'text', connector: 'AND' },\n      { id: 'r6', field: 'city', operator: 'is', value: 'Chennai', type: 'text', connector: 'AND' },\n      { id: 'r7', field: 'lead_source', operator: 'is', value: 'Website', type: 'text', connector: 'AND' },\n    ]}\n    initialPattern=\"( ( ( 1 and 2 ) or 3 ) and 4 ) and 5 and 6 and 7\"\n  />\n);",
+          "snippet": "const WithReorder = () => (\n  <Interactive\n    reorderable\n    patternReorderable\n    initialRows={[\n      ...DEFAULT_ROWS,\n      { id: 'r5', field: 'company', operator: 'contains', value: 'Zylker', type: 'text', connector: 'AND' },\n      { id: 'r6', field: 'city', operator: 'is', value: 'Chennai', type: 'text', connector: 'AND' },\n      { id: 'r7', field: 'lead_source', operator: 'is', value: 'Website', type: 'text', connector: 'AND' },\n    ]}\n    initialPattern=\"( ( ( 1 and 2 ) or 3 ) and 4 ) and 5 and 6 and 7\"\n  />\n);",
           "description": "Reorder rows while preserving custom pattern grouping and criterion references."
         },
         {
@@ -757,6 +764,27 @@
             "required": false
           },
           "dragHandleOnly": {
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            },
+            "required": false
+          },
+          "orientation": {
+            "defaultValue": {
+              "value": "'vertical'",
+              "computed": false
+            },
+            "required": false
+          },
+          "dragPreviewClassName": {
+            "defaultValue": {
+              "value": "''",
+              "computed": false
+            },
+            "required": false
+          },
+          "freeDragPreview": {
             "defaultValue": {
               "value": "false",
               "computed": false
@@ -5488,6 +5516,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6998
+    "durationMs": 7728
   }
 }
