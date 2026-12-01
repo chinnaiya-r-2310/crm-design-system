@@ -588,13 +588,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">23/64 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">59/64 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/413 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">23/64 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">59/64 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/418 story errors</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.3s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -7085,7 +7085,7 @@ orientation?: any = &#39;vertical&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Dropdown</h2>
       <div class="badges">
-        <label for="c-16-design-system-components-dropdown-props" class="badge ok as-toggle">16 prop types</label>
+        <label for="c-16-design-system-components-dropdown-props" class="badge ok as-toggle">19 prop types</label>
         <label for="c-16-design-system-components-dropdown-info" class="badge info as-toggle">1 info</label>
         <label for="c-16-design-system-components-dropdown-stories" class="badge ok as-toggle">21 stories</label>
         
@@ -7121,15 +7121,19 @@ orientation?: any = &#39;vertical&#39;</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">16 prop types</span>
+              <span class="badge ok">19 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/Dropdown/Dropdown.js::Dropdown</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>clearable?: any = false
+            <pre><code>centerSelected?: any = false
+
+clearable?: any = false
 
 clearAriaLabel?: any = &#39;Clear selection&#39;
 
 layout?: any = &#39;horizontal&#39;
+
+lockScroll?: any = true
 
 moduleFilterAriaLabel?: any = &#39;Module&#39;
 
@@ -7148,6 +7152,8 @@ searchable?: any = false
 searchThreshold?: any = 10
 
 selectedValues?: any = []
+
+showBackdrop?: any = true
 
 showSelectionIndicator?: any = true
 
@@ -10319,7 +10325,7 @@ showBadge?: any = true</code></pre>
       <div class="badges">
         <label for="c-22-design-system-foundations-icons-props" class="badge ok as-toggle">1 prop type</label>
         
-        <label for="c-22-design-system-foundations-icons-stories" class="badge ok as-toggle">12 stories</label>
+        <label for="c-22-design-system-foundations-icons-stories" class="badge ok as-toggle">13 stories</label>
         
         
       </div>
@@ -10483,6 +10489,15 @@ Adding icons
               <pre><code>const Playground = () =&gt; &lt;div style={{ color: &#39;var(--ds-text-base)&#39; }}&gt;
     &lt;Icon name=&quot;Info&quot; size={24} /&gt;
 &lt;/div&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">CRM Onboarding</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CrmOnboarding = () =&gt; &lt;Icon name=&quot;CrmOnboarding&quot; size={36} aria-label=&quot;CRM Onboarding&quot; /&gt;;</code></pre>
             </div>
             <div class="note ok">
               <div class="row">
@@ -16913,9 +16928,9 @@ width?: any = &#39;100%&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> NextGenLeftMenu</h2>
       <div class="badges">
-        <label for="c-35-design-system-components-nextgenleftmenu-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-35-design-system-components-nextgenleftmenu-props" class="badge ok as-toggle">14 prop types</label>
         <label for="c-35-design-system-components-nextgenleftmenu-info" class="badge info as-toggle">1 info</label>
-        <label for="c-35-design-system-components-nextgenleftmenu-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-35-design-system-components-nextgenleftmenu-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -16949,15 +16964,23 @@ width?: any = &#39;100%&#39;</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">6 prop types</span>
+              <span class="badge ok">14 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/NextGenLeftMenu/NextGenLeftMenu.js::NextGenLeftMenu</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>appName?: any = &#39;Zoho CRM&#39;
 
+canManageTeamspaces?: any = false
+
 defaultCollapsed?: any = false
 
 defaultOpenFolders?: any = [&#39;activity&#39;]
+
+freeEdition?: any = false
+
+hasTeamspaces?: any = true
+
+mobile?: any = false
 
 modules?: any = [
   { id: &#39;contacts&#39;,   label: &#39;Contacts&#39;,   icon: ModuleContacts },
@@ -16976,20 +16999,25 @@ modules?: any = [
       { id: &#39;tasks&#39;,    label: &#39;Tasks&#39;,    icon: ModuleMyJobs },
     ],
   },
-  { id: &#39;inventory&#39;, label: &#39;Inventory&#39;, type: &#39;folder&#39;, children: [] },
   { id: &#39;demo-request&#39;,           label: &#39;Demo Request&#39;,           icon: ModuleCustom },
   { id: &#39;expanse-tracking&#39;,       label: &#39;Expanse Tracking&#39;,       icon: ModuleCustom },
   { id: &#39;social-media-strategy&#39;,  label: &#39;Social Media Strategy&#39;,  icon: ModuleSocial },
   { id: &#39;influencer-outreach&#39;,    label: &#39;Influencer Outreach&#39;,    icon: ModuleCustom },
   { id: &#39;budget-allocation&#39;,      label: &#39;Budget Allocation S...&#39;,  icon: ModuleCustom },
   { id: &#39;brand-voice&#39;,            label: &#39;Brand Voice and Gui...&#39;, icon: ModuleDocs },
-  { id: &#39;projects&#39;,               label: &#39;Projects&#39;,               type: &#39;folder&#39;, children: [] },
-  { id: &#39;cliq-channels&#39;,          label: &#39;Cliq Channels&#39;,          type: &#39;folder&#39;, children: [] },
   { id: &#39;bugs-ideas&#39;,             label: &#39;Bugs and Ideas&#39;,         icon: ModuleCustom },
   { id: &#39;strategy-presentation&#39;,  label: &#39;Strategy Presentation&#39;,  icon: ModuleDocs },
 ]
 
+newPanel?: any = true
+
+permissionsEnabled?: any = true
+
+teamspaceLimitReached?: any = false
+
 teamspaceName?: any = &#39;CRM Teamspace&#39;
+
+teamspacesSupported?: any = true
 
 width?: any = 240</code></pre>
           </div>
@@ -17007,6 +17035,18 @@ width?: any = 240</code></pre>
               </div>
           
           
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Teamspace Avatar Colors</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TeamspaceAvatarColors = () =&gt; &lt;NextGenLeftMenu defaultCollapsed teamspaces={[
+  { id: &#39;sales&#39;, name: &#39;Sales Team&#39;, color: &#39;var(--ds-icon-primary-orange)&#39; },
+  { id: &#39;design&#39;, name: &#39;Design Team&#39;, color: &#39;var(--ds-icon-primary-purple)&#39; },
+]} /&gt;;</code></pre>
+            </div>
             <div class="note ok">
               <div class="row">
                 <span class="ex-name">Collapsed State</span>
@@ -17060,6 +17100,41 @@ width?: any = 240</code></pre>
               
               
               <pre><code>const ActiveTopNav = () =&gt; &lt;Shell initialActiveId=&quot;analytics&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Teamspace Management</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TeamspaceManagement = () =&gt; &lt;NextGenLeftMenu canManageTeamspaces onEditTeamspace={() =&gt; {}}
+  onDeleteTeamspace={() =&gt; {}} onCreateTeamspace={() =&gt; {}} onManageTeamspaces={() =&gt; {}} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty Folders Hidden</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const EmptyFoldersHidden = () =&gt; &lt;NextGenLeftMenu
+    modules={[
+      { id: &#39;empty&#39;, label: &#39;Empty folder&#39;, type: &#39;folder&#39;, children: [] },
+      { id: &#39;missing&#39;, label: &#39;Missing children&#39;, type: &#39;folder&#39; },
+      { id: &#39;activity&#39;, label: &#39;Activity&#39;, type: &#39;folder&#39;, children: [
+        { id: &#39;calls&#39;, label: &#39;Calls&#39; },
+      ] },
+    ]} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Teamspace Unavailable</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TeamspaceUnavailable = () =&gt; &lt;NextGenLeftMenu freeEdition /&gt;;</code></pre>
             </div>
         </div>
     
@@ -24472,7 +24547,7 @@ const APPOINTMENT_COLUMNS = [
   MANAGE_COLUMN,
 ];
 
-export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import(&#39;react&#39;).ReactNode } = {}) {
+export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch, topBandUserStatusIcon }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import(&#39;react&#39;).ReactNode; topBandUserStatusIcon?: import(&#39;react&#39;).ReactNode } = {}) {
   const headingId = useId();
   const [activeId, setActiveId] = useState&lt;string | undefined&gt;(&#39;home&#39;);
   const [notice, setNotice] = useState(&#39;&#39;);
@@ -24541,7 +24616,7 @@ export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBan
             &lt;/&gt;
           )}
           &lt;header&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; userInitials=&quot;CV&quot; showTerritory={false} beforeSearch={topBandBeforeSearch} /&gt;
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; userInitials=&quot;CV&quot; showTerritory={false} beforeSearch={topBandBeforeSearch} userStatusIcon={topBandUserStatusIcon} /&gt;
           &lt;/header&gt;
           &lt;main className=&quot;tls-banner-page__main&quot; aria-labelledby={headingId}&gt;
             {notice &amp;&amp; &lt;div role=&quot;status&quot;&gt;&lt;MessageInfo variant=&quot;info&quot; message={notice} /&gt;&lt;/div&gt;}
@@ -24725,7 +24800,7 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tooltip</h2>
       <div class="badges">
-        <label for="c-55-design-system-components-tooltip-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-55-design-system-components-tooltip-props" class="badge ok as-toggle">10 prop types</label>
         <label for="c-55-design-system-components-tooltip-info" class="badge info as-toggle">1 info</label>
         <label for="c-55-design-system-components-tooltip-stories" class="badge ok as-toggle">9 stories</label>
         
@@ -24761,7 +24836,7 @@ export const BannerExcludesLeftPanel: Story = {
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">8 prop types</span>
+              <span class="badge ok">10 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/Tooltip/Tooltip.js::Tooltip</code></pre>
             <pre><code>Props:</code></pre>
@@ -24775,7 +24850,11 @@ disabled?: any = false
 
 followCursor?: any = false
 
+offset?: any = 6
+
 placement?: any = &#39;top&#39;
+
+showArrow?: any = false
 
 showIcon?: any = false
 
@@ -25006,13 +25085,13 @@ variant?: any = &#39;black&#39;</code></pre>
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-   8 | import &#39;./TrialAndUpgrade.css&#39;;
-   9 |
-&gt; 10 | const meta = {
+  11 | const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot; src={trialProfileStatus} alt=&quot;Trial account attention&quot; /&gt;;
+  12 |
+&gt; 13 | const meta = {
      | ^
-  11 |   title: &#39;Work Items/Trial and Upgrade&#39;,
-  12 |   decorators: [
-  13 |     (Story) =&gt; (
+  14 |   title: &#39;Work Items/Trial and Upgrade&#39;,
+  15 |   decorators: [
+  16 |     (Story) =&gt; (
 
 ./src/design-system/patterns/TrialAndUpgrade.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
@@ -25022,7 +25101,10 @@ import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&
 import { Button } from &#39;../components/Button/Button&#39;;
 import { Icon } from &#39;../components/Icon/Icon&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import trialProfileStatus from &#39;../foundations/icons/svg/utility/trial-profile-status.svg?url&#39;;
 import &#39;./TrialAndUpgrade.css&#39;;
+
+const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot; src={trialProfileStatus} alt=&quot;Trial account attention&quot; /&gt;;
 
 const meta = {
   title: &#39;Work Items/Trial and Upgrade&#39;,
@@ -25072,11 +25154,11 @@ export const TopbandVariations: Story = {
             &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
           &lt;/header&gt;
           &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} beforeSearch={
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
               &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
                 &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
                   &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                  &lt;Button variant={outlined ? &#39;outline-blue&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+                  &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
                     {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
                     {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
                     {action}
@@ -25086,7 +25168,7 @@ export const TopbandVariations: Story = {
                 &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
                 &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
                   &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                    &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+                    &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
                   &lt;/Button&gt;
                 &lt;/Tooltip&gt;
               &lt;/div&gt;
@@ -25104,10 +25186,11 @@ export const TopbandVariations: Story = {
       const { id, name } = treatment;
       const preview = within(canvas.getByRole(&#39;region&#39;, { name: `${name} topband` }));
       await expect(preview.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
+      await expect(preview.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
       const upgrade = preview.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
       await expect(upgrade).toBeVisible();
       if (id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined)) {
-        await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+        await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-green&#39;);
         await expect(upgrade).toHaveAttribute(&#39;data-size&#39;, &#39;sm&#39;);
         await expect(upgrade).not.toHaveClass(&#39;trial-upgrade__text-action&#39;);
       } else {
@@ -25128,16 +25211,16 @@ export const TopbandVariations: Story = {
 };
 
 export const V1: Story = {
-  render: () =&gt; &lt;TlsBanner showBanner={false} topBandBeforeSearch={
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={
     &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment=&quot;outline-pill&quot;&gt;
       &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
         &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-        &lt;Button variant=&quot;outline-blue&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
+        &lt;Button variant=&quot;outline-green&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
       &lt;/div&gt;
       &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
       &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
         &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-          &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+          &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
         &lt;/Button&gt;
       &lt;/Tooltip&gt;
     &lt;/div&gt;
@@ -25149,10 +25232,11 @@ export const V1: Story = {
     await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Close banner&#39; })).not.toBeInTheDocument();
     const entry = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
     await expect(entry).toBeVisible();
+    await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
     await expect(canvas.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
     const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
     await expect(upgrade).toHaveTextContent(&#39;Upgrade&#39;);
-    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-green&#39;);
     await expect(upgrade).toHaveAttribute(&#39;data-size&#39;, &#39;sm&#39;);
     await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;outline-pill&#39;);
     await expect(upgrade).toBeVisible();
@@ -25213,11 +25297,11 @@ export const V1: Story = {
           &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
         &lt;/header&gt;
         &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} beforeSearch={
+          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
             &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
               &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
                 &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                &lt;Button variant={outlined ? &#39;outline-blue&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+                &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
                   {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
                   {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
                   {action}
@@ -25227,7 +25311,7 @@ export const V1: Story = {
               &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
               &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
                 &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                  &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+                  &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
                 &lt;/Button&gt;
               &lt;/Tooltip&gt;
             &lt;/div&gt;
@@ -25246,16 +25330,16 @@ export const V1: Story = {
               </div>
               
               
-              <pre><code>const V1 = () =&gt; &lt;TlsBanner showBanner={false} topBandBeforeSearch={
+              <pre><code>const V1 = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={
   &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment=&quot;outline-pill&quot;&gt;
     &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
       &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-      &lt;Button variant=&quot;outline-blue&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
+      &lt;Button variant=&quot;outline-green&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
     &lt;/div&gt;
     &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
     &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
       &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-        &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+        &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
       &lt;/Button&gt;
     &lt;/Tooltip&gt;
   &lt;/div&gt;
@@ -43606,7 +43690,7 @@ const APPOINTMENT_COLUMNS = [
   MANAGE_COLUMN,
 ];
 
-export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import(&#39;react&#39;).ReactNode } = {}) {
+export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch, topBandUserStatusIcon }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import(&#39;react&#39;).ReactNode; topBandUserStatusIcon?: import(&#39;react&#39;).ReactNode } = {}) {
   const headingId = useId();
   const [activeId, setActiveId] = useState&lt;string | undefined&gt;(&#39;home&#39;);
   const [notice, setNotice] = useState(&#39;&#39;);
@@ -43675,7 +43759,7 @@ export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBan
             &lt;/&gt;
           )}
           &lt;header&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; userInitials=&quot;CV&quot; showTerritory={false} beforeSearch={topBandBeforeSearch} /&gt;
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; userInitials=&quot;CV&quot; showTerritory={false} beforeSearch={topBandBeforeSearch} userStatusIcon={topBandUserStatusIcon} /&gt;
           &lt;/header&gt;
           &lt;main className=&quot;tls-banner-page__main&quot; aria-labelledby={headingId}&gt;
             {notice &amp;&amp; &lt;div role=&quot;status&quot;&gt;&lt;MessageInfo variant=&quot;info&quot; message={notice} /&gt;&lt;/div&gt;}
@@ -43887,13 +43971,13 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-   8 | import &#39;./TrialAndUpgrade.css&#39;;
-   9 |
-&gt; 10 | const meta = {
+  11 | const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot; src={trialProfileStatus} alt=&quot;Trial account attention&quot; /&gt;;
+  12 |
+&gt; 13 | const meta = {
      | ^
-  11 |   title: &#39;Work Items/Trial and Upgrade&#39;,
-  12 |   decorators: [
-  13 |     (Story) =&gt; (
+  14 |   title: &#39;Work Items/Trial and Upgrade&#39;,
+  15 |   decorators: [
+  16 |     (Story) =&gt; (
 
 ./src/design-system/patterns/TrialAndUpgrade.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
@@ -43903,7 +43987,10 @@ import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&
 import { Button } from &#39;../components/Button/Button&#39;;
 import { Icon } from &#39;../components/Icon/Icon&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import trialProfileStatus from &#39;../foundations/icons/svg/utility/trial-profile-status.svg?url&#39;;
 import &#39;./TrialAndUpgrade.css&#39;;
+
+const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot; src={trialProfileStatus} alt=&quot;Trial account attention&quot; /&gt;;
 
 const meta = {
   title: &#39;Work Items/Trial and Upgrade&#39;,
@@ -43953,11 +44040,11 @@ export const TopbandVariations: Story = {
             &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
           &lt;/header&gt;
           &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} beforeSearch={
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
               &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
                 &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
                   &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                  &lt;Button variant={outlined ? &#39;outline-blue&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+                  &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
                     {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
                     {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
                     {action}
@@ -43967,7 +44054,7 @@ export const TopbandVariations: Story = {
                 &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
                 &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
                   &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                    &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+                    &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
                   &lt;/Button&gt;
                 &lt;/Tooltip&gt;
               &lt;/div&gt;
@@ -43985,10 +44072,11 @@ export const TopbandVariations: Story = {
       const { id, name } = treatment;
       const preview = within(canvas.getByRole(&#39;region&#39;, { name: `${name} topband` }));
       await expect(preview.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
+      await expect(preview.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
       const upgrade = preview.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
       await expect(upgrade).toBeVisible();
       if (id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined)) {
-        await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+        await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-green&#39;);
         await expect(upgrade).toHaveAttribute(&#39;data-size&#39;, &#39;sm&#39;);
         await expect(upgrade).not.toHaveClass(&#39;trial-upgrade__text-action&#39;);
       } else {
@@ -44009,16 +44097,16 @@ export const TopbandVariations: Story = {
 };
 
 export const V1: Story = {
-  render: () =&gt; &lt;TlsBanner showBanner={false} topBandBeforeSearch={
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={
     &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment=&quot;outline-pill&quot;&gt;
       &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
         &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-        &lt;Button variant=&quot;outline-blue&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
+        &lt;Button variant=&quot;outline-green&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
       &lt;/div&gt;
       &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
       &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
         &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-          &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+          &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
         &lt;/Button&gt;
       &lt;/Tooltip&gt;
     &lt;/div&gt;
@@ -44030,10 +44118,11 @@ export const V1: Story = {
     await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Close banner&#39; })).not.toBeInTheDocument();
     const entry = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
     await expect(entry).toBeVisible();
+    await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
     await expect(canvas.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
     const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
     await expect(upgrade).toHaveTextContent(&#39;Upgrade&#39;);
-    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-green&#39;);
     await expect(upgrade).toHaveAttribute(&#39;data-size&#39;, &#39;sm&#39;);
     await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;outline-pill&#39;);
     await expect(upgrade).toBeVisible();
@@ -44094,11 +44183,11 @@ export const V1: Story = {
           &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
         &lt;/header&gt;
         &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} beforeSearch={
+          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
             &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
               &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
                 &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                &lt;Button variant={outlined ? &#39;outline-blue&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+                &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
                   {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
                   {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
                   {action}
@@ -44108,7 +44197,7 @@ export const V1: Story = {
               &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
               &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
                 &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                  &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+                  &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
                 &lt;/Button&gt;
               &lt;/Tooltip&gt;
             &lt;/div&gt;
@@ -44127,16 +44216,16 @@ export const V1: Story = {
               </div>
               
               
-              <pre><code>const V1 = () =&gt; &lt;TlsBanner showBanner={false} topBandBeforeSearch={
+              <pre><code>const V1 = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={
   &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment=&quot;outline-pill&quot;&gt;
     &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
       &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-      &lt;Button variant=&quot;outline-blue&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
+      &lt;Button variant=&quot;outline-green&quot; size=&quot;sm&quot; className=&quot;trial-upgrade__outline-action&quot; aria-label=&quot;Upgrade subscription&quot;&gt;Upgrade&lt;/Button&gt;
     &lt;/div&gt;
     &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
     &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
       &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-        &lt;Icon name=&quot;CrmRocketFlow&quot; /&gt;
+        &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
       &lt;/Button&gt;
     &lt;/Tooltip&gt;
   &lt;/div&gt;
