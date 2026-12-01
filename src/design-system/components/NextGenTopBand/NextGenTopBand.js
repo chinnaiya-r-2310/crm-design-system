@@ -41,6 +41,7 @@ export function NextGenTopBand({
   notificationCount,
   userInitials = 'C',
   userAvatarSrc = `${import.meta.env.BASE_URL}images/avatars/user_06.jpg`,
+  userStatusIcon,
   beforeSearch,
   onModuleClick,
   onSearch,
@@ -215,6 +216,7 @@ export function NextGenTopBand({
         </Tooltip>
 
         <Tooltip content="Profile" placement="bottom">
+          <span className="ngtb-profile-wrap">
           <button
             type="button"
             className="ngtb-avatar"
@@ -224,7 +226,9 @@ export function NextGenTopBand({
             {userAvatarSrc
               ? <img src={userAvatarSrc} alt="User" />
               : userInitials}
+            {userStatusIcon && <span className="ngtb-profile-status">{userStatusIcon}</span>}
           </button>
+          </span>
         </Tooltip>
 
         <Tooltip content="All Apps" placement="bottom">

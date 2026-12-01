@@ -3,6 +3,20 @@ import { useId } from 'react';
 
 type P = SVGProps<SVGSVGElement>;
 
+/** CRM Onboarding: fixed reference artwork colors, independent of text color. */
+export const CrmOnboarding: FC<P> = (props) => (
+  <svg width="36" height="26" viewBox="0 0 280 192" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="280" height="192" rx="44" fill="#EDF6FF" />
+    <g stroke="#6366ED" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M126 77C116 69 103 70 98 76C93 82 92 89 92 96L121 96" fill="#EDF6FF" />
+      <path d="M137 110L137 139C147 139 157 135 161 128C165 121 163 111 160 102" fill="#A7D8FA" />
+      <path d="M120 96C131 68 156 43 193 40C193 72 171 102 138 113L120 96Z" fill="#A7D8FA" />
+      <path d="M172 44C172 54 179 61 188 61C191 54 193 47 193 40L172 44Z" fill="#6366ED" stroke="none" />
+      <path d="M112 117C101 112 92 126 88 148C107 145 121 135 118 125C117 122 115 119 112 117Z" fill="#EDF6FF" />
+    </g>
+  </svg>
+);
+
 // CRM Icon Help document: zcicn-close-9 and zcicn-expand-sm.
 export const SourceClose: FC<P> = (props) => (
   <svg width="16" height="16" viewBox="7 558 9 9" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>

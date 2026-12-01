@@ -376,6 +376,25 @@
   padding: 0;
 }
 
+.ngtb-profile-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ngtb-profile-status {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -1px;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.ngtb-avatar .ngtb-profile-status img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
 .ngtb-avatar img {
   width: 100%;
   height: 100%;

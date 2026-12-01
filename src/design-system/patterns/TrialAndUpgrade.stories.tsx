@@ -5,7 +5,10 @@ import { NextGenTopBand } from '../components/NextGenTopBand/NextGenTopBand';
 import { Button } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
 import { Tooltip } from '../components/Tooltip/Tooltip';
+import trialProfileStatus from '../foundations/icons/svg/utility/trial-profile-status.svg?url';
 import './TrialAndUpgrade.css';
+
+const profileStatus = <img className="trial-upgrade__profile-badge" src={trialProfileStatus} alt="Trial account attention" />;
 
 const meta = {
   title: 'Work Items/Trial and Upgrade',
@@ -55,11 +58,11 @@ export const TopbandVariations: Story = {
             <h2 id={`trial-topband-${id}`}>{index + 1}. {name}</h2>
           </header>
           <div className="trial-upgrade__preview" role="region" aria-label={`${name} topband`} tabIndex={0}>
-            <NextGenTopBand moduleLabel="Home" showTerritory={false} beforeSearch={
+            <NextGenTopBand moduleLabel="Home" showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
               <div className="trial-upgrade__topband" data-treatment={id}>
                 <div className="trial-upgrade__subscription">
                   <span className="trial-upgrade__edition">Enterprise - Trial</span>
-                  <Button variant={outlined ? 'outline-blue' : 'link-primary'} size={outlined ? 'sm' : 'md'} className={outlined ? 'trial-upgrade__outline-action' : 'trial-upgrade__text-action'} aria-label="Upgrade subscription">
+                  <Button variant={outlined ? 'outline-green' : 'link-primary'} size={outlined ? 'sm' : 'md'} className={outlined ? 'trial-upgrade__outline-action' : 'trial-upgrade__text-action'} aria-label="Upgrade subscription">
                     {id === 'directional' && <span className="trial-upgrade__action-arrow" aria-hidden="true">↗</span>}
                     {'leadingArrow' in treatment && <span aria-hidden="true">↑ </span>}
                     {action}
@@ -69,7 +72,7 @@ export const TopbandVariations: Story = {
                 <span className="trial-upgrade__divider" aria-hidden="true" />
                 <Tooltip content="CRM Onboarding" placement="top" followCursor>
                   <Button variant="ghost-blue" size="md" className="trial-upgrade__entry" aria-label="CRM Onboarding">
-                    <Icon name="CrmRocketFlow" />
+                    <Icon name="CrmOnboarding" />
                   </Button>
                 </Tooltip>
               </div>
@@ -87,10 +90,11 @@ export const TopbandVariations: Story = {
       const { id, name } = treatment;
       const preview = within(canvas.getByRole('region', { name: `${name} topband` }));
       await expect(preview.getByText('Enterprise - Trial')).toBeVisible();
+      await expect(preview.getByRole('img', { name: 'Trial account attention' })).toBeVisible();
       const upgrade = preview.getByRole('button', { name: 'Upgrade subscription' });
       await expect(upgrade).toBeVisible();
       if (id === 'small-button' || ('outlined' in treatment && treatment.outlined)) {
-        await expect(upgrade).toHaveAttribute('data-variant', 'outline-blue');
+        await expect(upgrade).toHaveAttribute('data-variant', 'outline-green');
         await expect(upgrade).toHaveAttribute('data-size', 'sm');
         await expect(upgrade).not.toHaveClass('trial-upgrade__text-action');
       } else {
@@ -111,16 +115,16 @@ export const TopbandVariations: Story = {
 };
 
 export const V1: Story = {
-  render: () => <TlsBanner showBanner={false} topBandBeforeSearch={
+  render: () => <TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={
     <div className="trial-upgrade__topband" data-treatment="outline-pill">
       <div className="trial-upgrade__subscription">
         <span className="trial-upgrade__edition">Enterprise - Trial</span>
-        <Button variant="outline-blue" size="sm" className="trial-upgrade__outline-action" aria-label="Upgrade subscription">Upgrade</Button>
+        <Button variant="outline-green" size="sm" className="trial-upgrade__outline-action" aria-label="Upgrade subscription">Upgrade</Button>
       </div>
       <span className="trial-upgrade__divider" aria-hidden="true" />
       <Tooltip content="CRM Onboarding" placement="top" followCursor>
         <Button variant="ghost-blue" size="md" className="trial-upgrade__entry" aria-label="CRM Onboarding">
-          <Icon name="CrmRocketFlow" />
+          <Icon name="CrmOnboarding" />
         </Button>
       </Tooltip>
     </div>
@@ -132,10 +136,11 @@ export const V1: Story = {
     await expect(canvas.queryByRole('button', { name: 'Close banner' })).not.toBeInTheDocument();
     const entry = canvas.getByRole('button', { name: 'CRM Onboarding' });
     await expect(entry).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Trial account attention' })).toBeVisible();
     await expect(canvas.getByText('Enterprise - Trial')).toBeVisible();
     const upgrade = canvas.getByRole('button', { name: 'Upgrade subscription' });
     await expect(upgrade).toHaveTextContent('Upgrade');
-    await expect(upgrade).toHaveAttribute('data-variant', 'outline-blue');
+    await expect(upgrade).toHaveAttribute('data-variant', 'outline-green');
     await expect(upgrade).toHaveAttribute('data-size', 'sm');
     await expect(upgrade.closest('[data-treatment]')).toHaveAttribute('data-treatment', 'outline-pill');
     await expect(upgrade).toBeVisible();

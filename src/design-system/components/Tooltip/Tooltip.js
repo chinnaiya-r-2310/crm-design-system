@@ -41,6 +41,7 @@ export function Tooltip({
   variant = 'black',
   placement = 'top',
   showIcon = false,
+  showArrow = false,
   alwaysVisible = false,
   followCursor = false,
   iconLabel,
@@ -51,6 +52,8 @@ export function Tooltip({
   wrapperClassName,
   as: Wrapper = 'span',
   maxWidth,
+  /** Distance in pixels between the trigger and tooltip, including its arrow. */
+  offset = 6,
   /** Milliseconds to wait after hover/focus before showing. Hiding is immediate. */
   delay = 0,
 }) {
@@ -140,7 +143,7 @@ export function Tooltip({
     if (!isVisible || !rect || !panel) return;
     const { width, height } = panel.getBoundingClientRect();
     const margin = 8;
-    const gap = 6;
+    const gap = offset;
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = document.documentElement.clientHeight;
     const right = rect.left + rect.width;
@@ -171,7 +174,7 @@ export function Tooltip({
       top: `${Math.max(margin, Math.min(y, viewportHeight - height - margin))}px`,
       right: 'auto', bottom: 'auto', transform: 'none',
     });
-  }, [isVisible, rect, placement, effectivePlacement, content, variant, showIcon]);
+  }, [isVisible, rect, placement, effectivePlacement, content, variant, showIcon, offset]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -189,7 +192,7 @@ export function Tooltip({
       ref={tooltipRef}
       role="tooltip"
       style={maxWidth ? { maxWidth: `min(${typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth}, calc(100vw - 16px))` } : undefined}
-      className={`tooltip-tooltip tooltip-${variant} tooltip-placement-${effectivePlacement}`}
+      className={`tooltip-tooltip tooltip-${variant} tooltip-placement-${effectivePlacement}${showArrow ? ' tooltip-with-arrow' : ''}`}
     >
       <span className="tooltip-arrow" aria-hidden="true" />
       <span className="tooltip-inner">

@@ -46,6 +46,12 @@
   flex-shrink: 0;
 }
 
+.nglm-app-badge > svg,
+.nglm-compact-logo > svg {
+  /* The catalog logo has fixed sprite colors rather than currentColor. */
+  filter: brightness(0) invert(1);
+}
+
 .nglm-app-name {
   flex: 1;
   font-size: 13px;
@@ -190,13 +196,13 @@
   height: 38px;
   padding: 2px 10px;
   flex-shrink: 0;
-  border-bottom: 1px solid #505882;
+  border-bottom: 0;
 }
 
 .nglm-ts-badge {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ds-radius-sm, 4px);
   background: #3BAD6E;
   display: flex;
   align-items: center;
@@ -274,8 +280,10 @@
 
 .dropdown-panel:has(.nglm-teamspace-option) .dropdown-option {
   gap: var(--ds-spacing-2, 8px);
+  height: 32px;
   min-height: 32px;
-  margin: 0;
+  box-sizing: border-box;
+  margin: 0 0 var(--ds-spacing-1, 4px);
   padding: var(--ds-spacing-1, 4px);
   border-radius: var(--ds-radius-md, 6px);
 }
@@ -316,6 +324,126 @@
   height: 10px;
 }
 
+/* Teamspace switcher: shared by the expanded panel and module flyout. */
+.nglm-teamspace:has(> .dropdown-root) {
+  gap: 0;
+}
+.nglm-teamspace > .nglm-ts-badge {
+  display: none;
+}
+.nglm-teamspace .dropdown-trigger {
+  height: 32px;
+  gap: calc(var(--ds-spacing-1, 4px) + 3px);
+  padding: 3px var(--ds-spacing-2, 8px) 3px 3px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-lg, 8px);
+  transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+.nglm-teamspace .dropdown-trigger-value {
+  padding-inline-start: 0;
+  font-weight: var(--ds-font-weight-semibold, 600);
+}
+.nglm-teamspace > .dropdown-root:not(.nglm-ts-more) .dropdown-trigger:is(:hover, [aria-expanded="true"]) {
+  border-color: transparent;
+}
+.nglm-teamspace .dropdown-chevron {
+  position: static;
+  width: 12px;
+  margin-inline-start: 3px;
+  opacity: 0.5;
+  transition: opacity 0.3s ease-in-out;
+}
+.nglm-teamspace .dropdown-trigger:is(:hover, [aria-expanded="true"]) .dropdown-chevron {
+  opacity: 1;
+}
+.nglm-teamspace .dropdown-trigger-value::before {
+  content: none;
+}
+.dropdown-panel:has(.nglm-teamspace-option) {
+  width: 270px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--ds-radius-md, 6px);
+  box-shadow: 0 6px 15px rgba(28, 54, 104, 0.14);
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-list {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option {
+  gap: 10px;
+  line-height: 18px;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option:last-child {
+  margin-bottom: 0;
+}
+.nglm-teamspace-option {
+  overflow: hidden;
+  border-radius: var(--ds-radius-sm, 4px);
+}
+.nglm-teamspace-option img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-actions {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--ds-spacing-1, 4px);
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option:is(:hover, [data-active], :focus-within) .dropdown-option-actions {
+  display: inline-flex;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option:has(.dropdown-option-actions):is(:hover, [data-active], :focus-within) > span:last-child:has(.nglm-teamspace-selected) {
+  display: none !important;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-text-label);
+  cursor: pointer;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-action:is(:hover, :focus-visible) {
+  background: var(--ds-bg-common-white);
+  color: var(--ds-text-base);
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-action--danger:is(:hover, :focus-visible) {
+  color: var(--ds-text-danger, #d52b1e);
+}
+.nglm-teamspace .nglm-ts-more {
+  flex: 0 0 24px;
+  margin-left: var(--ds-spacing-1, 4px);
+}
+.nglm-teamspace .nglm-ts-more .dropdown-trigger {
+  width: 24px;
+  padding: 0;
+  border: 0;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-group + .dropdown-option-group {
+  border-top: 1px dashed var(--ds-components-dropdown-outline);
+  margin-top: 6px;
+  padding-top: 10px;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-group-heading {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nglm-teamspace .dropdown-trigger,
+  .nglm-teamspace .dropdown-chevron { transition: none; }
+}
+
 /* ── Module section ──────────────────────────────────────────────────────── */
 
 .nglm-modules {
@@ -340,10 +468,18 @@
   padding: 0 8px;
   margin-bottom: 6px;
   background: transparent;
-  border: 1px solid #505882;
+  border: 1px solid var(--nglm-flyout-input-border, var(--nglm-border));
   border-radius: 6px;
   flex-shrink: 0;
   box-sizing: border-box;
+}
+
+.nglm-search-wrap:hover {
+  border-color: var(--ds-components-input-hover-outline);
+}
+
+.nglm-search-wrap:focus-within {
+  border-color: var(--ds-components-input-focus-outline);
 }
 
 .nglm-search-icon {
@@ -359,7 +495,7 @@
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--ds-font-size-base);
   color: rgba(255, 255, 255, 0.75);
   outline: none;
 }
@@ -457,6 +593,63 @@
   color: var(--ds-bg-common-white);
 }
 
+.nglm-compact-logo {
+  position: relative;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.nglm-compact-logo > svg {
+  position: absolute;
+  transition: opacity 180ms ease;
+}
+
+.nglm-compact-logo > .nglm-logo-toggle {
+  opacity: 0;
+  pointer-events: none;
+  width: var(--ds-spacing-4, 16px);
+  height: var(--ds-spacing-4, 16px);
+  filter: none;
+  color: var(--ds-text-muted);
+}
+
+/* The reference uses the simple panel outline, without the directional arrow. */
+.nglm-logo-toggle path:last-child {
+  display: none;
+}
+
+.nglm-root--collapsed:hover .nglm-compact-logo,
+.nglm-compact-logo:focus-visible {
+  background: transparent;
+}
+
+.nglm-root--collapsed .nglm-compact-logo:hover,
+.nglm-root--collapsed .nglm-compact-logo:focus-visible {
+  background: var(--nglm-hover);
+}
+
+.nglm-root--collapsed:hover .nglm-compact-logo > svg:first-child,
+.nglm-compact-logo:focus-visible > svg:first-child {
+  opacity: 0;
+}
+
+.nglm-root--collapsed:hover .nglm-logo-toggle,
+.nglm-compact-logo:focus-visible > .nglm-logo-toggle {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nglm-compact-logo,
+  .nglm-compact-logo > svg { transition: none; }
+}
+
+.nglm-compact-logo:focus-visible {
+  outline: 2px solid var(--ds-components-input-focus-outline);
+  outline-offset: -2px;
+}
+
 .nglm-compact-items {
   display: flex;
   flex-direction: column;
@@ -521,7 +714,6 @@
 
 .nglm-compact-teamspace {
   flex-shrink: 0;
-  border-top: 1px solid var(--ds-text-label);
 }
 
 .nglm-compact-teamspace.nglm-active,
@@ -530,6 +722,7 @@
 }
 
 .nglm-teamspace-flyout {
+  --nglm-flyout-input-border: #505882;
   position: fixed;
   z-index: 1500;
   display: flex;
@@ -538,9 +731,9 @@
   padding: var(--ds-spacing-3, 12px);
   background: #223458;
   color: var(--ds-bg-common-white);
-  border: 1px solid #505882;
-  border-radius: var(--ds-radius-md, 6px);
-  box-shadow: 0 var(--ds-spacing-1, 4px) var(--ds-spacing-3, 12px) var(--ds-shadow-dropdown);
+  border: 0;
+  border-radius: var(--ds-spacing-3, 12px);
+  box-shadow: 0 2px 6px 4px rgba(var(--transparent_color, 0, 0, 0), .15);
   font-family: var(--ds-font-family-base);
 }
 
@@ -549,17 +742,39 @@
 }
 
 .nglm-teamspace-flyout > .nglm-search-wrap,
-.nglm-teamspace-flyout-title {
+.nglm-teamspace-flyout-selector {
   margin-right: 9px;
 }
 
-.nglm-teamspace-flyout-title {
-  padding-bottom: var(--ds-spacing-3, 12px);
-  font-size: var(--ds-font-size-base, 14px);
-  font-weight: 600;
+.nglm-teamspace-flyout-selector {
+  padding: 0;
+  margin-bottom: var(--ds-spacing-2, 8px);
+  border-bottom: 0;
 }
 
-.nglm-teamspace-flyout .nglm-search-wrap { border-color: #505882; }
+/* Highlight the picker with a background only; reserve its border space. */
+.nglm-teamspace-flyout .nglm-teamspace-flyout-selector .dropdown-trigger {
+  border: 1px solid transparent;
+}
+
+.nglm-teamspace-flyout .nglm-teamspace-flyout-selector .dropdown-trigger:hover {
+  border-color: transparent;
+  background: #374D7F;
+}
+
+.nglm-compact-teamspace-tooltip {
+  width: 100%;
+  min-width: 0;
+}
+
+.nglm-compact-teamspace-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .nglm-teamspace-flyout .nglm-search-input,
 .nglm-teamspace-flyout .nglm-item { color: var(--ds-bg-common-white); }
 .nglm-teamspace-flyout .nglm-search-input::placeholder,
@@ -572,10 +787,59 @@
   outline: 2px solid var(--ds-components-input-focus-outline);
   outline-offset: -2px;
 }
-.nglm-teamspace-empty { font-size: var(--ds-font-size-base, 14px); }
+
+.nglm-search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-spacing-5, 20px);
+  height: var(--ds-spacing-5, 20px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ds-bg-common-white);
+  color: var(--ds-text-label);
+  cursor: pointer;
+}
+
+.nglm-search-clear:focus-visible {
+  outline: 2px solid var(--ds-components-input-focus-outline);
+  outline-offset: 2px;
+}
+
+.nglm-teamspace-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-spacing-4, 16px);
+  padding: var(--ds-spacing-6, 24px) 0;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-size-base, 14px);
+  text-align: center;
+}
+
+.nglm-teamspace-empty img { width: 112px; max-width: 100%; height: auto; }
+.nglm-teamspace-empty p { margin: 0; }
 
 .nglm-compact-item:focus-visible,
 .nglm-icon-btn:focus-visible {
   outline: 2px solid var(--ds-components-input-focus-outline);
   outline-offset: -2px;
+}
+
+.nglm-teamspace .dropdown-leading-icon {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: 0;
+}
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option:is(:hover, [data-active], :focus-within) .nglm-teamspace-selected {
+  visibility: hidden;
+}
+@media (max-width: 600px) {
+  .dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-actions,
+  .nglm-ts-more {
+    display: none !important;
+  }
 }

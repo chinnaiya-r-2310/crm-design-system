@@ -3,6 +3,7 @@ import { crmIconMap } from '../../foundations/icons/CrmCatalog';
 import { industryIconMap } from '../../foundations/icons/industryIcons';
 import { libraryIconMap } from '../../foundations/icons/libraryIcons';
 import {
+  CrmOnboarding,
   Mobile,
   Email,
   SourceClose,
@@ -73,6 +74,7 @@ export const iconMap = {
   ...crmIconMap,
   ...industryIconMap,
   ...libraryIconMap,
+  CrmOnboarding,
   Mobile,
   Email,
   SourceClose,

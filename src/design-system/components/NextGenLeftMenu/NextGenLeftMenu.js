@@ -11,8 +11,9 @@ import animateAgents from './animated/agents.js';
 import mcpSvg from './animated/mcp.svg?raw';
 import animateMCP from './animated/mcp.js';
 import './NextGenLeftMenu.css';
+import noSearchResults from '../../foundations/illustrations/no-search-results-inverse.svg';
 import {
-  Search, More, Check, ChevronDownFilled, ChevronUp, Folder, SidebarCollapse,
+  Search, More, Check, Settings, ChevronDownFilled, ChevronUp, Folder, SidebarCollapse,
   ModuleMyJobs,
   ModuleContacts, ModuleLeads, ModuleDeals, ModuleAccounts,
   ModuleForecasts, ModuleSolutions, ModuleProducts, ModuleCases,
@@ -20,6 +21,8 @@ import {
 } from '../../foundations/icons/Icons';
 import { Icon } from '../Icon/Icon';
 import { Dropdown } from '../Dropdown/Dropdown';
+import { Tooltip } from '../Tooltip/Tooltip';
+import { Modal } from '../Modal/Modal';
 
 const PlusIcon = () => (
   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -73,15 +76,12 @@ const DEFAULT_MODULES = [
       { id: 'tasks',    label: 'Tasks',    icon: ModuleMyJobs },
     ],
   },
-  { id: 'inventory', label: 'Inventory', type: 'folder', children: [] },
   { id: 'demo-request',           label: 'Demo Request',           icon: ModuleCustom },
   { id: 'expanse-tracking',       label: 'Expanse Tracking',       icon: ModuleCustom },
   { id: 'social-media-strategy',  label: 'Social Media Strategy',  icon: ModuleSocial },
   { id: 'influencer-outreach',    label: 'Influencer Outreach',    icon: ModuleCustom },
   { id: 'budget-allocation',      label: 'Budget Allocation S...',  icon: ModuleCustom },
   { id: 'brand-voice',            label: 'Brand Voice and Gui...', icon: ModuleDocs },
-  { id: 'projects',               label: 'Projects',               type: 'folder', children: [] },
-  { id: 'cliq-channels',          label: 'Cliq Channels',          type: 'folder', children: [] },
   { id: 'bugs-ideas',             label: 'Bugs and Ideas',         icon: ModuleCustom },
   { id: 'strategy-presentation',  label: 'Strategy Presentation',  icon: ModuleDocs },
 ];
@@ -102,10 +102,64 @@ export function NextGenLeftMenu({
   defaultCollapsed = false,
   collapsed: controlledCollapsed,
   onCollapsedChange,
+  teamspaces: teamspaceItems,
+  onTeamspaceChange,
+  hasTeamspaces = true,
+  teamspacesSupported = true,
+  freeEdition = false,
+  permissionsEnabled = true,
+  canManageTeamspaces = false,
+  currentUserId,
+  mobile = false,
+  newPanel = true,
+  teamspaceLimitReached = false,
+  onEditTeamspace,
+  onDeleteTeamspace,
+  onCreateTeamspace,
+  onManageTeamspaces,
 }) {
   const [selectedTeamspace, setSelectedTeamspace] = useState(null);
-  const currentTeamspace = selectedTeamspace ?? teamspaceName;
-  const teamspaces = [...new Set([teamspaceName, 'Zoho Notebook For Zoho CRM', 'MyDocSafe Plugin For Zoho CRM', 'New Teamspace', 'Manoj Teamspace', 'PixelPerfect', 'Sales Team', 'Design Team1', 'UX Teamspace', 'Pascal Stone'])];
+  const [pendingDelete, setPendingDelete] = useState(null);
+  // Cache demo ordering per Teamspace; never shuffle during rendering.
+  const teamspaceModuleOrders = useRef(new Map());
+  const defaultTeamspaceNames = [...new Set([teamspaceName, 'Zoho Notebook For Zoho CRM', 'MyDocSafe Plugin For Zoho CRM', 'New Teamspace', 'Manoj Teamspace', 'PixelPerfect', 'Sales Team', 'Design Team1', 'UX Teamspace', 'Pascal Stone'])];
+  const teamspaces = teamspaceItems ?? defaultTeamspaceNames.map((name, index) => ({ id: name, name, category: index === 0 ? 0 : 1 }));
+  const selectedSpace = teamspaces.find(space => space.id === selectedTeamspace) ?? teamspaces.find(space => space.name === teamspaceName) ?? teamspaces[0];
+  const currentTeamspace = selectedSpace?.name ?? teamspaceName;
+  const teamspaceColor = space => space?.color ?? `var(--ds-icon-primary-${['pink', 'pinkish-red', 'pink', 'cyan-blue', 'base', 'orange', 'pinkish-red', 'greenish-cyan', 'greenish-cyan', 'purple'][Math.max(0, teamspaces.indexOf(space)) % 10]})`;
+  const selectedTeamspaceStyle = { background: teamspaceColor(selectedSpace) };
+  const switcherEnabled = hasTeamspaces && teamspacesSupported && !freeEdition && teamspaces.length > 0;
+  const switchTeamspace = id => {
+    if (id === selectedSpace?.id) return;
+    if (selectedSpace && !teamspaceModuleOrders.current.has(selectedSpace.id)) {
+      teamspaceModuleOrders.current.set(selectedSpace.id, modules.map(item => item.id));
+    }
+    if (!teamspaceModuleOrders.current.has(id)) {
+      const order = modules.map(item => item.id);
+      for (let index = order.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+      }
+      const previous = teamspaceModuleOrders.current.get(selectedSpace?.id);
+      if (order.length > 1 && order.every((item, index) => item === previous?.[index])) {
+        order.push(order.shift());
+      }
+      teamspaceModuleOrders.current.set(id, order);
+    }
+    setSearch('');
+    setOpenFolders(new Set(defaultOpenFolders));
+    setSelectedTeamspace(id);
+    onTeamspaceChange?.(id);
+  };
+  const managementOptions = [
+    { value: 'create', label: 'New Teamspace', icon: <PlusIcon />, disabled: teamspaceLimitReached || !onCreateTeamspace, disabledTooltip: teamspaceLimitReached ? 'Teamspace limit reached' : undefined },
+    { value: 'manage', label: 'Manage Teamspaces', icon: <Settings />, disabled: !onManageTeamspaces },
+  ];
+  const manageTeamspace = value => {
+    if (value === 'create' && !teamspaceLimitReached) onCreateTeamspace?.();
+    if (value === 'manage') onManageTeamspaces?.();
+  };
+
   const navigationRef = useRef(null);
   const teamspaceTriggerRef = useRef(null);
   const teamspaceMenuRef = useRef(null);
@@ -113,6 +167,11 @@ export function NextGenLeftMenu({
   const teamspaceMenuId = useId();
   const [teamspacePosition, setTeamspacePosition] = useState(null);
   const teamspaceOpen = teamspacePosition !== null;
+  const isInsideTeamspace = target => {
+    const flyout = teamspaceMenuRef.current;
+    const listId = flyout?.querySelector('.dropdown-trigger')?.getAttribute('aria-controls');
+    return flyout?.contains(target) || (listId && document.getElementById(listId)?.contains(target));
+  };
   const cancelTeamspaceClose = () => clearTimeout(closeTimerRef.current);
   const closeTeamspace = () => {
     cancelTeamspaceClose();
@@ -121,7 +180,7 @@ export function NextGenLeftMenu({
   const scheduleTeamspaceClose = () => {
     cancelTeamspaceClose();
     closeTimerRef.current = setTimeout(() => {
-      if (!teamspaceMenuRef.current?.contains(document.activeElement)) setTeamspacePosition(null);
+      if (!isInsideTeamspace(document.activeElement) && !teamspaceMenuRef.current?.querySelector('.dropdown-trigger[aria-expanded="true"]')) setTeamspacePosition(null);
     }, 150);
   };
   const openTeamspace = () => {
@@ -132,7 +191,7 @@ export function NextGenLeftMenu({
     const width = Math.min(260, window.innerWidth - rect.right - 16);
     setTeamspacePosition({
       top: Math.max(8, Math.min(rect.top, window.innerHeight - height - 8)),
-      left: rect.right + 4,
+      left: rect.right,
       width: Math.max(0, width),
       maxHeight: height,
     });
@@ -140,13 +199,15 @@ export function NextGenLeftMenu({
   useEffect(() => () => clearTimeout(closeTimerRef.current), []);
   useEffect(() => {
     if (!teamspaceOpen) return;
+    teamspaceMenuRef.current?.querySelector('.nglm-search-input')?.focus({ preventScroll: true });
     const onPointerDown = event => {
-      if (!teamspaceMenuRef.current?.contains(event.target) && !teamspaceTriggerRef.current?.contains(event.target)) {
+      if (!isInsideTeamspace(event.target) && !teamspaceTriggerRef.current?.contains(event.target)) {
         setTeamspacePosition(null);
       }
     };
     const onKeyDown = event => {
       if (event.key === 'Escape') {
+        if (teamspaceMenuRef.current?.querySelector('.dropdown-trigger[aria-expanded="true"]')) return;
         event.preventDefault();
         teamspaceTriggerRef.current?.focus();
         setTeamspacePosition(null);
@@ -191,22 +252,31 @@ export function NextGenLeftMenu({
   };
 
   const q = search.toLowerCase();
-  const filterModules = (items) => {
-    if (!q) return items;
-    return items.reduce((acc, item) => {
-      if (item.type === 'folder') {
-        const kids = (item.children || []).filter(c => c.label.toLowerCase().includes(q));
-        if (kids.length || item.label.toLowerCase().includes(q)) {
-          acc.push({ ...item, children: kids });
-        }
-      } else if (item.label.toLowerCase().includes(q)) {
-        acc.push(item);
-      }
-      return acc;
-    }, []);
-  };
+  const filterModules = (items) => items.reduce((acc, item) => {
+    if (item.type === 'folder') {
+      const children = item.children || [];
+      const matchesFolder = item.label.toLowerCase().includes(q);
+      const kids = matchesFolder ? children : children.filter(child => child.label.toLowerCase().includes(q));
+      // Never show empty folders, including in search results and custom Teamspaces.
+      if (kids.length) acc.push({ ...item, children: kids });
+    } else if (item.label.toLowerCase().includes(q)) {
+      acc.push(item);
+    }
+    return acc;
+  }, []);
 
-  const visibleModules = filterModules(modules);
+  const moduleOrder = teamspaceModuleOrders.current.get(selectedSpace?.id);
+  // Explicit Teamspace modules take precedence over the demo ordering.
+  const teamspaceModules = selectedSpace?.modules ?? (moduleOrder
+    ? [...modules].sort((a, b) => {
+      const rank = id => {
+        const index = moduleOrder.indexOf(id);
+        return index < 0 ? moduleOrder.length : index;
+      };
+      return rank(a.id) - rank(b.id);
+    })
+    : modules);
+  const visibleModules = filterModules(teamspaceModules);
 
   const renderItem = (item) => {
     const IconComp = item.icon;
@@ -271,12 +341,58 @@ export function NextGenLeftMenu({
     );
   };
 
+  const deleteConfirmation = <Modal isOpen={Boolean(pendingDelete)} type="alert" variant="warning"
+    title="Delete Teamspace?" description={`Delete ${pendingDelete?.name ?? 'this Teamspace'}? This action cannot be undone.`}
+    confirmLabel="Delete" onClose={() => setPendingDelete(null)}
+    onSave={() => { onDeleteTeamspace?.(pendingDelete.id); setPendingDelete(null); }} />;
+
+  const teamspaceSelector = (
+    <Dropdown
+      width="100%"
+      value={selectedSpace?.id}
+      disabled={!switcherEnabled}
+      lockScroll={false}
+      showBackdrop={false}
+      centerSelected
+      triggerAriaLabel="Switch Teamspace"
+      placeholder="Change Teamspace"
+      leadingIcon={<span className="nglm-ts-badge nglm-teamspace-option" style={selectedTeamspaceStyle} aria-hidden="true">{selectedSpace?.image ? <img src={selectedSpace.image} alt="" /> : currentTeamspace.split(' ').map(word => word[0]).slice(0, 2).join('')}</span>}
+      searchThreshold={Infinity}
+      options={[
+        ...teamspaces.map(space => {
+          const mayManage = !mobile && permissionsEnabled && (canManageTeamspaces || (currentUserId != null && space.adminId === currentUserId));
+          return {
+            value: space.id,
+            label: space.name,
+            icon: <span className="nglm-ts-badge nglm-teamspace-option" style={{ background: teamspaceColor(space) }} aria-hidden="true">{space.image ? <img src={space.image} alt="" /> : space.name.split(' ').map(word => word[0]).slice(0, 2).join('')}</span>,
+            trailingIcon: space.id === selectedSpace?.id ? <span className="nglm-teamspace-selected" aria-hidden="true"><Check /></span> : undefined,
+            actions: mayManage ? [
+              ...(onEditTeamspace ? [{ label: `Edit ${space.name}`, icon: <Icon name="CrmEditFilledMd" size={12} />, onClick: () => onEditTeamspace(space.id) }] : []),
+              ...(space.category !== 0 && onDeleteTeamspace ? [{ label: `Delete ${space.name}`, icon: <Icon name="Delete" size={12} />, destructive: true, onClick: () => setPendingDelete(space) }] : []),
+            ] : [],
+          };
+        }),
+        ...(!newPanel && canManageTeamspaces && permissionsEnabled && !mobile ? managementOptions.map(option => ({ ...option, group: 'Teamspace actions' })) : []),
+      ]}
+      showSelectionIndicator={false}
+      panelStyle={position => ({ width: 270, maxWidth: 'calc(100vw - 16px)', maxHeight: Math.max(0, window.innerHeight - position.top - 28), left: Math.max(8, Math.min(position.left, window.innerWidth - 278)) })}
+      onChange={value => managementOptions.some(option => option.value === value) ? manageTeamspace(value) : switchTeamspace(value)}
+    />
+  );
+
   if (collapsed) {
     return (
       <nav ref={navigationRef} className="nglm-root nglm-root--collapsed" aria-label={`${appName} navigation`}>
-        <div className="nglm-compact-logo" aria-label={appName} role="img">
+        <button
+          type="button"
+          className="nglm-compact-logo"
+          aria-label="Expand sidebar from logo"
+          aria-expanded={false}
+          onClick={toggleCollapsed}
+        >
           <Icon name="CrmLogoZohocrm" size={24} />
-        </div>
+          <SidebarCollapse className="nglm-logo-toggle" aria-hidden="true" />
+        </button>
         <div className="nglm-compact-items">
           {navigationItems.map(item => {
             const IconComp = item.icon;
@@ -309,7 +425,7 @@ export function NextGenLeftMenu({
             onPointerLeave={scheduleTeamspaceClose}
             onFocus={cancelTeamspaceClose}
             onBlur={event => {
-              if (!teamspaceMenuRef.current?.contains(event.relatedTarget)) scheduleTeamspaceClose();
+              if (!isInsideTeamspace(event.relatedTarget)) scheduleTeamspaceClose();
             }}
             onClick={openTeamspace}
             onKeyDown={event => {
@@ -320,8 +436,10 @@ export function NextGenLeftMenu({
               }
             }}
           >
-            <span className="nglm-ts-badge" aria-hidden="true">{currentTeamspace.charAt(0)}</span>
-            <span>{currentTeamspace}</span>
+            <span className="nglm-ts-badge" style={selectedTeamspaceStyle} aria-hidden="true">{selectedSpace?.image ? <img src={selectedSpace.image} alt="" /> : currentTeamspace.charAt(0)}</span>
+            <Tooltip content={currentTeamspace} placement="top" followCursor overflowSelector=".nglm-compact-teamspace-name" wrapperClassName="nglm-compact-teamspace-tooltip">
+              <span className="nglm-compact-teamspace-name">{currentTeamspace}</span>
+            </Tooltip>
           </button>
         </div>
         {teamspaceOpen && createPortal(
@@ -334,13 +452,20 @@ export function NextGenLeftMenu({
             onPointerEnter={cancelTeamspaceClose}
             onPointerLeave={scheduleTeamspaceClose}
             onBlur={event => {
-              if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== teamspaceTriggerRef.current) closeTeamspace();
+              if (!isInsideTeamspace(event.relatedTarget) && event.relatedTarget !== teamspaceTriggerRef.current) scheduleTeamspaceClose();
             }}
           >
-            <div className="nglm-teamspace-flyout-title">{currentTeamspace}</div>
+            <div className="nglm-teamspace nglm-teamspace-flyout-selector">
+              <span className="nglm-ts-badge" style={selectedTeamspaceStyle} aria-hidden="true">{selectedSpace?.image ? <img src={selectedSpace.image} alt="" /> : currentTeamspace.charAt(0)}</span>
+              {teamspaceSelector}
+            </div>
             <div className="nglm-search-wrap">
               <span className="nglm-search-icon"><Search /></span>
               <input className="nglm-search-input" aria-label="Search Teamspace modules" placeholder="Search Modules" value={search} onChange={event => setSearch(event.target.value)} />
+              {search && <button type="button" className="nglm-search-clear" aria-label="Clear module search" onClick={() => {
+                setSearch('');
+                teamspaceMenuRef.current?.querySelector('.nglm-search-input')?.focus({ preventScroll: true });
+              }}><Icon name="CrmMaskCloseEditor" size={12} /></button>}
             </div>
             <div className="nglm-module-list">
               {visibleModules.map(item => {
@@ -369,13 +494,14 @@ export function NextGenLeftMenu({
                   </div>
                 );
               })}
-              {visibleModules.length === 0 && <p className="nglm-teamspace-empty" role="status">No modules found</p>}
+              {visibleModules.length === 0 && <div className="nglm-teamspace-empty" role="status">
+                <img src={noSearchResults} alt="" />
+                <p>No Module(s) Found</p>
+              </div>}
             </div>
           </section>, document.body,
         )}
-        <button type="button" className="nglm-icon-btn nglm-expand-btn" aria-label="Expand sidebar" aria-expanded={false} onClick={toggleCollapsed}>
-          <SidebarCollapse />
-        </button>
+        {deleteConfirmation}
       </nav>
     );
   }
@@ -426,27 +552,16 @@ export function NextGenLeftMenu({
 
       {/* Teamspace row */}
       <div className="nglm-teamspace">
-        <span className="nglm-ts-badge" aria-hidden="true">{currentTeamspace.charAt(0)}</span>
-        <Dropdown
-          width="100%"
-          value={currentTeamspace}
-          triggerAriaLabel="Switch Teamspace"
-          searchThreshold={Infinity}
-          options={teamspaces.map((name, index) => ({
-            value: name,
-            label: name,
-            icon: <span className="nglm-ts-badge nglm-teamspace-option" style={{ background: `var(--ds-icon-primary-${['pink', 'pinkish-red', 'pink', 'cyan-blue', 'base', 'orange', 'pinkish-red', 'greenish-cyan', 'greenish-cyan', 'purple'][index % 10]})` }} aria-hidden="true">{name.split(' ').map(word => word[0]).slice(0, 2).join('')}</span>,
-            trailingIcon: name === currentTeamspace ? <span className="nglm-teamspace-selected" aria-hidden="true"><Check /></span> : undefined,
-          }))}
-          showSelectionIndicator={false}
-          panelStyle={{ width: 270, maxWidth: 'calc(100vw - 16px)' }}
-          onChange={setSelectedTeamspace}
-        />
-        <button type="button" className="nglm-icon-btn nglm-ts-more" aria-label="More options">
-          <More />
-        </button>
+        <span className="nglm-ts-badge" style={selectedTeamspaceStyle} aria-hidden="true">{selectedSpace?.image ? <img src={selectedSpace.image} alt="" /> : currentTeamspace.charAt(0)}</span>
+        {teamspaceSelector}
+        {newPanel && canManageTeamspaces && permissionsEnabled && !mobile && <div className="nglm-ts-more">
+          <Dropdown width="100%" triggerIcon={<More />} triggerAriaLabel="More Teamspace options"
+            options={managementOptions} showSelectionIndicator={false} lockScroll={false} showBackdrop={false}
+            panelStyle={{ width: 'max-content', minWidth: 190 }} onChange={manageTeamspace} />
+        </div>}
       </div>
 
+      {deleteConfirmation}
       {/* Module section */}
       <div className="nglm-modules">
         <div className="nglm-search-wrap">

@@ -65,6 +65,30 @@ function Shell({ initialActiveId, defaultCollapsed = false }: { initialActiveId?
 // Stories
 // ─────────────────────────────────────────────────────────────────────────────
 
+export const TeamspaceAvatarColors: Story = {
+  render: () => <NextGenLeftMenu defaultCollapsed teamspaces={[
+    { id: 'sales', name: 'Sales Team', color: 'var(--ds-icon-primary-orange)' },
+    { id: 'design', name: 'Design Team', color: 'var(--ds-icon-primary-purple)' },
+  ]} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const rail = canvas.getByRole('button', { name: 'Sales Team', exact: true });
+    await userEvent.hover(rail);
+    const flyout = await body.findByRole('region', { name: 'Sales Team modules' });
+    await userEvent.click(within(flyout).getByRole('button', { name: 'Switch Teamspace' }));
+    const option = await body.findByRole('option', { name: 'Design Team' });
+    const expected = getComputedStyle(option.querySelector('.nglm-ts-badge')!).backgroundColor;
+    await userEvent.click(option);
+    const selectedRail = canvas.getByRole('button', { name: 'Design Team', exact: true });
+    await expect(getComputedStyle(selectedRail.querySelector('.nglm-ts-badge')!).backgroundColor).toBe(expected);
+    await expect(getComputedStyle(flyout.querySelector('.dropdown-trigger .nglm-ts-badge')!).backgroundColor).toBe(expected);
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand sidebar from logo' }));
+    const expanded = canvas.getByRole('button', { name: 'Switch Teamspace' });
+    await expect(getComputedStyle(expanded.querySelector('.nglm-ts-badge')!).backgroundColor).toBe(expected);
+  },
+};
+
 export const CollapsedState: Story = {
   parameters: { controls: { disable: true } },
   render: () => <Shell initialActiveId="reports" defaultCollapsed />,
@@ -76,10 +100,31 @@ export const CollapsedTeamspaceInteractions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
+    await expect(canvas.queryByRole('button', { name: 'Expand sidebar', exact: true })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Expand sidebar from logo' })).toBeInTheDocument();
     const trigger = canvas.getByRole('button', { name: 'CRM Teamspace' });
+    await userEvent.hover(within(trigger).getByText('CRM Teamspace'));
+    await expect(await body.findByRole('tooltip')).toHaveTextContent('CRM Teamspace');
+    await userEvent.unhover(within(trigger).getByText('CRM Teamspace'));
     await userEvent.hover(trigger);
     const flyout = await body.findByRole('region', { name: 'CRM Teamspace modules' });
     await userEvent.hover(flyout);
+    await expect(flyout).toBeVisible();
+    const autofocusSearch = within(flyout).getByRole('textbox', { name: 'Search Teamspace modules' });
+    await expect(autofocusSearch).toHaveFocus();
+    await userEvent.type(autofocusSearch, 'yhu');
+    const emptyState = within(flyout).getByRole('status');
+    await expect(emptyState).toHaveTextContent('No Module(s) Found');
+    await expect(emptyState.querySelector('img')).toBeVisible();
+    await userEvent.click(within(flyout).getByRole('button', { name: 'Clear module search' }));
+    await expect(autofocusSearch).toHaveValue('');
+    await expect(autofocusSearch).toHaveFocus();
+    await expect(within(flyout).queryByRole('status')).not.toBeInTheDocument();
+    await expect(flyout.querySelector('.nglm-teamspace-flyout-title')).toBeNull();
+    const switcher = within(flyout).getByRole('button', { name: 'Switch Teamspace' });
+    await userEvent.click(switcher);
+    await userEvent.click(await body.findByRole('option', { name: /Sales Team/ }));
+    await expect(switcher).toHaveTextContent('Sales Team');
     await expect(flyout).toBeVisible();
     const flyoutStyle = getComputedStyle(flyout);
     await expect(flyoutStyle.paddingRight).toBe('3px');
@@ -123,6 +168,13 @@ export const TeamspaceSelection: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     const trigger = canvas.getByRole('button', { name: 'Switch Teamspace' });
+    const triggerLogo = trigger.querySelector('.dropdown-leading-icon')!;
+    const triggerText = trigger.querySelector('.dropdown-trigger-value')!;
+    await expect(getComputedStyle(trigger).borderTopStyle).toBe('solid');
+    await expect(getComputedStyle(trigger).borderTopWidth).toBe('1px');
+    await expect(getComputedStyle(triggerLogo).marginRight).toBe('0px');
+    await expect(getComputedStyle(triggerText).paddingInlineStart).toBe('0px');
+    await expect(triggerLogo.getBoundingClientRect().left).toBeGreaterThan(trigger.getBoundingClientRect().left);
     await userEvent.click(trigger);
     const option = await body.findByRole('option', { name: /Sales Team/ });
     const value = trigger.querySelector('.dropdown-trigger-value')!;
@@ -143,8 +195,20 @@ export const TeamspaceSelection: Story = {
     await expect(getComputedStyle(label).color).not.toBe(
       getComputedStyle(option.closest('.dropdown-panel')!).backgroundColor,
     );
+    const moduleIds = () => Array.from(canvasElement.querySelectorAll('.nglm-module-list > div > .nglm-module-item, .nglm-module-list > .nglm-folder > div > .nglm-folder-trigger'))
+      .map(row => row.querySelector('.nglm-item-label')?.textContent);
+    const originalOrder = moduleIds();
     await userEvent.click(option);
     await expect(trigger).toHaveTextContent('Sales Team');
+    const salesOrder = moduleIds();
+    await expect(salesOrder).toHaveLength(originalOrder.length);
+    await expect(salesOrder).not.toEqual(originalOrder);
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole('option', { name: /CRM Teamspace/ }));
+    await expect(moduleIds()).toEqual(originalOrder);
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole('option', { name: /Sales Team/ }));
+    await expect(moduleIds()).toEqual(salesOrder);
   },
 };
 
@@ -164,4 +228,65 @@ export const ActiveTopNav: Story = {
   name: 'Active Item — Analytics (top nav)',
   parameters: { controls: { disable: true } },
   render: () => <Shell initialActiveId="analytics" />,
+};
+
+export const TeamspaceManagement: Story = {
+  render: () => <NextGenLeftMenu canManageTeamspaces onEditTeamspace={() => {}}
+    onDeleteTeamspace={() => {}} onCreateTeamspace={() => {}} onManageTeamspaces={() => {}} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Switch Teamspace' });
+    const previousOverflow = canvasElement.ownerDocument.body.style.overflowY;
+    await userEvent.click(trigger);
+    const selected = await body.findByRole('option', { name: /CRM Teamspace/ });
+    const panel = selected.closest('.dropdown-panel')!;
+    await expect(panel.getBoundingClientRect().width).toBe(270);
+    await expect(trigger).toHaveFocus();
+    await expect(canvasElement.ownerDocument.body.style.overflowY).toBe(previousOverflow);
+    await expect(panel.querySelector('.dropdown-option:last-child')).toHaveStyle({ marginBottom: '0px' });
+    await userEvent.hover(selected);
+    await expect(body.getByRole('button', { name: 'Edit CRM Teamspace' })).toBeVisible();
+    await expect(body.queryByRole('button', { name: 'Delete CRM Teamspace' })).not.toBeInTheDocument();
+    const sales = body.getByRole('option', { name: /Sales Team/ });
+    await userEvent.hover(sales);
+    await userEvent.click(body.getByRole('button', { name: 'Delete Sales Team' }));
+    const dialog = await body.findByRole('alertdialog');
+    await expect(dialog).toHaveTextContent('Delete Sales Team?');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  },
+};
+
+export const EmptyFoldersHidden: Story = {
+  args: {
+    modules: [
+      { id: 'empty', label: 'Empty folder', type: 'folder', children: [] },
+      { id: 'missing', label: 'Missing children', type: 'folder' },
+      { id: 'activity', label: 'Activity', type: 'folder', children: [
+        { id: 'calls', label: 'Calls' },
+      ] },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(canvas.queryByText('Empty folder')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Missing children')).not.toBeInTheDocument();
+    await userEvent.type(canvas.getByPlaceholderText('Search Modules'), 'Activity');
+    await expect(canvas.getByText('Calls')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Collapse sidebar' }));
+    await userEvent.hover(canvas.getByRole('button', { name: 'CRM Teamspace' }));
+    const flyout = await body.findByRole('region', { name: 'CRM Teamspace modules' });
+    await expect(within(flyout).getByText('Calls')).toBeVisible();
+    await userEvent.clear(within(flyout).getByRole('textbox'));
+    await expect(within(flyout).queryByText('Empty folder')).not.toBeInTheDocument();
+    await expect(within(flyout).queryByText('Missing children')).not.toBeInTheDocument();
+  },
+};
+
+export const TeamspaceUnavailable: Story = {
+  args: { freeEdition: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: 'Switch Teamspace' })).toBeDisabled();
+  },
 };

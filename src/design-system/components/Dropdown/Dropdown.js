@@ -98,6 +98,9 @@ export function Dropdown({
   multiSelect = false,
   /** Hide the reserved tick slot for action menus that do not represent a selection. */
   showSelectionIndicator = true,
+  lockScroll = true,
+  showBackdrop = true,
+  centerSelected = false,
   /**
    * Footer action button. Pass `submenu: [{ label, onClick }]` to make it a
    * flyout button (e.g. "New Custom View ›") whose items each run their own onClick.
@@ -115,6 +118,7 @@ export function Dropdown({
   panelStyle,
   columns,
   triggerIcon,
+  leadingIcon,
   triggerAriaLabel,
   triggerButtonVariant,
   tooltipVariant = 'black',
@@ -308,7 +312,7 @@ export function Dropdown({
 
   // Lock scroll on the nearest scrollable ancestor while panel is open
   useEffect(() => {
-    if (!open || !rootRef.current) return;
+    if (!open || !rootRef.current || !lockScroll) return;
     let el = rootRef.current.parentElement;
     while (el && el !== document.body) {
       const { overflowY } = window.getComputedStyle(el);
@@ -319,7 +323,7 @@ export function Dropdown({
     const prev = target.style.overflowY;
     target.style.overflowY = 'hidden';
     return () => { target.style.overflowY = prev; };
-  }, [open]);
+  }, [open, lockScroll]);
 
   // Focus search input + scroll selected option to display position 2 on first render
   useEffect(() => {
@@ -333,7 +337,12 @@ export function Dropdown({
       const selectedEl = listRef.current.querySelector('[data-selected]');
       if (selectedEl) {
         const itemHeight = selectedEl.offsetHeight;
-        listRef.current.scrollTop = Math.max(0, selectedEl.offsetTop - itemHeight * 3);
+        const scroller = centerSelected && getComputedStyle(panelRef.current).overflowY === 'auto' ? panelRef.current : listRef.current;
+        if (centerSelected) {
+          scroller.scrollTop += selectedEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (scroller.clientHeight - itemHeight) / 2;
+        } else {
+          scroller.scrollTop = Math.max(0, selectedEl.offsetTop - itemHeight * 3);
+        }
       }
     }
   }, [panelPos]);
@@ -364,8 +373,13 @@ export function Dropdown({
   }, [activeIndex]);
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Escape') { setOpen(false); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); triggerRef.current?.focus(); return; }
     if (!open) return;
+    if (e.key === 'ArrowRight' && filtered[activeIndex]?.actions?.length) {
+      e.preventDefault();
+      listRef.current?.querySelector(`[data-option-index="${activeIndex}"] button`)?.focus();
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       isKeyNavRef.current = true;
@@ -454,6 +468,18 @@ export function Dropdown({
           <span className='dropdown-option-label'>{opt.label}</span>
           <span className='dropdown-option-description'>{opt.description}</span>
         </span> : <TruncatedLabel text={opt.label} className='dropdown-option-label' wrapperStyle={{ flex: 1, minWidth: 0 }} tooltipVariant={tooltipVariant} tooltipMaxWidth={tooltipMaxWidth} />}
+        {opt.actions?.length > 0 && <span className='dropdown-option-actions'>
+          {opt.actions.map(action => <button type="button" key={action.label} aria-label={action.label}
+            className={action.destructive ? 'dropdown-option-action dropdown-option-action--danger' : 'dropdown-option-action'}
+            onKeyDown={event => {
+              if (event.key === 'Escape') { event.preventDefault(); setOpen(false); triggerRef.current?.focus(); }
+              if (event.key === 'ArrowLeft') { event.preventDefault(); triggerRef.current?.focus(); }
+              event.stopPropagation();
+            }}
+            onClick={event => { event.stopPropagation(); action.onClick?.(); setOpen(false); }}>
+            {action.icon}
+          </button>)}
+        </span>}
         {opt.trailingIcon && <span style={{ display: 'inline-flex', flexShrink: 0, marginRight: 'var(--ds-space-2, 8px)' }}>{opt.trailingIcon}</span>}
       </div>
     );
@@ -534,7 +560,7 @@ export function Dropdown({
   const panelContent = open && panelPos ? createPortal(
     <>
     {/* Transparent layer under the panel: swallows clicks and hover on the page behind it. */}
-    <div className='dropdown-backdrop' aria-hidden="true" onMouseDown={() => setOpen(false)} />
+    {showBackdrop && <div className='dropdown-backdrop' aria-hidden="true" onMouseDown={() => setOpen(false)} />}
     <div
       ref={panelRef}
       id={listId}
@@ -730,6 +756,7 @@ export function Dropdown({
           displayValue
         ) : (
           <>
+            {leadingIcon && <span className="dropdown-leading-icon" aria-hidden="true">{leadingIcon}</span>}
             <TruncatedLabel
               text={displayValue}
               tooltipVariant={tooltipVariant}

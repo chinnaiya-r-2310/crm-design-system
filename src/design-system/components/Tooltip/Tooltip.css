@@ -107,7 +107,7 @@
 }
 
 /* Only the red (error) variant shows the caret */
-.tooltip-red .tooltip-arrow {
+:is(.tooltip-red, .tooltip-with-arrow) .tooltip-arrow {
   display: block;
 }
 
@@ -140,7 +140,7 @@
 }
 
 /* Outer (border color) */
-.tooltip-red.tooltip-placement-top .tooltip-arrow::before {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-top .tooltip-arrow::before {
   border-left-width: 8px;
   border-right-width: 8px;
   border-bottom-width: 8px;
@@ -148,7 +148,7 @@
 }
 
 /* Inner (white fill) — 1px smaller, 1px lower → shows 1px border around caret */
-.tooltip-red.tooltip-placement-top .tooltip-arrow::after {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-top .tooltip-arrow::after {
   top: 1px;
   border-left-width: 7px;
   border-right-width: 7px;
@@ -179,14 +179,14 @@
   border-bottom: none;
 }
 
-.tooltip-red.tooltip-placement-bottom .tooltip-arrow::before {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-bottom .tooltip-arrow::before {
   border-left-width: 8px;
   border-right-width: 8px;
   border-top-width: 8px;
   border-top-color: var(--ds-components-input-default-outline, #C5C4D4);
 }
 
-.tooltip-red.tooltip-placement-bottom .tooltip-arrow::after {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-bottom .tooltip-arrow::after {
   bottom: 1px;
   border-left-width: 7px;
   border-right-width: 7px;
@@ -217,14 +217,14 @@
   border-right: solid;
 }
 
-.tooltip-red.tooltip-placement-left .tooltip-arrow::before {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-left .tooltip-arrow::before {
   border-top-width: 8px;
   border-bottom-width: 8px;
   border-right-width: 8px;
   border-right-color: var(--ds-components-input-default-outline, #C5C4D4);
 }
 
-.tooltip-red.tooltip-placement-left .tooltip-arrow::after {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-left .tooltip-arrow::after {
   left: 1px;
   border-top-width: 7px;
   border-bottom-width: 7px;
@@ -254,14 +254,14 @@
   border-left: solid;
 }
 
-.tooltip-red.tooltip-placement-right .tooltip-arrow::before {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-right .tooltip-arrow::before {
   border-top-width: 8px;
   border-bottom-width: 8px;
   border-left-width: 8px;
   border-left-color: var(--ds-components-input-default-outline, #C5C4D4);
 }
 
-.tooltip-red.tooltip-placement-right .tooltip-arrow::after {
+:is(.tooltip-red, .tooltip-with-arrow).tooltip-placement-right .tooltip-arrow::after {
   right: 1px;
   border-top-width: 7px;
   border-bottom-width: 7px;

@@ -104,7 +104,7 @@ const APPOINTMENT_COLUMNS = [
   MANAGE_COLUMN,
 ];
 
-export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import('react').ReactNode } = {}) {
+export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBandBeforeSearch, topBandUserStatusIcon }: { bannerInWorkspace?: boolean; showBanner?: boolean; topBandBeforeSearch?: import('react').ReactNode; topBandUserStatusIcon?: import('react').ReactNode } = {}) {
   const headingId = useId();
   const [activeId, setActiveId] = useState<string | undefined>('home');
   const [notice, setNotice] = useState('');
@@ -173,7 +173,7 @@ export function TlsBanner({ bannerInWorkspace = false, showBanner = true, topBan
             </>
           )}
           <header>
-            <NextGenTopBand moduleLabel="Home" userInitials="CV" showTerritory={false} beforeSearch={topBandBeforeSearch} />
+            <NextGenTopBand moduleLabel="Home" userInitials="CV" showTerritory={false} beforeSearch={topBandBeforeSearch} userStatusIcon={topBandUserStatusIcon} />
           </header>
           <main className="tls-banner-page__main" aria-labelledby={headingId}>
             {notice && <div role="status"><MessageInfo variant="info" message={notice} /></div>}

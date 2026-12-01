@@ -150,6 +150,16 @@ export const Playground: Story = {
   ),
 };
 
+export const CrmOnboarding: Story = {
+  name: 'CRM Onboarding',
+  args: { name: 'CrmOnboarding', size: 36, 'aria-label': 'CRM Onboarding' },
+  play: async ({ canvasElement }) => {
+    const icon = within(canvasElement).getByRole('img', { name: 'CRM Onboarding' });
+    await expect(icon.querySelector('rect')).toHaveAttribute('fill', '#EDF6FF');
+    await expect(icon.querySelector('g')).toHaveAttribute('stroke', '#6366ED');
+  },
+};
+
 /** Only the two requested icons from the CRM Icon Help document. */
 export const MobileAndEmail: Story = {
   name: 'Mobile and Email',
