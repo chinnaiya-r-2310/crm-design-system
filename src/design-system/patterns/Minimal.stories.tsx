@@ -88,7 +88,7 @@ function revenueCurve(points: { x: number; y: number }[]) {
 }
 
 // Story-local page composition; no new design-system primitives.
-function MinimalPage({ empty = false }: { empty?: boolean }) {
+export function MinimalPage({ empty = false, topBandBeforeSearch }: { empty?: boolean; topBandBeforeSearch?: import('react').ReactNode }) {
   const id = useId();
   const { ref: revenueRef, width: revenueWidth, height: revenueHeight } = useChartWidth(320);
   const revenueBottom = Math.max(140, revenueHeight - 40);
@@ -190,7 +190,7 @@ function MinimalPage({ empty = false }: { empty?: boolean }) {
   const performance = PERFORMANCE[period];
   const rows = empty ? [] : [...CARGO_DEALS, ...ADDITIONAL_OPEN_DEALS];
 
-  return <CrmHomepage empty={empty} showTerritory={false} workspaceName="Cargo Shipping Logistics"><div ref={pageRef} className="crm-minimal">
+  return <CrmHomepage empty={empty} showTerritory={false} workspaceName="Cargo Shipping Logistics" topBandBeforeSearch={topBandBeforeSearch}><div ref={pageRef} className="crm-minimal">
     <div className="crm-minimal__main" role="region" aria-labelledby={`${id}-title`}>
       <div className="crm-minimal__heading">
         <div className="crm-minimal__welcome">

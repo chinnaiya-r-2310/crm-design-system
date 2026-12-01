@@ -41,6 +41,7 @@ export function NextGenTopBand({
   notificationCount,
   userInitials = 'C',
   userAvatarSrc = `${import.meta.env.BASE_URL}images/avatars/user_06.jpg`,
+  beforeSearch,
   onModuleClick,
   onSearch,
   onTerritoryChange,
@@ -123,6 +124,7 @@ export function NextGenTopBand({
       </div>
 
       <div className="ngtb-right">
+        {beforeSearch}
         <button
           ref={searchRef}
           type="button"

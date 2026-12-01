@@ -44,7 +44,7 @@ const MEETINGS = [
 ];
 
 // Story-local composition, not a new design-system component.
-export function CrmHomepage({ empty = false, children, showTerritory = true, workspaceName = 'Sales workspace' }: { empty?: boolean; children?: ReactNode; showTerritory?: boolean; workspaceName?: string }) {
+export function CrmHomepage({ empty = false, children, showTerritory = true, workspaceName = 'Sales workspace', topBandBeforeSearch }: { empty?: boolean; children?: ReactNode; showTerritory?: boolean; workspaceName?: string; topBandBeforeSearch?: ReactNode }) {
   const headingId = useId();
   const [period, setPeriod] = useState<Period>('month');
   const [tasks, setTasks] = useState(empty ? [] : INITIAL_TASKS);
@@ -83,7 +83,7 @@ export function CrmHomepage({ empty = false, children, showTerritory = true, wor
         </aside>
         <div className="crm-homepage__workspace">
           <header>
-            <NextGenTopBand moduleLabel="Home" userInitials="AS" userAvatarSrc={`${import.meta.env.BASE_URL}images/avatars/user_06.jpg`} showTerritory={showTerritory}
+            <NextGenTopBand moduleLabel="Home" userInitials="AS" userAvatarSrc={`${import.meta.env.BASE_URL}images/avatars/user_06.jpg`} showTerritory={showTerritory} beforeSearch={topBandBeforeSearch}
               onAddNew={() => setNotice('Quick create selected. In a connected CRM, this opens record creation.')}
               onCalendar={() => document.getElementById(`${headingId}-meetings`)?.scrollIntoView({ block: 'nearest' })} />
           </header>

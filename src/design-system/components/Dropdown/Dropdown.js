@@ -93,6 +93,8 @@ export function Dropdown({
   disabled,
   error,
   searchable = false,
+  /** Automatic search threshold; Infinity disables automatic search for compact lists. */
+  searchThreshold = 10,
   multiSelect = false,
   /** Hide the reserved tick slot for action menus that do not represent a selection. */
   showSelectionIndicator = true,
@@ -204,7 +206,7 @@ export function Dropdown({
   }, [moduleOpen]);
 
   // Auto-enable search when there are 10 or more options (or a module filter is shown)
-  const isSearchable = searchable || options.length >= 10 || hasModuleFilter;
+  const isSearchable = searchable || options.length >= searchThreshold || hasModuleFilter;
 
   const scopedOptions = hasModuleFilter
     ? options.filter(o => !o.module || o.module === activeModule)

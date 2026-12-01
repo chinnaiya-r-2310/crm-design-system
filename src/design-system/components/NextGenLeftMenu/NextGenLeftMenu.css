@@ -10,7 +10,10 @@
   flex-direction: column;
   width: 240px;
   height: 100vh;
-  background: #223458;
+  --nglm-surface: #223458;
+  --nglm-hover: #31446F;
+  --nglm-border: #505882;
+  background: var(--nglm-surface);
   overflow: hidden;
   font-family: var(--ds-font-family-base, 'Zoho Puvi', sans-serif);
   color: rgba(255, 255, 255, 0.85);
@@ -33,7 +36,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #7B6EF6, #9B5CF6);
+  background: var(--ds-text-link);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -224,6 +227,95 @@
   height: 24px;
 }
 
+.nglm-teamspace > .dropdown-root {
+  flex: 1;
+  min-width: 0;
+}
+
+.nglm-teamspace .dropdown-trigger {
+  gap: var(--ds-spacing-2, 8px);
+  min-height: 30px;
+  height: 30px;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-bg-common-white);
+}
+
+.nglm-teamspace .dropdown-trigger:hover,
+.nglm-teamspace .dropdown-trigger[aria-expanded="true"] {
+  background: var(--nglm-hover);
+}
+
+.nglm-teamspace .dropdown-trigger:focus-visible {
+  outline: 2px solid var(--ds-components-input-focus-outline);
+}
+
+/* Dropdown text has its own color rules; it does not inherit the dark surface's color. */
+.nglm-teamspace .dropdown-trigger-value,
+.nglm-teamspace .dropdown-chevron {
+  color: var(--ds-bg-common-white);
+}
+
+.nglm-teamspace-option {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ds-radius-sm, 4px);
+  font-family: var(--ds-font-family-base);
+  font-size: var(--ds-font-size-xs, 11px);
+}
+
+.dropdown-panel:has(.nglm-teamspace-option) {
+  background: var(--ds-bg-common-white);
+  color: var(--ds-text-base);
+  border-color: var(--ds-components-dropdown-outline);
+  padding: var(--ds-spacing-2, 8px);
+}
+
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option {
+  gap: var(--ds-spacing-2, 8px);
+  min-height: 32px;
+  margin: 0;
+  padding: var(--ds-spacing-1, 4px);
+  border-radius: var(--ds-radius-md, 6px);
+}
+
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option,
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-label {
+  color: var(--ds-text-base);
+  font-family: var(--ds-font-family-base);
+  font-size: var(--ds-font-size-base);
+  font-weight: var(--ds-font-weight-regular);
+}
+
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option:hover,
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option[data-active],
+.dropdown-panel:has(.nglm-teamspace-option) .dropdown-option[data-selected] {
+  background: var(--ds-components-dropdown-hover-bg);
+}
+
+.nglm-teamspace-selected {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ds-text-link);
+  color: var(--ds-bg-common-white);
+}
+
+.nglm-teamspace-selected svg {
+  width: 10px;
+  height: 10px;
+}
+
 /* ── Module section ──────────────────────────────────────────────────────── */
 
 .nglm-modules {
@@ -231,7 +323,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 8px 10px 0;
+  padding: 8px 3px 0 10px;
+}
+
+.nglm-modules > .nglm-search-wrap {
+  margin-right: 7px;
 }
 
 /* ── Search ──────────────────────────────────────────────────────────────── */
@@ -276,11 +372,22 @@
 
 .nglm-module-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-text-label) transparent;
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding-bottom: 12px;
+  padding-inline-end: var(--ds-spacing-2, 8px);
+  box-sizing: border-box;
+}
+
+/* Keep rows at their intended height so overflow scrolls instead of squeezing. */
+.nglm-module-list > * {
+  flex-shrink: 0;
 }
 
 
@@ -301,6 +408,27 @@
   color: rgba(255, 255, 255, 0.4);
 }
 
+.nglm-folder-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 200ms ease, visibility 200ms;
+}
+
+.nglm-folder-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.nglm-folder-panel > .nglm-folder-children {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nglm-folder-panel { transition: none; }
+}
+
 .nglm-folder-children {
   display: flex;
   flex-direction: column;
@@ -313,6 +441,19 @@
   width: 72px;
   flex-shrink: 0;
   align-items: center;
+  color: var(--ds-bg-common-white);
+}
+
+.nglm-compact-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: var(--ds-spacing-3, 12px);
+  border-radius: var(--ds-radius-md, 6px);
+  background: var(--ds-text-link);
   color: var(--ds-bg-common-white);
 }
 
@@ -377,6 +518,61 @@
 .nglm-animated-icon [vector-effect="non-scaling-stroke"] {
   vector-effect: none;
 }
+
+.nglm-compact-teamspace {
+  flex-shrink: 0;
+  border-top: 1px solid var(--ds-text-label);
+}
+
+.nglm-compact-teamspace.nglm-active,
+.nglm-compact-teamspace:hover {
+  background: var(--ds-text-label);
+}
+
+.nglm-teamspace-flyout {
+  position: fixed;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--ds-spacing-3, 12px);
+  background: #223458;
+  color: var(--ds-bg-common-white);
+  border: 1px solid #505882;
+  border-radius: var(--ds-radius-md, 6px);
+  box-shadow: 0 var(--ds-spacing-1, 4px) var(--ds-spacing-3, 12px) var(--ds-shadow-dropdown);
+  font-family: var(--ds-font-family-base);
+}
+
+.nglm-teamspace-flyout {
+  padding-right: 3px;
+}
+
+.nglm-teamspace-flyout > .nglm-search-wrap,
+.nglm-teamspace-flyout-title {
+  margin-right: 9px;
+}
+
+.nglm-teamspace-flyout-title {
+  padding-bottom: var(--ds-spacing-3, 12px);
+  font-size: var(--ds-font-size-base, 14px);
+  font-weight: 600;
+}
+
+.nglm-teamspace-flyout .nglm-search-wrap { border-color: #505882; }
+.nglm-teamspace-flyout .nglm-search-input,
+.nglm-teamspace-flyout .nglm-item { color: var(--ds-bg-common-white); }
+.nglm-teamspace-flyout .nglm-search-input::placeholder,
+.nglm-teamspace-flyout .nglm-search-icon,
+.nglm-teamspace-flyout .nglm-item-icon { color: var(--ds-text-muted); }
+.nglm-teamspace-flyout .nglm-module-list { min-height: 0; }
+.nglm-teamspace-flyout .nglm-item:hover,
+.nglm-teamspace-flyout .nglm-active { background: #31446F; }
+.nglm-teamspace-flyout .nglm-item:focus-visible {
+  outline: 2px solid var(--ds-components-input-focus-outline);
+  outline-offset: -2px;
+}
+.nglm-teamspace-empty { font-size: var(--ds-font-size-base, 14px); }
 
 .nglm-compact-item:focus-visible,
 .nglm-icon-btn:focus-visible {
