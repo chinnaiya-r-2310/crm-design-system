@@ -6,7 +6,7 @@
   white-space: nowrap;
   z-index: 100;
   color: var(--ds-text-label);
-  opacity: 0.15;
+  opacity: 0.08;
   font-family: var(--ds-font-family-base);
   font-size: 100px;
   font-weight: var(--ds-font-weight-bold);
