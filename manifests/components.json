@@ -4871,6 +4871,13 @@
             },
             "required": false
           },
+          "indeterminate": {
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            },
+            "required": false
+          },
           "defaultMinimized": {
             "defaultValue": {
               "value": "false",
@@ -4881,6 +4888,11 @@
         }
       },
       "stories": [
+        {
+          "id": "design-system-components-wmstoaster--all-variants",
+          "name": "All Variants",
+          "snippet": "const AllVariants = () => (\n  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ds-line-height-base)', alignItems: 'flex-start' }}>\n    {[Success, ErrorState, Info, Warning, WithActions, Minimized].map((story, index) => (\n      <WMSToaster key={index} {...meta.args} {...story.args} />\n    ))}\n  </div>\n);"
+        },
         {
           "id": "design-system-components-wmstoaster--success",
           "name": "Success",
@@ -4894,7 +4906,7 @@
         {
           "id": "design-system-components-wmstoaster--info",
           "name": "Info",
-          "snippet": "const Info = () => <WMSToaster variant=\"info\" title=\"Mass action status\">(<div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>\n      <span>0 out of 98 leads deleted.</span>\n      <span>Module - Leads</span>\n      <span>Custom View - Junk Leads</span>\n    </div>)</WMSToaster>;"
+          "snippet": "const Info = () => <WMSToaster variant=\"info\" title=\"Mass Action Status\" indeterminate>(<div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>\n      <span>0 out of 98 leads deleted.</span>\n      <span>Module - Leads</span>\n      <span>Custom View - Junk Leads</span>\n    </div>)</WMSToaster>;"
         },
         {
           "id": "design-system-components-wmstoaster--warning",
@@ -5682,6 +5694,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4897
+    "durationMs": 5086
   }
 }
