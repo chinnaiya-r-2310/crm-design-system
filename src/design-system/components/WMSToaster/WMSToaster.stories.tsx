@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { WMSToaster } from './WMSToaster';
 import { ProgressBar } from '../ProgressBar/ProgressBar';
+import { expect, userEvent, within } from 'storybook/test';
 
 const meta: Meta<typeof WMSToaster> = {
   title: 'Design System/Components/WMSToaster',
@@ -33,6 +34,32 @@ const meta: Meta<typeof WMSToaster> = {
 export default meta;
 type Story = StoryObj<typeof WMSToaster>;
 
+export const AllVariants: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ds-line-height-base)', alignItems: 'flex-start' }}>
+      {[Success, ErrorState, Info, Warning, WithActions, Minimized].map((story, index) => (
+        <WMSToaster key={index} {...meta.args} {...story.args} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const title of [
+      'Imported successfully',
+      'Import failed',
+      'Mass Action Status',
+      'Your CRM data storage is 90% full',
+      'Report update status',
+      'VoC - Computation completed',
+    ]) {
+      await expect(canvas.getByText(title)).toBeVisible();
+    }
+    await expect(canvas.getByRole('progressbar', { name: 'Action in progress' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand notification' }));
+    await expect(canvas.getByText('Results are ready to view.')).toBeVisible();
+  },
+};
+
 export const Success: Story = {
   args: {
     variant: 'success',
@@ -56,7 +83,8 @@ export const ErrorState: Story = {
 export const Info: Story = {
   args: {
     variant: 'info',
-    title: 'Mass action status',
+    title: 'Mass Action Status',
+    indeterminate: true,
     children: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span>0 out of 98 leads deleted.</span>
@@ -65,6 +93,22 @@ export const Info: Story = {
       </div>
     ),
   },
+};
+
+Info.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const progress = canvas.getByRole('progressbar', { name: 'Action in progress' });
+  await expect(progress).toBeVisible();
+  await expect(progress.querySelector('.pb-fill-indeterminate')).not.toBeNull();
+  const badge = canvasElement.querySelector('.wmst-status-badge svg circle');
+  await expect(badge).not.toBeNull();
+  await expect(canvasElement.querySelector('.wmst-minus')).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: 'Minimize notification' }));
+  await expect(canvas.queryByRole('progressbar')).toBeNull();
+  await userEvent.click(canvas.getByRole('button', { name: 'Expand notification' }));
+  await expect(canvas.getByRole('progressbar')).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: 'Close notification' }));
+  await expect(canvas.queryByRole('status')).toBeNull();
 };
 
 export const Warning: Story = {

@@ -29,6 +29,27 @@
 .wmst-info    { --wmst-badge-bg: var(--icons-background-link-blue, #eff0ff); }
 .wmst-warning { --wmst-badge-bg: var(--icons-background-orange, #fff2de); }
 
+.wmst-info .wmst-status-badge svg circle:first-child {
+  fill: var(--ds-icon-primary-blue, #5464f2);
+}
+
+.wmst-minus {
+  display: block;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+}
+
+.wmst-progress .pb-track {
+  height: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wmst-progress .pb-fill-indeterminate {
+    animation: none;
+  }
+}
+
 /* ── Header ──────────────────────────────────────────────────────────────── */
 
 .wmst-header {

@@ -106,7 +106,7 @@ export function CriteriaBuilder({
   valueWidth = 390,
   /** Show the minus on a single remaining row too, so the last row can be removed (off by default). */
   allowRemoveLast = false,
-  /** Enable drag handles and keyboard reordering without changing the saved criteria logic. */
+  /** Enable row reordering while keeping pattern numbers and connector positions fixed. */
   reorderable = false,
   /** Enable draggable criterion references when editing the pattern. */
   patternReorderable = reorderable,
@@ -249,13 +249,25 @@ export function CriteriaBuilder({
     const sized = parsed.max > rows.length
       ? [...rows, ...Array.from({ length: parsed.max - rows.length }, (_, i) => newRow(`-${i}`))]
       : rows.slice(0, parsed.max);
-    const nextRows = sized.map((r, i) => ({ ...r, connector: parsed.connectors[i + 1] ?? r.connector }));
+    const references = parsed.text.match(/\d+/g).map(Number);
+    // In the reorder editor, saving commits the token order to the criteria list.
+    // Renumber references together so brackets and operators keep their meaning.
+    const applyOrder = patternReorderable && new Set(references).size === references.length;
+    const order = applyOrder ? references : sized.map((_, index) => index + 1);
+    const nextRows = order.map(number => ({
+      ...sized[number - 1],
+      connector: parsed.connectors[number] ?? sized[number - 1].connector,
+    }));
     const nextKey = nextRows.map(r => r.connector).join(',');
-    if (nextRows.length !== rows.length || nextKey !== connectorKey) {
-      skipRegenerate.current = true;
+    const orderChanged = nextRows.some((row, index) => row.id !== rows[index]?.id);
+    if (nextRows.length !== rows.length || nextKey !== connectorKey || orderChanged) {
+      // The regeneration effect only runs for length/connector changes.
+      skipRegenerate.current = nextRows.length !== rows.length || nextKey !== connectorKey;
       onChange(nextRows);
     }
-    onPatternChange(parsed.text);
+    onPatternChange(applyOrder
+      ? parsed.text.replace(/\d+/g, number => String(order.indexOf(Number(number)) + 1))
+      : parsed.text);
     setPatternError('');
     setEditingPattern(false);
   };
@@ -269,11 +281,8 @@ export function CriteriaBuilder({
   const reorderRows = (ids) => {
     if (editingPattern || ids.every((id, index) => id === rows[index].id)) return;
     const nextRows = ids.map(id => rows.find(row => row.id === id));
-    // Replace all references simultaneously so custom grouping and AND/OR logic survive.
-    const nextPattern = (pattern || generatePattern(rows)).replace(/\d+/g, number => {
-      const row = rows[Number(number) - 1];
-      return row ? String(ids.indexOf(row.id) + 1) : number;
-    });
+    // Row moves change criterion data only, not the saved pattern expression.
+    const nextPattern = pattern || generatePattern(rows);
     // Connectors stay at their existing positions; only criterion data moves.
     const connectedRows = nextRows.map((row, index) => ({
       ...row,

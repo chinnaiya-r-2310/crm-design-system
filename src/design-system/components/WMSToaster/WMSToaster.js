@@ -2,6 +2,8 @@ import { useState, useId } from 'react';
 import './WMSToaster.css';
 import { Icon } from '../Icon/Icon';
 import { Button } from '../Button/Button';
+import { ProgressBar } from '../ProgressBar/ProgressBar';
+import { CrmAlertInfo } from '../../foundations/icons/Icons';
 
 const STATUS_ICON = {
   success: 'AlertSuccess',
@@ -15,6 +17,7 @@ export function WMSToaster({
   title,
   children,
   actions,
+  indeterminate = false,
   defaultMinimized = false,
   minimized: controlledMinimized,
   onMinimizedChange,
@@ -49,7 +52,7 @@ export function WMSToaster({
       <header className="wmst-header">
         <div className="wmst-title-group">
           <span className="wmst-status-badge" aria-hidden="true">
-            <Icon name={statusIcon} size={16} />
+            {variant === 'info' ? <CrmAlertInfo width={16} height={16} /> : <Icon name={statusIcon} size={16} />}
           </span>
           <h3 id={titleId} className="wmst-title">{title}</h3>
         </div>
@@ -61,7 +64,7 @@ export function WMSToaster({
             aria-expanded={!isMinimized}
             onClick={handleMinimize}
           >
-            <Icon name={isMinimized ? 'RtExpand' : 'CriteriaMinus'} size={8} />
+            {isMinimized ? <Icon name="RtExpand" size={8} /> : <span className="wmst-minus" aria-hidden="true" />}
           </button>
           <button
             type="button"
@@ -74,9 +77,14 @@ export function WMSToaster({
         </div>
       </header>
 
-      {!isMinimized && (children || actions?.length > 0) && (
+      {!isMinimized && (children || actions?.length > 0 || indeterminate) && (
         <div className="wmst-body">
           {children && <div className="wmst-message">{children}</div>}
+          {indeterminate && (
+            <div className="wmst-progress" role="progressbar" aria-label="Action in progress" aria-valuetext="In progress">
+              <ProgressBar color="green" indeterminate />
+            </div>
+          )}
           {actions?.length > 0 && (
             <div className="wmst-actions">
               {actions.map(({ label, onClick, variant: btnVariant = 'default' }) => (

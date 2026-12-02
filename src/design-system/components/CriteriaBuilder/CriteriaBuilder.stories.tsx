@@ -455,6 +455,21 @@ async function checkPatternReorder(canvasElement: HTMLElement) {
   await expect(rowHandle).toBeEnabled();
   await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
   await expect(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]).toHaveTextContent('OR');
+  // Saving a reordered reference commits the matching criterion data, not just text.
+  canvas.getByRole('button', { name: 'Move criterion 4 in pattern' }).focus();
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+  await expect(fields()).toEqual(initialFields);
+  await userEvent.click(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]);
+  await userEvent.click(canvas.getByRole('button', { name: 'Save pattern' }));
+  await expect(fields()).toEqual([
+    ...initialFields.slice(6, 8), ...initialFields.slice(0, 6), ...initialFields.slice(8),
+  ]);
+  await expect(canvasElement.querySelector('.criteria-builder-pattern-text')).toHaveTextContent('1 and 2');
+  await expect(canvasElement.querySelector('.criteria-builder-conn-btn')).toHaveTextContent('AND');
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Pattern' }));
+  await expect(Array.from(canvasElement.querySelectorAll('.criteria-builder-pattern-number')).map(node => node.textContent))
+    .toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  await expect(canvas.getAllByRole('button', { name: /Toggle pattern operator/ })[0]).toHaveTextContent('AND');
   await userEvent.click(canvas.getByRole('button', { name: 'Cancel', exact: true }));
 }
 
@@ -639,7 +654,7 @@ export const WithReorder: Story = {
     await expect(grip).not.toBeVisible();
     firstHandle.focus();
     await userEvent.keyboard('{ArrowDown}');
-    await expect(pattern()).toHaveTextContent('( ( ( 2 and 1 ) or 3 ) and 4 ) and 5 and 6 and 7');
+    await expect(pattern()).toHaveTextContent('( ( ( 1 and 2 ) or 3 ) and 4 ) and 5 and 6 and 7');
     await expect(fields().slice(0, 4)).toEqual([...initialFields.slice(2, 4), ...initialFields.slice(0, 2)]);
     await expect(connectors()).toEqual(initialConnectors);
     await expect(connectors().map(element => element.textContent)).toEqual(initialOperators);
@@ -678,7 +693,7 @@ export const WithReorder: Story = {
     await waitFor(() => expect(liveNumber).toHaveTextContent('2'));
     await expectRailAligned();
     view.dispatchEvent(new PointerEvent('pointermove', { clientY: dragBox.y }));
-    await waitFor(() => expect(pattern()).toHaveTextContent('( ( ( 2 and 3 ) or 4 ) and 1 ) and 5 and 6 and 7'));
+    await waitFor(() => expect(pattern()).toHaveTextContent('( ( ( 1 and 2 ) or 3 ) and 4 ) and 5 and 6 and 7'));
     await expect(liveNumber).toHaveTextContent('1');
     await expect(list.querySelector('.dragger-item--placeholder .criteria-builder-reorder-number')).not.toBeVisible();
     view.dispatchEvent(new PointerEvent('pointerup'));
@@ -717,12 +732,11 @@ export const WithReorder: Story = {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
     await expect(fields()).toEqual(initialFields);
     await checkPatternReorder(canvasElement);
-    // Row reordering resumes after saving and remaps the saved token pattern.
+    // Row reordering resumes after saving without rewriting the saved pattern.
     const savedPattern = pattern()!.textContent!;
     canvas.getByRole('button', { name: 'Reorder criterion 4' }).focus();
     await userEvent.keyboard('{ArrowUp}');
-    await expect(pattern()).toHaveTextContent(savedPattern.replace(/\d+/g, number =>
-      number === '3' ? '4' : number === '4' ? '3' : number));
+    await expect(pattern()!.textContent).toBe(savedPattern);
     await expect(fields()).not.toEqual(initialFields);
     await userEvent.click(canvas.getAllByRole('button', { name: 'Remove row' })[3]);
     await expect(canvas.getAllByRole('button', { name: /Reorder criterion/ })).toHaveLength(6);
