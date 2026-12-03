@@ -588,13 +588,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">23/64 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">59/64 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/419 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">23/64 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">59/64 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/421 story errors</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -13888,9 +13888,9 @@ variant?: any = &#39;modal&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MergeField</h2>
       <div class="badges">
-        <label for="c-28-design-system-components-mergefield-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-28-design-system-components-mergefield-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-28-design-system-components-mergefield-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-28-design-system-components-mergefield-stories" class="badge ok as-toggle">12 stories</label>
         
         
       </div>
@@ -13927,11 +13927,13 @@ read once, as a fallback initial value.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">7 prop types</span>
+              <span class="badge ok">8 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/MergeField/MergeField.js::MergeField</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>filter?: any = true
+            <pre><code>autoGrow?: any = false
+
+filter?: any = true
 
 hint?: any = &#39;Type # to insert merge field&#39;
 
@@ -13955,7 +13957,7 @@ width?: any = 670</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Dropdown, MergeField } from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { Dropdown, MergeField, Textarea } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -13966,7 +13968,7 @@ width?: any = 670</code></pre>
               </div>
               
               
-              <pre><code>const Default = () =&gt; {
+              <pre><code>const Default = (args) =&gt; {
   // Starts empty; the refresh button fills both fields with generated prompts.
   const [prompts, setPrompts] = useState({ single: &#39;&#39;, multi: &#39;&#39; });
   const [seed, setSeed] = useState(0);
@@ -14110,6 +14112,7 @@ width?: any = 670</code></pre>
         key={`single-${seed}`}
         readOnly={mode === &#39;readonly&#39;}
         defaultValue={prompts.single}
+        style={args.style}
       /&gt;
       &lt;MergeField
         label=&quot;Multiline&quot;
@@ -14119,9 +14122,80 @@ width?: any = 670</code></pre>
         key={`multi-${seed}`}
         readOnly={mode === &#39;readonly&#39;}
         defaultValue={prompts.multi}
+        style={args.style}
       /&gt;
     &lt;/div&gt;
   &lt;/div&gt;
+  );
+};</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With multi-line</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithMultiLine = () =&gt; &lt;MergeField
+    style={{
+      &#39;--mf-token-height&#39;: &#39;calc(var(--ds-line-height-base) - 2px)&#39;,
+      &#39;--mf-token-align&#39;: &#39;top&#39;,
+    }} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiline comparison</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MultilineComparison = (args) =&gt; {
+  const taggedText = [
+    &#39;#FirstName, here is your CRM usage summary.&#39;,
+    &#39;#Company has reached the configured limit.&#39;,
+    &#39;Please review the recent account activity.&#39;,
+    &#39;#LeadSource identifies the original lead source.&#39;,
+    &#39;#DealName needs your attention this week.&#39;,
+    &#39;Review the details before taking action.&#39;,
+    &#39;#DealStage reflects the latest sales progress.&#39;,
+    &#39;#DealOwner can help with the next steps.&#39;,
+  ].join(&#39;\n&#39;);
+  const plainText = taggedText.replace(/#(\w+)/g, (token, value) =&gt;
+    CRM_FIELDS.find((field) =&gt; field.value === value)?.label ?? token
+  );
+  return (
+    &lt;SlideFrame title=&quot;Multiline comparison&quot; horizontal&gt;
+      &lt;Textarea
+        label=&quot;Textarea&quot;
+        layout=&quot;vertical&quot;
+        width=&quot;100%&quot;
+        minHeight={100}
+        autoGrow
+        defaultValue={plainText}
+      /&gt;
+      &lt;MergeField
+        label=&quot;Multiline with tags&quot;
+        layout=&quot;vertical&quot;
+        width=&quot;100%&quot;
+        minHeight={100}
+        autoGrow
+        mergeFields={CRM_FIELDS}
+        moduleEntries={CRM_MODULE_ENTRIES}
+        defaultValue={taggedText}
+        style={args.style}
+      /&gt;
+      &lt;MergeField
+        label=&quot;Multiline without tags&quot;
+        layout=&quot;vertical&quot;
+        width=&quot;100%&quot;
+        minHeight={100}
+        autoGrow
+        mergeFields={CRM_FIELDS}
+        moduleEntries={CRM_MODULE_ENTRIES}
+        defaultValue={plainText}
+        style={args.style}
+      /&gt;
+    &lt;/SlideFrame&gt;
   );
 };</code></pre>
             </div>
@@ -16295,6 +16369,7 @@ export function Modal({
   onCancel,
   onSave,
   saveLoading = false,
+  saveDisabled = false,
   cancelLabel = &#39;Cancel&#39;,
   saveLabel = &#39;Save&#39;,
   footerNote,
@@ -16474,7 +16549,7 @@ export function Modal({
             {!singleBtn &amp;&amp; (
               &lt;Button variant=&quot;default&quot; onClick={handleCancel}&gt;{cancelLabel}&lt;/Button&gt;
             )}
-            &lt;Button variant={btnVariant} onClick={onSave} loading={saveLoading}&gt;
+            &lt;Button variant={btnVariant} onClick={onSave} loading={saveLoading} disabled={saveDisabled}&gt;
               {actionLabel}
             &lt;/Button&gt;
           &lt;/div&gt;
@@ -16537,7 +16612,7 @@ export function Modal({
             &lt;Button variant=&quot;default&quot; onClick={handleCancel}&gt;
               {cancelLabel}
             &lt;/Button&gt;
-            &lt;Button variant=&quot;primary&quot; onClick={onSave} loading={saveLoading}&gt;
+            &lt;Button variant=&quot;primary&quot; onClick={onSave} loading={saveLoading} disabled={saveDisabled}&gt;
               {saveLabel}
             &lt;/Button&gt;
           &lt;/div&gt;
@@ -24180,7 +24255,7 @@ width?: any = &#39;100%&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Textarea</h2>
       <div class="badges">
-        <label for="c-53-design-system-components-textarea-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-53-design-system-components-textarea-props" class="badge ok as-toggle">4 prop types</label>
         <label for="c-53-design-system-components-textarea-info" class="badge info as-toggle">1 info</label>
         <label for="c-53-design-system-components-textarea-stories" class="badge ok as-toggle">10 stories</label>
         
@@ -24216,11 +24291,13 @@ width?: any = &#39;100%&#39;</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">3 prop types</span>
+              <span class="badge ok">4 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/Textarea/Textarea.js::Textarea</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>layout?: any = &#39;horizontal&#39;
+            <pre><code>autoGrow?: any = false
+
+layout?: any = &#39;horizontal&#39;
 
 minHeight?: any = 70
 
@@ -25851,13 +25928,13 @@ export const AllTypography: StoryObj = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  37 | // ─────────────────────────────────────────────────────────────────────────────
-  38 |
-&gt; 39 | const meta: Meta = {
+  38 | // ─────────────────────────────────────────────────────────────────────────────
+  39 |
+&gt; 40 | const meta: Meta = {
      | ^
-  40 |   title: &#39;Work Items/Usage Limit Notification&#39;,
-  41 |   parameters: {
-  42 |     layout: &#39;fullscreen&#39;,
+  41 |   title: &#39;Work Items/Usage Limit Notification&#39;,
+  42 |   parameters: {
+  43 |     layout: &#39;fullscreen&#39;,
 
 ./src/design-system/patterns/UsageLimitNotification.stories.tsx:
 import { useEffect, useId, useRef, useState } from &#39;react&#39;;
@@ -25873,6 +25950,7 @@ import { Switch } from &#39;../components/Switch/Switch&#39;;
 import { Checkbox } from &#39;../components/Checkbox/Checkbox&#39;;
 import { Button } from &#39;../components/Button/Button&#39;;
 import { MergeField } from &#39;../components/MergeField/MergeField&#39;;
+import { CriteriaBuilder } from &#39;../components/CriteriaBuilder/CriteriaBuilder&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
 import { ChevronDownFilled, CrmAlertInfo, Info, More, Search } from &#39;../foundations/icons/Icons&#39;;
 import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&#39;;
@@ -26096,6 +26174,20 @@ function TagPlaceholder({ tags }: { tags: Array&lt;{ label: string; count: numbe
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CURRENT_USAGE_USER = &#39;Priya Nair&#39;;
+const USAGE_EMAIL_FIELDS = [
+  { value: &#39;user.first_name&#39;, label: &#39;First Name&#39; },
+  { value: &#39;feature.name&#39;, label: &#39;Feature Name&#39; },
+  { value: &#39;trigger.condition&#39;, label: &#39;Trigger Condition&#39; },
+  { value: &#39;configured.value&#39;, label: &#39;Configured Value&#39; },
+  { value: &#39;time.period&#39;, label: &#39;Time Period&#39; },
+];
+
+const USAGE_EMAIL_BODY = &#39;Dear ${user.first_name},\n\nYou are receiving this email from the Zoho CRM Usage Limit Notification Configurator.\n\nThe usage of ${feature.name} has ${trigger.condition} the configured limit of ${configured.value} over the last ${time.period}.\n\nPlease review the usage details and take the necessary action, if required.\n\nRegards,\nZoho CRM Team&#39;;
+type UsageCriteriaRow = { id: string; field: string; operator: string; value: string; type: string; connector: string };
+type UsageCriteria = { rows: UsageCriteriaRow[]; pattern: string };
+const newUsageCriteria = (): UsageCriteria =&gt; ({
+  rows: [{ id: &#39;criterion-1&#39;, field: &#39;&#39;, operator: &#39;&#39;, value: &#39;&#39;, type: &#39;text&#39;, connector: &#39;AND&#39; }], pattern: &#39;1&#39;,
+});
 
 type UsageListRow = {
   id: string; feature: string; name: string; creator?: string; date?: string; time?: string;
@@ -26108,6 +26200,7 @@ type UsageListRow = {
     pushEmailEnabled: boolean; externalAppsEnabled: boolean;
     notifyPush: boolean; notifyEmail: boolean; notifyZohoCliq: boolean; notifySlack: boolean;
     externalAppOrder?: string[];
+    criteria?: UsageCriteria;
     users: TagItem[]; channels: TagItem[]; slackUsers?: TagItem[]; slackChannels?: TagItem[]; slackTeam?: string; message: string; template?: TemplateSettings;
   };
 };
@@ -26117,10 +26210,11 @@ function UsageRowActions({ row, onAction }: { row: UsageListRow; onAction: (acti
   return &lt;span className=&quot;usage-page__row-actions&quot;&gt;&lt;Dropdown width={27} triggerIcon={&lt;More /&gt;}
     triggerAriaLabel={`More options for ${row.name}`} value=&quot;&quot; panelStyle={{ width: 160, &#39;--usage-actions-menu&#39;: 1 }}
     options={[
-      { value: &#39;edit&#39;, label: &#39;Edit&#39;, disabled: row.system, disabledTooltip: &#39;System-defined notifications cannot be edited.&#39; },
+      { value: &#39;edit&#39;, label: &#39;Edit&#39;, disabled: row.system || row.status === &#39;Completed&#39;,
+        disabledTooltip: row.status === &#39;Completed&#39; ? &#39;Completed notifications cannot be edited.&#39; : &#39;System-defined notifications cannot be edited.&#39; },
       { value: &#39;clone&#39;, label: &#39;Clone&#39; },
-      ...(!row.system &amp;&amp; row.status === &#39;Active&#39; ? [{ value: &#39;pause&#39;, label: &#39;Pause&#39; }] : []),
-      ...(!row.system &amp;&amp; row.status === &#39;Paused&#39; ? [{ value: &#39;resume&#39;, label: &#39;Resume&#39; }] : []),
+      ...(!row.system &amp;&amp; row.status === &#39;Active&#39; ? [{ value: &#39;pause&#39;, label: &#39;Disable&#39; }] : []),
+      ...(!row.system &amp;&amp; row.status === &#39;Paused&#39; ? [{ value: &#39;resume&#39;, label: &#39;Enable&#39; }] : []),
       { value: &#39;delete&#39;, label: &#39;Delete&#39;, disabled: row.system, disabledTooltip: &#39;System-defined notifications cannot be deleted.&#39; },
     ]} onChange={(action: RowAction) =&gt; onAction(action, row)} /&gt;&lt;/span&gt;;
 }
@@ -26189,10 +26283,16 @@ const lastModifiedCell = (_value: unknown, row: UsageListRow) =&gt; {
   const user = row.modifier ?? row.creator;
   const date = row.modifiedDate ?? row.date;
   const time = row.modifiedTime ?? row.time;
-  const details = `${user} on ${date}${time ? ` ${time}` : &#39;&#39;}`;
+  const details = `${user} on ${date}${time ? ` at ${time}` : &#39;&#39;}`;
+  const createdDetails = `${row.creator} on ${row.date}${row.time ? ` at ${row.time}` : &#39;&#39;}`;
   const avatar = USAGE_USER_AVATARS[user];
   return (
-    &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }} content={details}&gt;
+    &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600}
+      wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }}
+      content={&lt;span className=&quot;usage-page__audit-details&quot;&gt;
+        &lt;span&gt;&lt;strong&gt;Last Modified By&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;span&gt;{createdDetails}&lt;/span&gt;&lt;/span&gt;
+      &lt;/span&gt;}&gt;
       &lt;span className=&quot;usage-page__person&quot; tabIndex={0} aria-label={details}&gt;
         {avatar ? &lt;img src={`${import.meta.env.BASE_URL}images/avatars/${avatar}`} alt=&quot;&quot; /&gt; : &lt;Icon name=&quot;user-avatar&quot; /&gt;}
         &lt;span&gt;{date}&lt;/span&gt;
@@ -26236,11 +26336,15 @@ function UsageChannelsCell({ channels = [] }: { channels?: string[] }) {
 }
 
 const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void) =&gt; [
-  { key: &#39;actions&#39;, label: &#39;&#39;, width: 31, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
+  { key: &#39;actions&#39;, label: &#39;&#39;, width: 40, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
   { key: &#39;name&#39;, label: &#39;Notification Name&#39;, width: &#39;25%&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
     &lt;span className=&quot;usage-page__name-cell&quot; data-new-notification={row.newlyAdded || undefined}&gt;
-      &lt;button type=&quot;button&quot; className=&quot;usage-page__name&quot; aria-haspopup=&quot;dialog&quot; onClick={() =&gt; onAction(&#39;edit&#39;, row)}&gt;{row.name}&lt;/button&gt;
+      &lt;Tooltip content={row.name} variant=&quot;black&quot; placement=&quot;top&quot; followCursor
+        overflowSelector=&quot;.usage-page__name&quot; wrapperClassName=&quot;usage-page__name-tooltip&quot;&gt;
+        &lt;button type=&quot;button&quot; className=&quot;usage-page__name&quot; aria-haspopup=&quot;dialog&quot; onClick={() =&gt; onAction(&#39;edit&#39;, row)}&gt;{row.name}&lt;/button&gt;
+      &lt;/Tooltip&gt;
       &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600}
+        wrapperClassName=&quot;usage-page__summary-tooltip&quot;
         content={row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
         &lt;Info className=&quot;usage-page__summary-info&quot; width={16} height={16} role=&quot;img&quot;
           aria-label={`Summary: ${row.summary || `${row.feature}: ${row.name}`}`} /&gt;
@@ -26248,9 +26352,13 @@ const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt;
     &lt;/span&gt; },
   { key: &#39;feature&#39;, label: &#39;Feature&#39;, width: &#39;13%&#39; },
   { key: &#39;channels&#39;, label: &#39;Notify via&#39;, width: &#39;22%&#39;, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageChannelsCell channels={row.channels} /&gt; },
-  { key: &#39;modifier&#39;, label: &#39;Last Modified&#39;, width: &#39;14%&#39;, render: lastModifiedCell },
+  { key: &#39;modifier&#39;, label: &#39;Last Modified&#39;, width: 160, render: lastModifiedCell },
   { key: &#39;lastTriggeredOn&#39;, label: &#39;Last Triggered On&#39;, width: 200, render: (value: string | undefined) =&gt; &lt;span className=&quot;usage-page__triggered-date&quot;&gt;{value || &#39;-&#39;}&lt;/span&gt; },
-  { key: &#39;status&#39;, label: &#39;Status&#39;, width: 120, render: (_value: unknown, row: UsageListRow) =&gt; &lt;span className=&quot;usage-page__status&quot; data-status={row.status}&gt;{row.status}&lt;/span&gt; },
+  { key: &#39;status&#39;, label: &#39;Status&#39;, width: 120, align: &#39;center&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
+    row.status === &#39;Completed&#39;
+      ? &lt;span className=&quot;usage-page__status&quot; data-status=&quot;Completed&quot;&gt;Completed&lt;/span&gt;
+      : &lt;Switch checked={row.status === &#39;Active&#39;} aria-label={`Enable ${row.name}`}
+          onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; onAction(event.target.checked ? &#39;resume&#39; : &#39;pause&#39;, row)} /&gt; },
 ];
 
 export const CreateNotification: Story = {
@@ -26263,7 +26371,7 @@ export const CreateNotification: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const userCount = USAGE_LIST_ROWS.filter(row =&gt; !row.system).length;
     const systemCount = USAGE_LIST_ROWS.filter(row =&gt; row.system).length;
-    const userGroup = page.getByRole(&#39;button&#39;, { name: `User Defined, ${userCount} notifications` });
+    const userGroup = page.getByRole(&#39;button&#39;, { name: `Admin Defined, ${userCount} notifications` });
     const systemGroup = page.getByRole(&#39;button&#39;, { name: `System Defined, ${systemCount} notifications` });
     await expect(userGroup).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
     await expect(systemGroup).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
@@ -26283,7 +26391,7 @@ export const CreateNotification: Story = {
     await userEvent.click(systemGroup);
     const listSearch = page.getByRole(&#39;searchbox&#39;, { name: &#39;Search notifications&#39; });
     await userEvent.type(listSearch, &#39;Slow webhook responses&#39;);
-    await expect(page.getByRole(&#39;button&#39;, { name: &#39;User Defined, 1 notifications&#39; })).toBeVisible();
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Admin Defined, 1 notifications&#39; })).toBeVisible();
     await expect(page.queryByRole(&#39;button&#39;, { name: /System Defined, / })).not.toBeInTheDocument();
     await userEvent.clear(listSearch);
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Create Notification&#39;, exact: true }));
@@ -26417,9 +26525,13 @@ export const CreateNotification: Story = {
     await expect(getComputedStyle(appModal.querySelector(&#39;.usage-app-recipients&#39;)!).gap).toBe(&#39;28px&#39;);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;)).toBeVisible();
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
     await waitFor(() =&gt; expect(page.queryByText(&#39;Slack Notification&#39;, { exact: true })).not.toBeInTheDocument());
-    await userEvent.click(slack.getByRole(&#39;button&#39;, { name: &#39;Select Recipients&#39; }));
+    await userEvent.click(slack.getByRole(&#39;button&#39;, { name: &#39;Edit Slack recipients&#39; }));
     await waitFor(() =&gt; expect(page.getByRole(&#39;button&#39;, { name: &#39;Slack team&#39; })).toHaveTextContent(&#39;scranton store&#39;));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Slack team&#39; }));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Authorise another team&#39;, exact: true }));
@@ -26486,6 +26598,7 @@ export const CreateNotification: Story = {
     const [nameError, setNameError] = useState(false);
 
     const [trigger, setTrigger] = useState(() =&gt; createUsageTrigger());
+    const [criteria, setCriteria] = useState&lt;UsageCriteria&gt;();
     const [triggerError, setTriggerError] = useState&lt;string&gt;();
     const measure = selectedUsageMeasure(trigger);
     const feature = USAGE_FEATURES[trigger.feature];
@@ -26528,7 +26641,7 @@ export const CreateNotification: Story = {
     const emailDefaults: TemplateSettings = {
       sender: &#39;owner&#39;,
       subject: notificationName.trim() || &#39;Usage limit notification&#39;,
-      body: `Hello,\n\n${usageTriggerSummary(trigger) || message}\n\nRegards,\n\${Organization.OrganizationName}`,
+      body: USAGE_EMAIL_BODY,
     };
 
     // Zoho Cliq Notification sub-modal — draft/committed pattern
@@ -26561,7 +26674,12 @@ export const CreateNotification: Story = {
       setZohoOpen(true);
     };
     const openZohoModal = () =&gt; openAppRecipients(&#39;Zoho Cliq&#39;);
+    const canSaveAppRecipients = (recipientApp !== &#39;Slack&#39; || !!slackDraftTeam) &amp;&amp; (
+      (zohoNotifyUsers &amp;&amp; zohoDraftUsers.length &gt; 0) ||
+      (zohoNotifyChannels &amp;&amp; zohoDraftChannels.length &gt; 0)
+    );
     const handleZohoDone = () =&gt; {
+      if (!canSaveAppRecipients) return;
       const users = zohoNotifyUsers ? zohoDraftUsers : [];
       const channels = zohoNotifyChannels ? zohoDraftChannels : [];
       if (recipientApp === &#39;Slack&#39;) {
@@ -26599,7 +26717,7 @@ export const CreateNotification: Story = {
       // Hug the widest field, not just When: recipient controls can be wider.
       // Exclude the summary, whose wrapping should follow the modal width.
       const fields = Array.from(content.querySelectorAll&lt;HTMLElement&gt;(
-        &#39;[data-usage-field], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
+        &#39;[data-usage-field], [data-usage-criteria], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
       ));
       const updateWidth = () =&gt; {
         const dialogLeft = dialog.getBoundingClientRect().left;
@@ -26614,13 +26732,14 @@ export const CreateNotification: Story = {
         observer.disconnect();
         window.removeEventListener(&#39;resize&#39;, updateWidth);
       };
-    }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage]);
+    }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage, criteria]);
 
     const openEditor = (row?: UsageListRow, clone = false) =&gt; {
-      if (row?.system &amp;&amp; !clone) return;
+      if ((row?.system || row?.status === &#39;Completed&#39;) &amp;&amp; !clone) return;
       setEditingId(clone ? undefined : row?.id);
       setNotificationName(row ? `${row.name}${clone ? &#39;_Cloned&#39; : &#39;&#39;}` : &#39;&#39;);
       const config = row?.config;
+      setCriteria(config?.criteria ? { rows: config.criteria.rows.map(item =&gt; ({ ...item })), pattern: config.criteria.pattern } : undefined);
       const systemEdit = !!row?.system &amp;&amp; !clone;
       const featureKey = Object.entries(USAGE_FEATURES).find(([, item]) =&gt; item.label.toLowerCase() === row?.feature.toLowerCase())?.[0];
       setTrigger(config ? { ...config.trigger } : createUsageTrigger(featureKey));
@@ -26648,10 +26767,10 @@ export const CreateNotification: Story = {
     const onRowAction = (action: RowAction, row: UsageListRow) =&gt; {
       if (action === &#39;edit&#39; || action === &#39;clone&#39;) openEditor(row, action === &#39;clone&#39;);
       else if (action === &#39;delete&#39;) { if (!row.system) setPendingDelete(row); }
-      else if (!row.system &amp;&amp; row.status !== &#39;Completed&#39;) {
-        setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id &amp;&amp; !item.system
+      else if (row.status !== &#39;Completed&#39;) {
+        setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id
           ? { ...item, status: action === &#39;pause&#39; ? &#39;Paused&#39; : &#39;Active&#39; } : item));
-        setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;paused&#39; : &#39;resumed&#39;} successfully.`);
+        setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
       }
     };
     const columns = usageListColumns(onRowAction);
@@ -26746,7 +26865,7 @@ export const CreateNotification: Story = {
                 &lt;div className=&quot;usage-page__table-region&quot; role=&quot;region&quot; aria-label=&quot;Notifications table&quot; tabIndex={0}&gt;
                   &lt;SetupTable variant=&quot;report&quot; width=&quot;100%&quot; columns={columns} rows={visibleRows} emptyMessage=&quot;No notifications found&quot;
                     groups={[
-                      { id: &#39;user&#39;, label: &#39;User Defined&#39;, system: false },
+                      { id: &#39;user&#39;, label: &#39;Admin Defined&#39;, system: false },
                       { id: &#39;system&#39;, label: &#39;System Defined&#39;, system: true },
                     ].map(group =&gt; {
                       const rows = visibleRows.filter(row =&gt; !!row.system === group.system);
@@ -26781,6 +26900,7 @@ export const CreateNotification: Story = {
           onClose={handleZohoCancel}
           onCancel={handleZohoCancel}
           onSave={handleZohoDone}
+          saveDisabled={!canSaveAppRecipients}
           cancelLabel=&quot;Cancel&quot;
           saveLabel=&quot;Done&quot;
           width=&quot;fit-content&quot;
@@ -26871,7 +26991,7 @@ export const CreateNotification: Story = {
               modifiedDate: new Intl.DateTimeFormat(&#39;en-US&#39;, { month: &#39;short&#39;, day: &#39;numeric&#39;, year: &#39;numeric&#39; }).format(new Date()),
               modifiedTime: new Intl.DateTimeFormat(&#39;en-US&#39;, { hour: &#39;numeric&#39;, minute: &#39;2-digit&#39;, second: &#39;2-digit&#39; }).format(new Date()),
               channels, status: existing?.status ?? &#39;Active&#39;, summary: usageTriggerSummary(trigger),
-              config: { trigger: { ...trigger }, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
+              config: { trigger: { ...trigger }, criteria, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
                 notifyPush, notifyEmail, notifyZohoCliq, notifySlack, externalAppOrder, users: zohoCommittedUsers,
                 channels: zohoCommittedChannels, slackUsers: slackCommittedUsers, slackChannels: slackCommittedChannels, slackTeam: slackCommittedTeam,
                 message, template: emailTemplate },
@@ -26914,7 +27034,7 @@ export const CreateNotification: Story = {
             error={featureError}
             helperText={featureError ? &lt;span role=&quot;alert&quot;&gt;Select a feature.&lt;/span&gt; : undefined}
             options={FEATURE_OPTIONS} value={trigger.feature}
-            onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setTriggerError(undefined); }} /&gt;
+            onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setCriteria(undefined); setTriggerError(undefined); }} /&gt;
           {feature &amp;&amp; !feature.blank &amp;&amp; (
             &lt;&gt;
               &lt;FormRow label=&quot;Based on&quot; align=&quot;start&quot; labelOffset={7}&gt;
@@ -26957,6 +27077,23 @@ export const CreateNotification: Story = {
                   &lt;/&gt;}
                 &lt;/div&gt;
               &lt;/FormRow&gt;}
+              {measure &amp;&amp; (criteria ? &lt;section className=&quot;usage-criteria-filter&quot; data-usage-criteria
+                aria-label=&quot;Criteria Filter&quot;&gt;
+                &lt;div className=&quot;usage-criteria-filter__header&quot;&gt;
+                  &lt;h3 style={{ ...subHeadingStyle, margin: 0 }}&gt;Criteria Filter&lt;/h3&gt;
+                  &lt;Button variant=&quot;link-red&quot; className=&quot;usage-criteria-filter__remove&quot;
+                    aria-label=&quot;Remove criteria filter&quot; onClick={() =&gt; setCriteria(undefined)}&gt;Remove&lt;/Button&gt;
+                &lt;/div&gt;
+                &lt;CriteriaBuilder rows={criteria.rows} pattern={criteria.pattern} valueWidth={200}
+                  fieldOptions={feature.properties.map(property =&gt; ({ value: property.name, label: prettyUsageName(property.name), fieldType: &#39;number&#39; }))}
+                  operatorOptions={COMPARISON_OPTIONS.map(option =&gt; ({ ...option,
+                    value: option.value === &#39;bt&#39; ? &#39;between&#39; : option.value === &#39;nb&#39; ? &#39;not_between&#39; : option.value }))}
+                  getDefaultOperator={() =&gt; &#39;eq&#39;}
+                  onChange={(rows: UsageCriteriaRow[]) =&gt; setCriteria(current =&gt; current ? { ...current, rows } : current)}
+                  onPatternChange={(pattern: string) =&gt; setCriteria(current =&gt; current ? { ...current, pattern } : current)} /&gt;
+              &lt;/section&gt; : &lt;FormRow label=&quot;&quot;&gt;
+                &lt;Button variant=&quot;ghost-blue&quot; onClick={() =&gt; setCriteria(newUsageCriteria())}&gt;Add Criteria&lt;/Button&gt;
+              &lt;/FormRow&gt;)}
             &lt;/&gt;
           )}
           &lt;FormRow label=&quot;Notify once every&quot;&gt;
@@ -27285,6 +27422,7 @@ export const CreateNotification: Story = {
           readOnly={emailDialog === &#39;preview&#39;}
           initial={emailTemplate}
           defaults={emailDefaults}
+          mergeFields={USAGE_EMAIL_FIELDS}
           onClose={() =&gt; setEmailDialog(undefined)}
           onSave={settings =&gt; {
             setEmailTemplate(settings);
@@ -27337,6 +27475,17 @@ export const AddExternalApps: Story = {
     await expect(page.getByPlaceholderText(&#39;Select recipients&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select recipients&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Alice Johnson&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify to users&#39; }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Remove #general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
     await userEvent.click(page.getAllByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }).at(-1)!);
     await waitFor(() =&gt; expect(page.queryByText(&#39;Zoho Cliq Notification&#39;, { exact: true })).not.toBeInTheDocument());
     const heading = page.getByRole(&#39;heading&#39;, { name: &#39;External apps&#39;, exact: true });
@@ -27377,6 +27526,17 @@ export const AddExternalApps: Story = {
     await expect(usersField.getBoundingClientRect().left).toBe(teamDropdown.getBoundingClientRect().left);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select recipients&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Alice Johnson&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify to users&#39; }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Remove #general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
     await userEvent.click(page.getAllByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }).at(-1)!);
     await waitFor(() =&gt; expect(page.queryByText(&#39;Slack Notification&#39;, { exact: true })).not.toBeInTheDocument());
     await expect(within(heading.parentElement!).getAllByRole(&#39;group&#39;).map(group =&gt; group.getAttribute(&#39;aria-label&#39;)))
@@ -27415,16 +27575,23 @@ export const AddExternalApps: Story = {
     await expect(within(primaryTabs as HTMLElement).getAllByRole(&#39;tab&#39;).map(tab =&gt; tab.textContent)).toEqual([&#39;Admin tool&#39;, &#39;Usage Limits&#39;]);
     const firstName = page.getByRole(&#39;button&#39;, { name: &#39;Reached add-on limit 60%&#39;, exact: true });
     const { page: browserPage } = await import(&#39;vitest/browser&#39;);
-    const summaryTrigger = firstName.parentElement!.querySelector(&#39;.tooltip-wrapper&#39;)!;
+    const nameCell = firstName.closest(&#39;.usage-page__name-cell&#39;)!;
+    const summaryTrigger = nameCell.querySelector(&#39;.usage-page__summary-tooltip&#39;)!;
     await browserPage.elementLocator(primaryTabs).hover();
     await expect(summaryTrigger).not.toBeVisible();
     await browserPage.elementLocator(firstName).hover();
     await expect(summaryTrigger).toBeVisible();
     await userEvent.hover(firstName);
-    await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
+    const nameIsTruncated = firstName.scrollWidth &gt; firstName.clientWidth;
+    if (nameIsTruncated) {
+      await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(firstName.textContent!);
+    } else {
+      await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
+    }
+    await userEvent.unhover(firstName);
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
     firstName.focus();
-    await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
-    const summaryIcon = firstName.parentElement!.querySelector(&#39;.usage-page__summary-info&#39;)!;
+    const summaryIcon = nameCell.querySelector(&#39;.usage-page__summary-info&#39;)!;
     const iconBounds = summaryIcon.getBoundingClientRect();
     const nameBounds = firstName.getBoundingClientRect();
     await expect(iconBounds.width).toBe(16);
@@ -27440,13 +27607,13 @@ export const AddExternalApps: Story = {
     const actions = within(row).getByRole(&#39;button&#39;, { name: &#39;More options for Reached add-on limit 60%&#39; });
     await userEvent.hover(row);
     await userEvent.click(actions);
-    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Pause&#39;, exact: true }));
-    await expect(page.getByText(&#39;Reached add-on limit 60% paused successfully.&#39;)).toBeVisible();
-    await expect(within(row).getByText(&#39;Paused&#39;, { exact: true })).toHaveAttribute(&#39;data-status&#39;, &#39;Paused&#39;);
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Disable&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.getByText(&#39;Reached add-on limit 60% disabled successfully.&#39;)).toBeVisible());
+    await expect(within(row).getByRole(&#39;switch&#39;, { name: &#39;Enable Reached add-on limit 60%&#39; })).not.toBeChecked();
     await userEvent.click(actions);
-    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Resume&#39;, exact: true }));
-    await expect(page.getByText(&#39;Reached add-on limit 60% resumed successfully.&#39;)).toBeVisible();
-    await expect(within(row).getByText(&#39;Active&#39;, { exact: true })).toHaveAttribute(&#39;data-status&#39;, &#39;Active&#39;);
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Enable&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.getByText(&#39;Reached add-on limit 60% enabled successfully.&#39;)).toBeVisible());
+    await expect(within(row).getByRole(&#39;switch&#39;, { name: &#39;Enable Reached add-on limit 60%&#39; })).toBeChecked();
     await userEvent.click(actions);
     await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Clone&#39;, exact: true }));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Save&#39;, exact: true }));
@@ -27474,7 +27641,7 @@ export const InitialState: Story = {
     const page = within(canvasElement);
     const group = page.getByRole(&#39;button&#39;, { name: &#39;System Defined, 47 notifications&#39; });
     await expect(group).toBeVisible();
-    await expect(page.queryByRole(&#39;button&#39;, { name: /User Defined, / })).not.toBeInTheDocument();
+    await expect(page.queryByRole(&#39;button&#39;, { name: /Admin Defined, / })).not.toBeInTheDocument();
     await expect(group.querySelector(&#39;.usage-page__group-count&#39;)).toHaveTextContent(&#39;47&#39;);
     await expect(getComputedStyle(group.querySelector(&#39;.usage-page__group-count&#39;)!).fontSize).toBe(&#39;12px&#39;);
     await expect(getComputedStyle(group.closest(&#39;td&#39;)!).borderBottomWidth).toBe(&#39;0px&#39;);
@@ -27510,13 +27677,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1438 |   name: &#39;V2&#39;,
-  1439 |   args: { externalAppsVariant: &#39;dropdown&#39; },
-&gt; 1440 |   render: CreateNotification.render,
+  1499 |   name: &#39;V2&#39;,
+  1500 |   args: { externalAppsVariant: &#39;dropdown&#39; },
+&gt; 1501 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1441 |   play: async ({ canvasElement }) =&gt; {
-  1442 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1443 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
+  1502 |   play: async ({ canvasElement }) =&gt; {
+  1503 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1504 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
             </div>
             <div class="note err">
               <div class="row">
@@ -27527,13 +27694,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1607 | export const InitialState: Story = {
-  1608 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
-&gt; 1609 |   render: CreateNotification.render,
+  1697 | export const InitialState: Story = {
+  1698 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
+&gt; 1699 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1610 |   play: async ({ canvasElement }) =&gt; {
-  1611 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1612 |     const page = within(canvasElement);</code></pre>
+  1700 |   play: async ({ canvasElement }) =&gt; {
+  1701 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1702 |     const page = within(canvasElement);</code></pre>
             </div>
           
           
@@ -27545,6 +27712,7 @@ export const InitialState: Story = {
     Button,
     Checkbox,
     ChevronDownFilled,
+    CriteriaBuilder,
     CrmAlertInfo,
     Dropdown,
     Icon,
@@ -27632,6 +27800,7 @@ export const InitialState: Story = {
   const [nameError, setNameError] = useState(false);
 
   const [trigger, setTrigger] = useState(() =&gt; createUsageTrigger());
+  const [criteria, setCriteria] = useState&lt;UsageCriteria&gt;();
   const [triggerError, setTriggerError] = useState&lt;string&gt;();
   const measure = selectedUsageMeasure(trigger);
   const feature = USAGE_FEATURES[trigger.feature];
@@ -27674,7 +27843,7 @@ export const InitialState: Story = {
   const emailDefaults: TemplateSettings = {
     sender: &#39;owner&#39;,
     subject: notificationName.trim() || &#39;Usage limit notification&#39;,
-    body: `Hello,\n\n${usageTriggerSummary(trigger) || message}\n\nRegards,\n\${Organization.OrganizationName}`,
+    body: USAGE_EMAIL_BODY,
   };
 
   // Zoho Cliq Notification sub-modal — draft/committed pattern
@@ -27707,7 +27876,12 @@ export const InitialState: Story = {
     setZohoOpen(true);
   };
   const openZohoModal = () =&gt; openAppRecipients(&#39;Zoho Cliq&#39;);
+  const canSaveAppRecipients = (recipientApp !== &#39;Slack&#39; || !!slackDraftTeam) &amp;&amp; (
+    (zohoNotifyUsers &amp;&amp; zohoDraftUsers.length &gt; 0) ||
+    (zohoNotifyChannels &amp;&amp; zohoDraftChannels.length &gt; 0)
+  );
   const handleZohoDone = () =&gt; {
+    if (!canSaveAppRecipients) return;
     const users = zohoNotifyUsers ? zohoDraftUsers : [];
     const channels = zohoNotifyChannels ? zohoDraftChannels : [];
     if (recipientApp === &#39;Slack&#39;) {
@@ -27745,7 +27919,7 @@ export const InitialState: Story = {
     // Hug the widest field, not just When: recipient controls can be wider.
     // Exclude the summary, whose wrapping should follow the modal width.
     const fields = Array.from(content.querySelectorAll&lt;HTMLElement&gt;(
-      &#39;[data-usage-field], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
+      &#39;[data-usage-field], [data-usage-criteria], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
     ));
     const updateWidth = () =&gt; {
       const dialogLeft = dialog.getBoundingClientRect().left;
@@ -27760,13 +27934,14 @@ export const InitialState: Story = {
       observer.disconnect();
       window.removeEventListener(&#39;resize&#39;, updateWidth);
     };
-  }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage]);
+  }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage, criteria]);
 
   const openEditor = (row?: UsageListRow, clone = false) =&gt; {
-    if (row?.system &amp;&amp; !clone) return;
+    if ((row?.system || row?.status === &#39;Completed&#39;) &amp;&amp; !clone) return;
     setEditingId(clone ? undefined : row?.id);
     setNotificationName(row ? `${row.name}${clone ? &#39;_Cloned&#39; : &#39;&#39;}` : &#39;&#39;);
     const config = row?.config;
+    setCriteria(config?.criteria ? { rows: config.criteria.rows.map(item =&gt; ({ ...item })), pattern: config.criteria.pattern } : undefined);
     const systemEdit = !!row?.system &amp;&amp; !clone;
     const featureKey = Object.entries(USAGE_FEATURES).find(([, item]) =&gt; item.label.toLowerCase() === row?.feature.toLowerCase())?.[0];
     setTrigger(config ? { ...config.trigger } : createUsageTrigger(featureKey));
@@ -27794,10 +27969,10 @@ export const InitialState: Story = {
   const onRowAction = (action: RowAction, row: UsageListRow) =&gt; {
     if (action === &#39;edit&#39; || action === &#39;clone&#39;) openEditor(row, action === &#39;clone&#39;);
     else if (action === &#39;delete&#39;) { if (!row.system) setPendingDelete(row); }
-    else if (!row.system &amp;&amp; row.status !== &#39;Completed&#39;) {
-      setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id &amp;&amp; !item.system
+    else if (row.status !== &#39;Completed&#39;) {
+      setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id
         ? { ...item, status: action === &#39;pause&#39; ? &#39;Paused&#39; : &#39;Active&#39; } : item));
-      setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;paused&#39; : &#39;resumed&#39;} successfully.`);
+      setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
     }
   };
   const columns = usageListColumns(onRowAction);
@@ -27892,7 +28067,7 @@ export const InitialState: Story = {
               &lt;div className=&quot;usage-page__table-region&quot; role=&quot;region&quot; aria-label=&quot;Notifications table&quot; tabIndex={0}&gt;
                 &lt;SetupTable variant=&quot;report&quot; width=&quot;100%&quot; columns={columns} rows={visibleRows} emptyMessage=&quot;No notifications found&quot;
                   groups={[
-                    { id: &#39;user&#39;, label: &#39;User Defined&#39;, system: false },
+                    { id: &#39;user&#39;, label: &#39;Admin Defined&#39;, system: false },
                     { id: &#39;system&#39;, label: &#39;System Defined&#39;, system: true },
                   ].map(group =&gt; {
                     const rows = visibleRows.filter(row =&gt; !!row.system === group.system);
@@ -27927,6 +28102,7 @@ export const InitialState: Story = {
         onClose={handleZohoCancel}
         onCancel={handleZohoCancel}
         onSave={handleZohoDone}
+        saveDisabled={!canSaveAppRecipients}
         cancelLabel=&quot;Cancel&quot;
         saveLabel=&quot;Done&quot;
         width=&quot;fit-content&quot;
@@ -28017,7 +28193,7 @@ export const InitialState: Story = {
             modifiedDate: new Intl.DateTimeFormat(&#39;en-US&#39;, { month: &#39;short&#39;, day: &#39;numeric&#39;, year: &#39;numeric&#39; }).format(new Date()),
             modifiedTime: new Intl.DateTimeFormat(&#39;en-US&#39;, { hour: &#39;numeric&#39;, minute: &#39;2-digit&#39;, second: &#39;2-digit&#39; }).format(new Date()),
             channels, status: existing?.status ?? &#39;Active&#39;, summary: usageTriggerSummary(trigger),
-            config: { trigger: { ...trigger }, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
+            config: { trigger: { ...trigger }, criteria, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
               notifyPush, notifyEmail, notifyZohoCliq, notifySlack, externalAppOrder, users: zohoCommittedUsers,
               channels: zohoCommittedChannels, slackUsers: slackCommittedUsers, slackChannels: slackCommittedChannels, slackTeam: slackCommittedTeam,
               message, template: emailTemplate },
@@ -28060,7 +28236,7 @@ export const InitialState: Story = {
           error={featureError}
           helperText={featureError ? &lt;span role=&quot;alert&quot;&gt;Select a feature.&lt;/span&gt; : undefined}
           options={FEATURE_OPTIONS} value={trigger.feature}
-          onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setTriggerError(undefined); }} /&gt;
+          onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setCriteria(undefined); setTriggerError(undefined); }} /&gt;
         {feature &amp;&amp; !feature.blank &amp;&amp; (
           &lt;&gt;
             &lt;FormRow label=&quot;Based on&quot; align=&quot;start&quot; labelOffset={7}&gt;
@@ -28103,6 +28279,23 @@ export const InitialState: Story = {
                 &lt;/&gt;}
               &lt;/div&gt;
             &lt;/FormRow&gt;}
+            {measure &amp;&amp; (criteria ? &lt;section className=&quot;usage-criteria-filter&quot; data-usage-criteria
+              aria-label=&quot;Criteria Filter&quot;&gt;
+              &lt;div className=&quot;usage-criteria-filter__header&quot;&gt;
+                &lt;h3 style={{ ...subHeadingStyle, margin: 0 }}&gt;Criteria Filter&lt;/h3&gt;
+                &lt;Button variant=&quot;link-red&quot; className=&quot;usage-criteria-filter__remove&quot;
+                  aria-label=&quot;Remove criteria filter&quot; onClick={() =&gt; setCriteria(undefined)}&gt;Remove&lt;/Button&gt;
+              &lt;/div&gt;
+              &lt;CriteriaBuilder rows={criteria.rows} pattern={criteria.pattern} valueWidth={200}
+                fieldOptions={feature.properties.map(property =&gt; ({ value: property.name, label: prettyUsageName(property.name), fieldType: &#39;number&#39; }))}
+                operatorOptions={COMPARISON_OPTIONS.map(option =&gt; ({ ...option,
+                  value: option.value === &#39;bt&#39; ? &#39;between&#39; : option.value === &#39;nb&#39; ? &#39;not_between&#39; : option.value }))}
+                getDefaultOperator={() =&gt; &#39;eq&#39;}
+                onChange={(rows: UsageCriteriaRow[]) =&gt; setCriteria(current =&gt; current ? { ...current, rows } : current)}
+                onPatternChange={(pattern: string) =&gt; setCriteria(current =&gt; current ? { ...current, pattern } : current)} /&gt;
+            &lt;/section&gt; : &lt;FormRow label=&quot;&quot;&gt;
+              &lt;Button variant=&quot;ghost-blue&quot; onClick={() =&gt; setCriteria(newUsageCriteria())}&gt;Add Criteria&lt;/Button&gt;
+            &lt;/FormRow&gt;)}
           &lt;/&gt;
         )}
         &lt;FormRow label=&quot;Notify once every&quot;&gt;
@@ -28431,6 +28624,7 @@ export const InitialState: Story = {
         readOnly={emailDialog === &#39;preview&#39;}
         initial={emailTemplate}
         defaults={emailDefaults}
+        mergeFields={USAGE_EMAIL_FIELDS}
         onClose={() =&gt; setEmailDialog(undefined)}
         onSave={settings =&gt; {
           setEmailTemplate(settings);
@@ -44293,13 +44487,13 @@ export const V1: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  37 | // ─────────────────────────────────────────────────────────────────────────────
-  38 |
-&gt; 39 | const meta: Meta = {
+  38 | // ─────────────────────────────────────────────────────────────────────────────
+  39 |
+&gt; 40 | const meta: Meta = {
      | ^
-  40 |   title: &#39;Work Items/Usage Limit Notification&#39;,
-  41 |   parameters: {
-  42 |     layout: &#39;fullscreen&#39;,
+  41 |   title: &#39;Work Items/Usage Limit Notification&#39;,
+  42 |   parameters: {
+  43 |     layout: &#39;fullscreen&#39;,
 
 ./src/design-system/patterns/UsageLimitNotification.stories.tsx:
 import { useEffect, useId, useRef, useState } from &#39;react&#39;;
@@ -44315,6 +44509,7 @@ import { Switch } from &#39;../components/Switch/Switch&#39;;
 import { Checkbox } from &#39;../components/Checkbox/Checkbox&#39;;
 import { Button } from &#39;../components/Button/Button&#39;;
 import { MergeField } from &#39;../components/MergeField/MergeField&#39;;
+import { CriteriaBuilder } from &#39;../components/CriteriaBuilder/CriteriaBuilder&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
 import { ChevronDownFilled, CrmAlertInfo, Info, More, Search } from &#39;../foundations/icons/Icons&#39;;
 import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&#39;;
@@ -44538,6 +44733,20 @@ function TagPlaceholder({ tags }: { tags: Array&lt;{ label: string; count: numbe
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CURRENT_USAGE_USER = &#39;Priya Nair&#39;;
+const USAGE_EMAIL_FIELDS = [
+  { value: &#39;user.first_name&#39;, label: &#39;First Name&#39; },
+  { value: &#39;feature.name&#39;, label: &#39;Feature Name&#39; },
+  { value: &#39;trigger.condition&#39;, label: &#39;Trigger Condition&#39; },
+  { value: &#39;configured.value&#39;, label: &#39;Configured Value&#39; },
+  { value: &#39;time.period&#39;, label: &#39;Time Period&#39; },
+];
+
+const USAGE_EMAIL_BODY = &#39;Dear ${user.first_name},\n\nYou are receiving this email from the Zoho CRM Usage Limit Notification Configurator.\n\nThe usage of ${feature.name} has ${trigger.condition} the configured limit of ${configured.value} over the last ${time.period}.\n\nPlease review the usage details and take the necessary action, if required.\n\nRegards,\nZoho CRM Team&#39;;
+type UsageCriteriaRow = { id: string; field: string; operator: string; value: string; type: string; connector: string };
+type UsageCriteria = { rows: UsageCriteriaRow[]; pattern: string };
+const newUsageCriteria = (): UsageCriteria =&gt; ({
+  rows: [{ id: &#39;criterion-1&#39;, field: &#39;&#39;, operator: &#39;&#39;, value: &#39;&#39;, type: &#39;text&#39;, connector: &#39;AND&#39; }], pattern: &#39;1&#39;,
+});
 
 type UsageListRow = {
   id: string; feature: string; name: string; creator?: string; date?: string; time?: string;
@@ -44550,6 +44759,7 @@ type UsageListRow = {
     pushEmailEnabled: boolean; externalAppsEnabled: boolean;
     notifyPush: boolean; notifyEmail: boolean; notifyZohoCliq: boolean; notifySlack: boolean;
     externalAppOrder?: string[];
+    criteria?: UsageCriteria;
     users: TagItem[]; channels: TagItem[]; slackUsers?: TagItem[]; slackChannels?: TagItem[]; slackTeam?: string; message: string; template?: TemplateSettings;
   };
 };
@@ -44559,10 +44769,11 @@ function UsageRowActions({ row, onAction }: { row: UsageListRow; onAction: (acti
   return &lt;span className=&quot;usage-page__row-actions&quot;&gt;&lt;Dropdown width={27} triggerIcon={&lt;More /&gt;}
     triggerAriaLabel={`More options for ${row.name}`} value=&quot;&quot; panelStyle={{ width: 160, &#39;--usage-actions-menu&#39;: 1 }}
     options={[
-      { value: &#39;edit&#39;, label: &#39;Edit&#39;, disabled: row.system, disabledTooltip: &#39;System-defined notifications cannot be edited.&#39; },
+      { value: &#39;edit&#39;, label: &#39;Edit&#39;, disabled: row.system || row.status === &#39;Completed&#39;,
+        disabledTooltip: row.status === &#39;Completed&#39; ? &#39;Completed notifications cannot be edited.&#39; : &#39;System-defined notifications cannot be edited.&#39; },
       { value: &#39;clone&#39;, label: &#39;Clone&#39; },
-      ...(!row.system &amp;&amp; row.status === &#39;Active&#39; ? [{ value: &#39;pause&#39;, label: &#39;Pause&#39; }] : []),
-      ...(!row.system &amp;&amp; row.status === &#39;Paused&#39; ? [{ value: &#39;resume&#39;, label: &#39;Resume&#39; }] : []),
+      ...(!row.system &amp;&amp; row.status === &#39;Active&#39; ? [{ value: &#39;pause&#39;, label: &#39;Disable&#39; }] : []),
+      ...(!row.system &amp;&amp; row.status === &#39;Paused&#39; ? [{ value: &#39;resume&#39;, label: &#39;Enable&#39; }] : []),
       { value: &#39;delete&#39;, label: &#39;Delete&#39;, disabled: row.system, disabledTooltip: &#39;System-defined notifications cannot be deleted.&#39; },
     ]} onChange={(action: RowAction) =&gt; onAction(action, row)} /&gt;&lt;/span&gt;;
 }
@@ -44631,10 +44842,16 @@ const lastModifiedCell = (_value: unknown, row: UsageListRow) =&gt; {
   const user = row.modifier ?? row.creator;
   const date = row.modifiedDate ?? row.date;
   const time = row.modifiedTime ?? row.time;
-  const details = `${user} on ${date}${time ? ` ${time}` : &#39;&#39;}`;
+  const details = `${user} on ${date}${time ? ` at ${time}` : &#39;&#39;}`;
+  const createdDetails = `${row.creator} on ${row.date}${row.time ? ` at ${row.time}` : &#39;&#39;}`;
   const avatar = USAGE_USER_AVATARS[user];
   return (
-    &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }} content={details}&gt;
+    &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600}
+      wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }}
+      content={&lt;span className=&quot;usage-page__audit-details&quot;&gt;
+        &lt;span&gt;&lt;strong&gt;Last Modified By&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;span&gt;{createdDetails}&lt;/span&gt;&lt;/span&gt;
+      &lt;/span&gt;}&gt;
       &lt;span className=&quot;usage-page__person&quot; tabIndex={0} aria-label={details}&gt;
         {avatar ? &lt;img src={`${import.meta.env.BASE_URL}images/avatars/${avatar}`} alt=&quot;&quot; /&gt; : &lt;Icon name=&quot;user-avatar&quot; /&gt;}
         &lt;span&gt;{date}&lt;/span&gt;
@@ -44678,11 +44895,15 @@ function UsageChannelsCell({ channels = [] }: { channels?: string[] }) {
 }
 
 const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void) =&gt; [
-  { key: &#39;actions&#39;, label: &#39;&#39;, width: 31, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
+  { key: &#39;actions&#39;, label: &#39;&#39;, width: 40, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
   { key: &#39;name&#39;, label: &#39;Notification Name&#39;, width: &#39;25%&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
     &lt;span className=&quot;usage-page__name-cell&quot; data-new-notification={row.newlyAdded || undefined}&gt;
-      &lt;button type=&quot;button&quot; className=&quot;usage-page__name&quot; aria-haspopup=&quot;dialog&quot; onClick={() =&gt; onAction(&#39;edit&#39;, row)}&gt;{row.name}&lt;/button&gt;
+      &lt;Tooltip content={row.name} variant=&quot;black&quot; placement=&quot;top&quot; followCursor
+        overflowSelector=&quot;.usage-page__name&quot; wrapperClassName=&quot;usage-page__name-tooltip&quot;&gt;
+        &lt;button type=&quot;button&quot; className=&quot;usage-page__name&quot; aria-haspopup=&quot;dialog&quot; onClick={() =&gt; onAction(&#39;edit&#39;, row)}&gt;{row.name}&lt;/button&gt;
+      &lt;/Tooltip&gt;
       &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600}
+        wrapperClassName=&quot;usage-page__summary-tooltip&quot;
         content={row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
         &lt;Info className=&quot;usage-page__summary-info&quot; width={16} height={16} role=&quot;img&quot;
           aria-label={`Summary: ${row.summary || `${row.feature}: ${row.name}`}`} /&gt;
@@ -44690,9 +44911,13 @@ const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt;
     &lt;/span&gt; },
   { key: &#39;feature&#39;, label: &#39;Feature&#39;, width: &#39;13%&#39; },
   { key: &#39;channels&#39;, label: &#39;Notify via&#39;, width: &#39;22%&#39;, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageChannelsCell channels={row.channels} /&gt; },
-  { key: &#39;modifier&#39;, label: &#39;Last Modified&#39;, width: &#39;14%&#39;, render: lastModifiedCell },
+  { key: &#39;modifier&#39;, label: &#39;Last Modified&#39;, width: 160, render: lastModifiedCell },
   { key: &#39;lastTriggeredOn&#39;, label: &#39;Last Triggered On&#39;, width: 200, render: (value: string | undefined) =&gt; &lt;span className=&quot;usage-page__triggered-date&quot;&gt;{value || &#39;-&#39;}&lt;/span&gt; },
-  { key: &#39;status&#39;, label: &#39;Status&#39;, width: 120, render: (_value: unknown, row: UsageListRow) =&gt; &lt;span className=&quot;usage-page__status&quot; data-status={row.status}&gt;{row.status}&lt;/span&gt; },
+  { key: &#39;status&#39;, label: &#39;Status&#39;, width: 120, align: &#39;center&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
+    row.status === &#39;Completed&#39;
+      ? &lt;span className=&quot;usage-page__status&quot; data-status=&quot;Completed&quot;&gt;Completed&lt;/span&gt;
+      : &lt;Switch checked={row.status === &#39;Active&#39;} aria-label={`Enable ${row.name}`}
+          onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; onAction(event.target.checked ? &#39;resume&#39; : &#39;pause&#39;, row)} /&gt; },
 ];
 
 export const CreateNotification: Story = {
@@ -44705,7 +44930,7 @@ export const CreateNotification: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const userCount = USAGE_LIST_ROWS.filter(row =&gt; !row.system).length;
     const systemCount = USAGE_LIST_ROWS.filter(row =&gt; row.system).length;
-    const userGroup = page.getByRole(&#39;button&#39;, { name: `User Defined, ${userCount} notifications` });
+    const userGroup = page.getByRole(&#39;button&#39;, { name: `Admin Defined, ${userCount} notifications` });
     const systemGroup = page.getByRole(&#39;button&#39;, { name: `System Defined, ${systemCount} notifications` });
     await expect(userGroup).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
     await expect(systemGroup).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
@@ -44725,7 +44950,7 @@ export const CreateNotification: Story = {
     await userEvent.click(systemGroup);
     const listSearch = page.getByRole(&#39;searchbox&#39;, { name: &#39;Search notifications&#39; });
     await userEvent.type(listSearch, &#39;Slow webhook responses&#39;);
-    await expect(page.getByRole(&#39;button&#39;, { name: &#39;User Defined, 1 notifications&#39; })).toBeVisible();
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Admin Defined, 1 notifications&#39; })).toBeVisible();
     await expect(page.queryByRole(&#39;button&#39;, { name: /System Defined, / })).not.toBeInTheDocument();
     await userEvent.clear(listSearch);
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Create Notification&#39;, exact: true }));
@@ -44859,9 +45084,13 @@ export const CreateNotification: Story = {
     await expect(getComputedStyle(appModal.querySelector(&#39;.usage-app-recipients&#39;)!).gap).toBe(&#39;28px&#39;);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;)).toBeVisible();
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
     await waitFor(() =&gt; expect(page.queryByText(&#39;Slack Notification&#39;, { exact: true })).not.toBeInTheDocument());
-    await userEvent.click(slack.getByRole(&#39;button&#39;, { name: &#39;Select Recipients&#39; }));
+    await userEvent.click(slack.getByRole(&#39;button&#39;, { name: &#39;Edit Slack recipients&#39; }));
     await waitFor(() =&gt; expect(page.getByRole(&#39;button&#39;, { name: &#39;Slack team&#39; })).toHaveTextContent(&#39;scranton store&#39;));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Slack team&#39; }));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Authorise another team&#39;, exact: true }));
@@ -44928,6 +45157,7 @@ export const CreateNotification: Story = {
     const [nameError, setNameError] = useState(false);
 
     const [trigger, setTrigger] = useState(() =&gt; createUsageTrigger());
+    const [criteria, setCriteria] = useState&lt;UsageCriteria&gt;();
     const [triggerError, setTriggerError] = useState&lt;string&gt;();
     const measure = selectedUsageMeasure(trigger);
     const feature = USAGE_FEATURES[trigger.feature];
@@ -44970,7 +45200,7 @@ export const CreateNotification: Story = {
     const emailDefaults: TemplateSettings = {
       sender: &#39;owner&#39;,
       subject: notificationName.trim() || &#39;Usage limit notification&#39;,
-      body: `Hello,\n\n${usageTriggerSummary(trigger) || message}\n\nRegards,\n\${Organization.OrganizationName}`,
+      body: USAGE_EMAIL_BODY,
     };
 
     // Zoho Cliq Notification sub-modal — draft/committed pattern
@@ -45003,7 +45233,12 @@ export const CreateNotification: Story = {
       setZohoOpen(true);
     };
     const openZohoModal = () =&gt; openAppRecipients(&#39;Zoho Cliq&#39;);
+    const canSaveAppRecipients = (recipientApp !== &#39;Slack&#39; || !!slackDraftTeam) &amp;&amp; (
+      (zohoNotifyUsers &amp;&amp; zohoDraftUsers.length &gt; 0) ||
+      (zohoNotifyChannels &amp;&amp; zohoDraftChannels.length &gt; 0)
+    );
     const handleZohoDone = () =&gt; {
+      if (!canSaveAppRecipients) return;
       const users = zohoNotifyUsers ? zohoDraftUsers : [];
       const channels = zohoNotifyChannels ? zohoDraftChannels : [];
       if (recipientApp === &#39;Slack&#39;) {
@@ -45041,7 +45276,7 @@ export const CreateNotification: Story = {
       // Hug the widest field, not just When: recipient controls can be wider.
       // Exclude the summary, whose wrapping should follow the modal width.
       const fields = Array.from(content.querySelectorAll&lt;HTMLElement&gt;(
-        &#39;[data-usage-field], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
+        &#39;[data-usage-field], [data-usage-criteria], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
       ));
       const updateWidth = () =&gt; {
         const dialogLeft = dialog.getBoundingClientRect().left;
@@ -45056,13 +45291,14 @@ export const CreateNotification: Story = {
         observer.disconnect();
         window.removeEventListener(&#39;resize&#39;, updateWidth);
       };
-    }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage]);
+    }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage, criteria]);
 
     const openEditor = (row?: UsageListRow, clone = false) =&gt; {
-      if (row?.system &amp;&amp; !clone) return;
+      if ((row?.system || row?.status === &#39;Completed&#39;) &amp;&amp; !clone) return;
       setEditingId(clone ? undefined : row?.id);
       setNotificationName(row ? `${row.name}${clone ? &#39;_Cloned&#39; : &#39;&#39;}` : &#39;&#39;);
       const config = row?.config;
+      setCriteria(config?.criteria ? { rows: config.criteria.rows.map(item =&gt; ({ ...item })), pattern: config.criteria.pattern } : undefined);
       const systemEdit = !!row?.system &amp;&amp; !clone;
       const featureKey = Object.entries(USAGE_FEATURES).find(([, item]) =&gt; item.label.toLowerCase() === row?.feature.toLowerCase())?.[0];
       setTrigger(config ? { ...config.trigger } : createUsageTrigger(featureKey));
@@ -45090,10 +45326,10 @@ export const CreateNotification: Story = {
     const onRowAction = (action: RowAction, row: UsageListRow) =&gt; {
       if (action === &#39;edit&#39; || action === &#39;clone&#39;) openEditor(row, action === &#39;clone&#39;);
       else if (action === &#39;delete&#39;) { if (!row.system) setPendingDelete(row); }
-      else if (!row.system &amp;&amp; row.status !== &#39;Completed&#39;) {
-        setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id &amp;&amp; !item.system
+      else if (row.status !== &#39;Completed&#39;) {
+        setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id
           ? { ...item, status: action === &#39;pause&#39; ? &#39;Paused&#39; : &#39;Active&#39; } : item));
-        setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;paused&#39; : &#39;resumed&#39;} successfully.`);
+        setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
       }
     };
     const columns = usageListColumns(onRowAction);
@@ -45188,7 +45424,7 @@ export const CreateNotification: Story = {
                 &lt;div className=&quot;usage-page__table-region&quot; role=&quot;region&quot; aria-label=&quot;Notifications table&quot; tabIndex={0}&gt;
                   &lt;SetupTable variant=&quot;report&quot; width=&quot;100%&quot; columns={columns} rows={visibleRows} emptyMessage=&quot;No notifications found&quot;
                     groups={[
-                      { id: &#39;user&#39;, label: &#39;User Defined&#39;, system: false },
+                      { id: &#39;user&#39;, label: &#39;Admin Defined&#39;, system: false },
                       { id: &#39;system&#39;, label: &#39;System Defined&#39;, system: true },
                     ].map(group =&gt; {
                       const rows = visibleRows.filter(row =&gt; !!row.system === group.system);
@@ -45223,6 +45459,7 @@ export const CreateNotification: Story = {
           onClose={handleZohoCancel}
           onCancel={handleZohoCancel}
           onSave={handleZohoDone}
+          saveDisabled={!canSaveAppRecipients}
           cancelLabel=&quot;Cancel&quot;
           saveLabel=&quot;Done&quot;
           width=&quot;fit-content&quot;
@@ -45313,7 +45550,7 @@ export const CreateNotification: Story = {
               modifiedDate: new Intl.DateTimeFormat(&#39;en-US&#39;, { month: &#39;short&#39;, day: &#39;numeric&#39;, year: &#39;numeric&#39; }).format(new Date()),
               modifiedTime: new Intl.DateTimeFormat(&#39;en-US&#39;, { hour: &#39;numeric&#39;, minute: &#39;2-digit&#39;, second: &#39;2-digit&#39; }).format(new Date()),
               channels, status: existing?.status ?? &#39;Active&#39;, summary: usageTriggerSummary(trigger),
-              config: { trigger: { ...trigger }, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
+              config: { trigger: { ...trigger }, criteria, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
                 notifyPush, notifyEmail, notifyZohoCliq, notifySlack, externalAppOrder, users: zohoCommittedUsers,
                 channels: zohoCommittedChannels, slackUsers: slackCommittedUsers, slackChannels: slackCommittedChannels, slackTeam: slackCommittedTeam,
                 message, template: emailTemplate },
@@ -45356,7 +45593,7 @@ export const CreateNotification: Story = {
             error={featureError}
             helperText={featureError ? &lt;span role=&quot;alert&quot;&gt;Select a feature.&lt;/span&gt; : undefined}
             options={FEATURE_OPTIONS} value={trigger.feature}
-            onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setTriggerError(undefined); }} /&gt;
+            onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setCriteria(undefined); setTriggerError(undefined); }} /&gt;
           {feature &amp;&amp; !feature.blank &amp;&amp; (
             &lt;&gt;
               &lt;FormRow label=&quot;Based on&quot; align=&quot;start&quot; labelOffset={7}&gt;
@@ -45399,6 +45636,23 @@ export const CreateNotification: Story = {
                   &lt;/&gt;}
                 &lt;/div&gt;
               &lt;/FormRow&gt;}
+              {measure &amp;&amp; (criteria ? &lt;section className=&quot;usage-criteria-filter&quot; data-usage-criteria
+                aria-label=&quot;Criteria Filter&quot;&gt;
+                &lt;div className=&quot;usage-criteria-filter__header&quot;&gt;
+                  &lt;h3 style={{ ...subHeadingStyle, margin: 0 }}&gt;Criteria Filter&lt;/h3&gt;
+                  &lt;Button variant=&quot;link-red&quot; className=&quot;usage-criteria-filter__remove&quot;
+                    aria-label=&quot;Remove criteria filter&quot; onClick={() =&gt; setCriteria(undefined)}&gt;Remove&lt;/Button&gt;
+                &lt;/div&gt;
+                &lt;CriteriaBuilder rows={criteria.rows} pattern={criteria.pattern} valueWidth={200}
+                  fieldOptions={feature.properties.map(property =&gt; ({ value: property.name, label: prettyUsageName(property.name), fieldType: &#39;number&#39; }))}
+                  operatorOptions={COMPARISON_OPTIONS.map(option =&gt; ({ ...option,
+                    value: option.value === &#39;bt&#39; ? &#39;between&#39; : option.value === &#39;nb&#39; ? &#39;not_between&#39; : option.value }))}
+                  getDefaultOperator={() =&gt; &#39;eq&#39;}
+                  onChange={(rows: UsageCriteriaRow[]) =&gt; setCriteria(current =&gt; current ? { ...current, rows } : current)}
+                  onPatternChange={(pattern: string) =&gt; setCriteria(current =&gt; current ? { ...current, pattern } : current)} /&gt;
+              &lt;/section&gt; : &lt;FormRow label=&quot;&quot;&gt;
+                &lt;Button variant=&quot;ghost-blue&quot; onClick={() =&gt; setCriteria(newUsageCriteria())}&gt;Add Criteria&lt;/Button&gt;
+              &lt;/FormRow&gt;)}
             &lt;/&gt;
           )}
           &lt;FormRow label=&quot;Notify once every&quot;&gt;
@@ -45727,6 +45981,7 @@ export const CreateNotification: Story = {
           readOnly={emailDialog === &#39;preview&#39;}
           initial={emailTemplate}
           defaults={emailDefaults}
+          mergeFields={USAGE_EMAIL_FIELDS}
           onClose={() =&gt; setEmailDialog(undefined)}
           onSave={settings =&gt; {
             setEmailTemplate(settings);
@@ -45779,6 +46034,17 @@ export const AddExternalApps: Story = {
     await expect(page.getByPlaceholderText(&#39;Select recipients&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select recipients&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Alice Johnson&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify to users&#39; }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Remove #general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
     await userEvent.click(page.getAllByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }).at(-1)!);
     await waitFor(() =&gt; expect(page.queryByText(&#39;Zoho Cliq Notification&#39;, { exact: true })).not.toBeInTheDocument());
     const heading = page.getByRole(&#39;heading&#39;, { name: &#39;External apps&#39;, exact: true });
@@ -45819,6 +46085,17 @@ export const AddExternalApps: Story = {
     await expect(usersField.getBoundingClientRect().left).toBe(teamDropdown.getBoundingClientRect().left);
     await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify in Channels&#39; }));
     await expect(page.getByPlaceholderText(&#39;Select channels&#39;).closest(&#39;.tags-container&#39;)!.getBoundingClientRect().width).toBe(390);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select recipients&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Alice Johnson&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;checkbox&#39;, { name: &#39;Notify to users&#39; }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
+    await userEvent.click(page.getByPlaceholderText(&#39;Select channels&#39;));
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;#general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeEnabled();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Remove #general&#39;, exact: true }));
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true })).toBeDisabled();
     await userEvent.click(page.getAllByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }).at(-1)!);
     await waitFor(() =&gt; expect(page.queryByText(&#39;Slack Notification&#39;, { exact: true })).not.toBeInTheDocument());
     await expect(within(heading.parentElement!).getAllByRole(&#39;group&#39;).map(group =&gt; group.getAttribute(&#39;aria-label&#39;)))
@@ -45857,16 +46134,23 @@ export const AddExternalApps: Story = {
     await expect(within(primaryTabs as HTMLElement).getAllByRole(&#39;tab&#39;).map(tab =&gt; tab.textContent)).toEqual([&#39;Admin tool&#39;, &#39;Usage Limits&#39;]);
     const firstName = page.getByRole(&#39;button&#39;, { name: &#39;Reached add-on limit 60%&#39;, exact: true });
     const { page: browserPage } = await import(&#39;vitest/browser&#39;);
-    const summaryTrigger = firstName.parentElement!.querySelector(&#39;.tooltip-wrapper&#39;)!;
+    const nameCell = firstName.closest(&#39;.usage-page__name-cell&#39;)!;
+    const summaryTrigger = nameCell.querySelector(&#39;.usage-page__summary-tooltip&#39;)!;
     await browserPage.elementLocator(primaryTabs).hover();
     await expect(summaryTrigger).not.toBeVisible();
     await browserPage.elementLocator(firstName).hover();
     await expect(summaryTrigger).toBeVisible();
     await userEvent.hover(firstName);
-    await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
+    const nameIsTruncated = firstName.scrollWidth &gt; firstName.clientWidth;
+    if (nameIsTruncated) {
+      await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(firstName.textContent!);
+    } else {
+      await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
+    }
+    await userEvent.unhover(firstName);
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
     firstName.focus();
-    await expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument();
-    const summaryIcon = firstName.parentElement!.querySelector(&#39;.usage-page__summary-info&#39;)!;
+    const summaryIcon = nameCell.querySelector(&#39;.usage-page__summary-info&#39;)!;
     const iconBounds = summaryIcon.getBoundingClientRect();
     const nameBounds = firstName.getBoundingClientRect();
     await expect(iconBounds.width).toBe(16);
@@ -45882,13 +46166,13 @@ export const AddExternalApps: Story = {
     const actions = within(row).getByRole(&#39;button&#39;, { name: &#39;More options for Reached add-on limit 60%&#39; });
     await userEvent.hover(row);
     await userEvent.click(actions);
-    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Pause&#39;, exact: true }));
-    await expect(page.getByText(&#39;Reached add-on limit 60% paused successfully.&#39;)).toBeVisible();
-    await expect(within(row).getByText(&#39;Paused&#39;, { exact: true })).toHaveAttribute(&#39;data-status&#39;, &#39;Paused&#39;);
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Disable&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.getByText(&#39;Reached add-on limit 60% disabled successfully.&#39;)).toBeVisible());
+    await expect(within(row).getByRole(&#39;switch&#39;, { name: &#39;Enable Reached add-on limit 60%&#39; })).not.toBeChecked();
     await userEvent.click(actions);
-    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Resume&#39;, exact: true }));
-    await expect(page.getByText(&#39;Reached add-on limit 60% resumed successfully.&#39;)).toBeVisible();
-    await expect(within(row).getByText(&#39;Active&#39;, { exact: true })).toHaveAttribute(&#39;data-status&#39;, &#39;Active&#39;);
+    await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Enable&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.getByText(&#39;Reached add-on limit 60% enabled successfully.&#39;)).toBeVisible());
+    await expect(within(row).getByRole(&#39;switch&#39;, { name: &#39;Enable Reached add-on limit 60%&#39; })).toBeChecked();
     await userEvent.click(actions);
     await userEvent.click(page.getByRole(&#39;option&#39;, { name: &#39;Clone&#39;, exact: true }));
     await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Save&#39;, exact: true }));
@@ -45916,7 +46200,7 @@ export const InitialState: Story = {
     const page = within(canvasElement);
     const group = page.getByRole(&#39;button&#39;, { name: &#39;System Defined, 47 notifications&#39; });
     await expect(group).toBeVisible();
-    await expect(page.queryByRole(&#39;button&#39;, { name: /User Defined, / })).not.toBeInTheDocument();
+    await expect(page.queryByRole(&#39;button&#39;, { name: /Admin Defined, / })).not.toBeInTheDocument();
     await expect(group.querySelector(&#39;.usage-page__group-count&#39;)).toHaveTextContent(&#39;47&#39;);
     await expect(getComputedStyle(group.querySelector(&#39;.usage-page__group-count&#39;)!).fontSize).toBe(&#39;12px&#39;);
     await expect(getComputedStyle(group.closest(&#39;td&#39;)!).borderBottomWidth).toBe(&#39;0px&#39;);
@@ -45952,13 +46236,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1438 |   name: &#39;V2&#39;,
-  1439 |   args: { externalAppsVariant: &#39;dropdown&#39; },
-&gt; 1440 |   render: CreateNotification.render,
+  1499 |   name: &#39;V2&#39;,
+  1500 |   args: { externalAppsVariant: &#39;dropdown&#39; },
+&gt; 1501 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1441 |   play: async ({ canvasElement }) =&gt; {
-  1442 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1443 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
+  1502 |   play: async ({ canvasElement }) =&gt; {
+  1503 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1504 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
             </div>
             <div class="note err">
               <div class="row">
@@ -45969,13 +46253,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1607 | export const InitialState: Story = {
-  1608 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
-&gt; 1609 |   render: CreateNotification.render,
+  1697 | export const InitialState: Story = {
+  1698 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
+&gt; 1699 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1610 |   play: async ({ canvasElement }) =&gt; {
-  1611 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1612 |     const page = within(canvasElement);</code></pre>
+  1700 |   play: async ({ canvasElement }) =&gt; {
+  1701 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1702 |     const page = within(canvasElement);</code></pre>
             </div>
           
           
@@ -45987,6 +46271,7 @@ export const InitialState: Story = {
     Button,
     Checkbox,
     ChevronDownFilled,
+    CriteriaBuilder,
     CrmAlertInfo,
     Dropdown,
     Icon,
@@ -46074,6 +46359,7 @@ export const InitialState: Story = {
   const [nameError, setNameError] = useState(false);
 
   const [trigger, setTrigger] = useState(() =&gt; createUsageTrigger());
+  const [criteria, setCriteria] = useState&lt;UsageCriteria&gt;();
   const [triggerError, setTriggerError] = useState&lt;string&gt;();
   const measure = selectedUsageMeasure(trigger);
   const feature = USAGE_FEATURES[trigger.feature];
@@ -46116,7 +46402,7 @@ export const InitialState: Story = {
   const emailDefaults: TemplateSettings = {
     sender: &#39;owner&#39;,
     subject: notificationName.trim() || &#39;Usage limit notification&#39;,
-    body: `Hello,\n\n${usageTriggerSummary(trigger) || message}\n\nRegards,\n\${Organization.OrganizationName}`,
+    body: USAGE_EMAIL_BODY,
   };
 
   // Zoho Cliq Notification sub-modal — draft/committed pattern
@@ -46149,7 +46435,12 @@ export const InitialState: Story = {
     setZohoOpen(true);
   };
   const openZohoModal = () =&gt; openAppRecipients(&#39;Zoho Cliq&#39;);
+  const canSaveAppRecipients = (recipientApp !== &#39;Slack&#39; || !!slackDraftTeam) &amp;&amp; (
+    (zohoNotifyUsers &amp;&amp; zohoDraftUsers.length &gt; 0) ||
+    (zohoNotifyChannels &amp;&amp; zohoDraftChannels.length &gt; 0)
+  );
   const handleZohoDone = () =&gt; {
+    if (!canSaveAppRecipients) return;
     const users = zohoNotifyUsers ? zohoDraftUsers : [];
     const channels = zohoNotifyChannels ? zohoDraftChannels : [];
     if (recipientApp === &#39;Slack&#39;) {
@@ -46187,7 +46478,7 @@ export const InitialState: Story = {
     // Hug the widest field, not just When: recipient controls can be wider.
     // Exclude the summary, whose wrapping should follow the modal width.
     const fields = Array.from(content.querySelectorAll&lt;HTMLElement&gt;(
-      &#39;[data-usage-field], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
+      &#39;[data-usage-field], [data-usage-criteria], input[type=&quot;text&quot;], [aria-label=&quot;Feature&quot;]&#39;,
     ));
     const updateWidth = () =&gt; {
       const dialogLeft = dialog.getBoundingClientRect().left;
@@ -46202,13 +46493,14 @@ export const InitialState: Story = {
       observer.disconnect();
       window.removeEventListener(&#39;resize&#39;, updateWidth);
     };
-  }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage]);
+  }, [open, content, showCriteria, externalAppsEnabled, pushEmailEnabled, showMessage, criteria]);
 
   const openEditor = (row?: UsageListRow, clone = false) =&gt; {
-    if (row?.system &amp;&amp; !clone) return;
+    if ((row?.system || row?.status === &#39;Completed&#39;) &amp;&amp; !clone) return;
     setEditingId(clone ? undefined : row?.id);
     setNotificationName(row ? `${row.name}${clone ? &#39;_Cloned&#39; : &#39;&#39;}` : &#39;&#39;);
     const config = row?.config;
+    setCriteria(config?.criteria ? { rows: config.criteria.rows.map(item =&gt; ({ ...item })), pattern: config.criteria.pattern } : undefined);
     const systemEdit = !!row?.system &amp;&amp; !clone;
     const featureKey = Object.entries(USAGE_FEATURES).find(([, item]) =&gt; item.label.toLowerCase() === row?.feature.toLowerCase())?.[0];
     setTrigger(config ? { ...config.trigger } : createUsageTrigger(featureKey));
@@ -46236,10 +46528,10 @@ export const InitialState: Story = {
   const onRowAction = (action: RowAction, row: UsageListRow) =&gt; {
     if (action === &#39;edit&#39; || action === &#39;clone&#39;) openEditor(row, action === &#39;clone&#39;);
     else if (action === &#39;delete&#39;) { if (!row.system) setPendingDelete(row); }
-    else if (!row.system &amp;&amp; row.status !== &#39;Completed&#39;) {
-      setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id &amp;&amp; !item.system
+    else if (row.status !== &#39;Completed&#39;) {
+      setSavedRows(current =&gt; current.map(item =&gt; item.id === row.id
         ? { ...item, status: action === &#39;pause&#39; ? &#39;Paused&#39; : &#39;Active&#39; } : item));
-      setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;paused&#39; : &#39;resumed&#39;} successfully.`);
+      setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
     }
   };
   const columns = usageListColumns(onRowAction);
@@ -46334,7 +46626,7 @@ export const InitialState: Story = {
               &lt;div className=&quot;usage-page__table-region&quot; role=&quot;region&quot; aria-label=&quot;Notifications table&quot; tabIndex={0}&gt;
                 &lt;SetupTable variant=&quot;report&quot; width=&quot;100%&quot; columns={columns} rows={visibleRows} emptyMessage=&quot;No notifications found&quot;
                   groups={[
-                    { id: &#39;user&#39;, label: &#39;User Defined&#39;, system: false },
+                    { id: &#39;user&#39;, label: &#39;Admin Defined&#39;, system: false },
                     { id: &#39;system&#39;, label: &#39;System Defined&#39;, system: true },
                   ].map(group =&gt; {
                     const rows = visibleRows.filter(row =&gt; !!row.system === group.system);
@@ -46369,6 +46661,7 @@ export const InitialState: Story = {
         onClose={handleZohoCancel}
         onCancel={handleZohoCancel}
         onSave={handleZohoDone}
+        saveDisabled={!canSaveAppRecipients}
         cancelLabel=&quot;Cancel&quot;
         saveLabel=&quot;Done&quot;
         width=&quot;fit-content&quot;
@@ -46459,7 +46752,7 @@ export const InitialState: Story = {
             modifiedDate: new Intl.DateTimeFormat(&#39;en-US&#39;, { month: &#39;short&#39;, day: &#39;numeric&#39;, year: &#39;numeric&#39; }).format(new Date()),
             modifiedTime: new Intl.DateTimeFormat(&#39;en-US&#39;, { hour: &#39;numeric&#39;, minute: &#39;2-digit&#39;, second: &#39;2-digit&#39; }).format(new Date()),
             channels, status: existing?.status ?? &#39;Active&#39;, summary: usageTriggerSummary(trigger),
-            config: { trigger: { ...trigger }, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
+            config: { trigger: { ...trigger }, criteria, recipients: notifyToTags, pushEmailEnabled, externalAppsEnabled,
               notifyPush, notifyEmail, notifyZohoCliq, notifySlack, externalAppOrder, users: zohoCommittedUsers,
               channels: zohoCommittedChannels, slackUsers: slackCommittedUsers, slackChannels: slackCommittedChannels, slackTeam: slackCommittedTeam,
               message, template: emailTemplate },
@@ -46502,7 +46795,7 @@ export const InitialState: Story = {
           error={featureError}
           helperText={featureError ? &lt;span role=&quot;alert&quot;&gt;Select a feature.&lt;/span&gt; : undefined}
           options={FEATURE_OPTIONS} value={trigger.feature}
-          onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setTriggerError(undefined); }} /&gt;
+          onChange={(value: string) =&gt; { setTrigger(createUsageTrigger(value)); setCriteria(undefined); setTriggerError(undefined); }} /&gt;
         {feature &amp;&amp; !feature.blank &amp;&amp; (
           &lt;&gt;
             &lt;FormRow label=&quot;Based on&quot; align=&quot;start&quot; labelOffset={7}&gt;
@@ -46545,6 +46838,23 @@ export const InitialState: Story = {
                 &lt;/&gt;}
               &lt;/div&gt;
             &lt;/FormRow&gt;}
+            {measure &amp;&amp; (criteria ? &lt;section className=&quot;usage-criteria-filter&quot; data-usage-criteria
+              aria-label=&quot;Criteria Filter&quot;&gt;
+              &lt;div className=&quot;usage-criteria-filter__header&quot;&gt;
+                &lt;h3 style={{ ...subHeadingStyle, margin: 0 }}&gt;Criteria Filter&lt;/h3&gt;
+                &lt;Button variant=&quot;link-red&quot; className=&quot;usage-criteria-filter__remove&quot;
+                  aria-label=&quot;Remove criteria filter&quot; onClick={() =&gt; setCriteria(undefined)}&gt;Remove&lt;/Button&gt;
+              &lt;/div&gt;
+              &lt;CriteriaBuilder rows={criteria.rows} pattern={criteria.pattern} valueWidth={200}
+                fieldOptions={feature.properties.map(property =&gt; ({ value: property.name, label: prettyUsageName(property.name), fieldType: &#39;number&#39; }))}
+                operatorOptions={COMPARISON_OPTIONS.map(option =&gt; ({ ...option,
+                  value: option.value === &#39;bt&#39; ? &#39;between&#39; : option.value === &#39;nb&#39; ? &#39;not_between&#39; : option.value }))}
+                getDefaultOperator={() =&gt; &#39;eq&#39;}
+                onChange={(rows: UsageCriteriaRow[]) =&gt; setCriteria(current =&gt; current ? { ...current, rows } : current)}
+                onPatternChange={(pattern: string) =&gt; setCriteria(current =&gt; current ? { ...current, pattern } : current)} /&gt;
+            &lt;/section&gt; : &lt;FormRow label=&quot;&quot;&gt;
+              &lt;Button variant=&quot;ghost-blue&quot; onClick={() =&gt; setCriteria(newUsageCriteria())}&gt;Add Criteria&lt;/Button&gt;
+            &lt;/FormRow&gt;)}
           &lt;/&gt;
         )}
         &lt;FormRow label=&quot;Notify once every&quot;&gt;
@@ -46873,6 +47183,7 @@ export const InitialState: Story = {
         readOnly={emailDialog === &#39;preview&#39;}
         initial={emailTemplate}
         defaults={emailDefaults}
+        mergeFields={USAGE_EMAIL_FIELDS}
         onClose={() =&gt; setEmailDialog(undefined)}
         onSave={settings =&gt; {
           setEmailTemplate(settings);
@@ -47724,6 +48035,7 @@ export function Modal({
   onCancel,
   onSave,
   saveLoading = false,
+  saveDisabled = false,
   cancelLabel = &#39;Cancel&#39;,
   saveLabel = &#39;Save&#39;,
   footerNote,
@@ -47903,7 +48215,7 @@ export function Modal({
             {!singleBtn &amp;&amp; (
               &lt;Button variant=&quot;default&quot; onClick={handleCancel}&gt;{cancelLabel}&lt;/Button&gt;
             )}
-            &lt;Button variant={btnVariant} onClick={onSave} loading={saveLoading}&gt;
+            &lt;Button variant={btnVariant} onClick={onSave} loading={saveLoading} disabled={saveDisabled}&gt;
               {actionLabel}
             &lt;/Button&gt;
           &lt;/div&gt;
@@ -47966,7 +48278,7 @@ export function Modal({
             &lt;Button variant=&quot;default&quot; onClick={handleCancel}&gt;
               {cancelLabel}
             &lt;/Button&gt;
-            &lt;Button variant=&quot;primary&quot; onClick={onSave} loading={saveLoading}&gt;
+            &lt;Button variant=&quot;primary&quot; onClick={onSave} loading={saveLoading} disabled={saveDisabled}&gt;
               {saveLabel}
             &lt;/Button&gt;
           &lt;/div&gt;
