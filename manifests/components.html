@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -7727,17 +7727,18 @@ Small size: 27px tall with 13px text, for compact toolbars and section headers.<
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  44 | // ─────────────────────────────────────────────────────────────────────────────
-  45 |
-&gt; 46 | export default {
+  46 | // ─────────────────────────────────────────────────────────────────────────────
+  47 |
+&gt; 48 | export default {
      | ^
-  47 |   title: &#39;Work Items/Field History Tracking&#39;,
-  48 |   parameters: {
-  49 |     layout: &#39;centered&#39;,
+  49 |   title: &#39;Work Items/Field History Tracking&#39;,
+  50 |   parameters: {
+  51 |     layout: &#39;centered&#39;,
 
 ./src/design-system/patterns/FieldHistoryTracking.stories.js:
 import { useEffect, useRef, useState } from &#39;react&#39;;
 import { createPortal } from &#39;react-dom&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
 import { Modal } from &#39;../components/Modal/Modal&#39;;
 import { ManageColumns } from &#39;../components/ManageColumns/ManageColumns&#39;;
 import { getModuleFields } from &#39;../data/crm-sample-data&#39;;
@@ -7750,6 +7751,7 @@ import { MessageInfo } from &#39;../components/MessageInfo/MessageInfo&#39;;
 import { MessageBox } from &#39;../components/MessageBox/MessageBox&#39;;
 import { SetupTable } from &#39;../components/Table/Table&#39;;
 import { DetailPage, RecordCard } from &#39;./CrmScreens.page&#39;;
+import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 import { SortingHat } from &#39;../components/SortingHat/SortingHat&#39;;
 import { Info as InfoIcon, Lock as LockIcon } from &#39;../foundations/icons/Icons&#39;;
 import { crmIconMap } from &#39;../foundations/icons/CrmCatalog&#39;;
@@ -8060,11 +8062,13 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
   const [open, setOpen] = useState(true);
   const [labelValue, setLabelValue] = useState(fieldName);
   const [checked, setChecked] = useState({});
+  const [removeTrackingOpen, setRemoveTrackingOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [trackedColumns, setTrackedColumns] = useState([...REQUIRED_TRACKED_KEYS, &#39;Phone&#39;, &#39;Owner&#39;]);
   const [limitExceeded, setLimitExceeded] = useState(false);
   const [trackDurationIn, setTrackDurationIn] = useState(&#39;calendar-days&#39;);
+  const [relatedListName, setRelatedListName] = useState(`${fieldName} History`);
 
   // Blocks a selection that would exceed the 10 additional columns and shows the alert.
   const handleTrackedChange = next =&gt; {
@@ -8082,7 +8086,14 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
     setLimitExceeded(false);
   };
 
-  const setOption = (key, value) =&gt; setChecked((prev) =&gt; ({ ...prev, [key]: value }));
+  const setOption = (key, value) =&gt; {
+    if (key === &#39;history&#39; &amp;&amp; !value &amp;&amp; checked.history) {
+      setRemoveTrackingOpen(true);
+      return;
+    }
+    setChecked((prev) =&gt; ({ ...prev, [key]: value }));
+    if (key === &#39;history&#39; &amp;&amp; value) setManageOpen(true);
+  };
 
   return (
     &lt;&gt;
@@ -8141,6 +8152,21 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Modal&gt;
+
+      &lt;Modal
+        isOpen={removeTrackingOpen}
+        type=&quot;alert&quot;
+        variant=&quot;error&quot;
+        title=&quot;Remove Tracking History&quot;
+        description=&quot;Complete tracking history for the picklist values will be deleted permanently. Are you sure you wish to disable tracking?&quot;
+        confirmLabel=&quot;Disable&quot;
+        cancelLabel=&quot;Cancel&quot;
+        onClose={() =&gt; setRemoveTrackingOpen(false)}
+        onSave={() =&gt; {
+          setChecked((prev) =&gt; ({ ...prev, history: false }));
+          setRemoveTrackingOpen(false);
+        }}
+      /&gt;
 
       {/* Nested over the Email Properties modal, which stays open behind it. */}
       &lt;Modal
@@ -8210,6 +8236,14 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
             max-width: calc(100vw - var(--ds-line-height-sm) * 2);
           }
         `}&lt;/style&gt;
+        &lt;Input
+          label=&quot;Related List Name&quot;
+          layout=&quot;vertical&quot;
+          width=&quot;100%&quot;
+          value={relatedListName}
+          onChange={(event) =&gt; setRelatedListName(event.target.value)}
+          style={{ marginBottom: &#39;var(--ds-font-size-base)&#39; }}
+        /&gt;
         &lt;Dropdown
           label=&quot;Track Duration in&quot;
           layout=&quot;vertical&quot;
@@ -8774,12 +8808,50 @@ export const DetailPageFieldHistoryPlain = {
 };
 
 export const Default = {
+  parameters: { layout: &#39;fullscreen&#39; },
   render: () =&gt; (
     &lt;&gt;
+      &lt;LayoutEditorPage /&gt;
       &lt;FieldPropertiesDemo fieldName=&quot;Email&quot; /&gt;
       &lt;SortingHat variations={FIELD_HISTORY_VARIATIONS} /&gt;
     &lt;/&gt;
   ),
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const properties = within(await page.findByRole(&#39;dialog&#39;, { name: &#39;Email Properties&#39; }));
+    const tracking = properties.getByRole(&#39;checkbox&#39;, { name: &#39;Enable field history tracking&#39; });
+
+    await userEvent.click(tracking);
+    await expect(tracking).toBeChecked();
+    const historyDialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Email History Tracking&#39; });
+    const history = within(historyDialog);
+    const relatedListName = history.getByRole(&#39;textbox&#39;, { name: &#39;Related List Name&#39; });
+    await expect(relatedListName).toHaveValue(&#39;Email History&#39;);
+    await userEvent.clear(relatedListName);
+    await userEvent.type(relatedListName, &#39;Email Changes&#39;);
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
+    await waitFor(() =&gt; expect(historyDialog).not.toBeInTheDocument());
+    await userEvent.click(properties.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; }));
+    const reopenedHistory = await page.findByRole(&#39;dialog&#39;, { name: &#39;Email History Tracking&#39; });
+    await expect(within(reopenedHistory).getByRole(&#39;textbox&#39;, { name: &#39;Related List Name&#39; })).toHaveValue(&#39;Email Changes&#39;);
+    await userEvent.click(within(reopenedHistory).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(reopenedHistory).not.toBeInTheDocument());
+    await userEvent.click(tracking);
+    const alert = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Remove Tracking History&#39; });
+    await waitFor(() =&gt; expect(within(alert).getByText(&#39;Complete tracking history for the picklist values will be deleted permanently. Are you sure you wish to disable tracking?&#39;)).toBeVisible());
+    await expect(tracking).toBeChecked();
+    await userEvent.click(within(alert).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;)).not.toBeInTheDocument());
+    await expect(tracking).toBeChecked();
+    await expect(properties.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; })).toBeVisible();
+
+    await userEvent.click(tracking);
+    const confirmation = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Remove Tracking History&#39; });
+    await userEvent.click(within(confirmation).getByRole(&#39;button&#39;, { name: &#39;Disable&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;)).not.toBeInTheDocument());
+    await expect(tracking).not.toBeChecked();
+    await expect(properties.queryByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; })).not.toBeInTheDocument();
+  },
 };
 
 export const LimitReached = {
@@ -8820,6 +8892,7 @@ export const LimitReached = {
     Dropdown,
     Info as InfoIcon,
     Input,
+    LayoutEditorPage,
     Lock as LockIcon,
     ManageColumns,
     MessageBox,
@@ -8870,6 +8943,7 @@ export const LimitReached = {
               
               <pre><code>const Default = () =&gt; (
   &lt;&gt;
+    &lt;LayoutEditorPage /&gt;
     &lt;FieldPropertiesDemo fieldName=&quot;Email&quot; /&gt;
     &lt;SortingHat variations={FIELD_HISTORY_VARIATIONS} /&gt;
   &lt;/&gt;
@@ -33387,17 +33461,18 @@ export const Phase1: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  44 | // ─────────────────────────────────────────────────────────────────────────────
-  45 |
-&gt; 46 | export default {
+  46 | // ─────────────────────────────────────────────────────────────────────────────
+  47 |
+&gt; 48 | export default {
      | ^
-  47 |   title: &#39;Work Items/Field History Tracking&#39;,
-  48 |   parameters: {
-  49 |     layout: &#39;centered&#39;,
+  49 |   title: &#39;Work Items/Field History Tracking&#39;,
+  50 |   parameters: {
+  51 |     layout: &#39;centered&#39;,
 
 ./src/design-system/patterns/FieldHistoryTracking.stories.js:
 import { useEffect, useRef, useState } from &#39;react&#39;;
 import { createPortal } from &#39;react-dom&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
 import { Modal } from &#39;../components/Modal/Modal&#39;;
 import { ManageColumns } from &#39;../components/ManageColumns/ManageColumns&#39;;
 import { getModuleFields } from &#39;../data/crm-sample-data&#39;;
@@ -33410,6 +33485,7 @@ import { MessageInfo } from &#39;../components/MessageInfo/MessageInfo&#39;;
 import { MessageBox } from &#39;../components/MessageBox/MessageBox&#39;;
 import { SetupTable } from &#39;../components/Table/Table&#39;;
 import { DetailPage, RecordCard } from &#39;./CrmScreens.page&#39;;
+import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 import { SortingHat } from &#39;../components/SortingHat/SortingHat&#39;;
 import { Info as InfoIcon, Lock as LockIcon } from &#39;../foundations/icons/Icons&#39;;
 import { crmIconMap } from &#39;../foundations/icons/CrmCatalog&#39;;
@@ -33720,11 +33796,13 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
   const [open, setOpen] = useState(true);
   const [labelValue, setLabelValue] = useState(fieldName);
   const [checked, setChecked] = useState({});
+  const [removeTrackingOpen, setRemoveTrackingOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [trackedColumns, setTrackedColumns] = useState([...REQUIRED_TRACKED_KEYS, &#39;Phone&#39;, &#39;Owner&#39;]);
   const [limitExceeded, setLimitExceeded] = useState(false);
   const [trackDurationIn, setTrackDurationIn] = useState(&#39;calendar-days&#39;);
+  const [relatedListName, setRelatedListName] = useState(`${fieldName} History`);
 
   // Blocks a selection that would exceed the 10 additional columns and shows the alert.
   const handleTrackedChange = next =&gt; {
@@ -33742,7 +33820,14 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
     setLimitExceeded(false);
   };
 
-  const setOption = (key, value) =&gt; setChecked((prev) =&gt; ({ ...prev, [key]: value }));
+  const setOption = (key, value) =&gt; {
+    if (key === &#39;history&#39; &amp;&amp; !value &amp;&amp; checked.history) {
+      setRemoveTrackingOpen(true);
+      return;
+    }
+    setChecked((prev) =&gt; ({ ...prev, [key]: value }));
+    if (key === &#39;history&#39; &amp;&amp; value) setManageOpen(true);
+  };
 
   return (
     &lt;&gt;
@@ -33801,6 +33886,21 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Modal&gt;
+
+      &lt;Modal
+        isOpen={removeTrackingOpen}
+        type=&quot;alert&quot;
+        variant=&quot;error&quot;
+        title=&quot;Remove Tracking History&quot;
+        description=&quot;Complete tracking history for the picklist values will be deleted permanently. Are you sure you wish to disable tracking?&quot;
+        confirmLabel=&quot;Disable&quot;
+        cancelLabel=&quot;Cancel&quot;
+        onClose={() =&gt; setRemoveTrackingOpen(false)}
+        onSave={() =&gt; {
+          setChecked((prev) =&gt; ({ ...prev, history: false }));
+          setRemoveTrackingOpen(false);
+        }}
+      /&gt;
 
       {/* Nested over the Email Properties modal, which stays open behind it. */}
       &lt;Modal
@@ -33870,6 +33970,14 @@ function FieldPropertiesDemo({ fieldName = &#39;Email&#39; }) {
             max-width: calc(100vw - var(--ds-line-height-sm) * 2);
           }
         `}&lt;/style&gt;
+        &lt;Input
+          label=&quot;Related List Name&quot;
+          layout=&quot;vertical&quot;
+          width=&quot;100%&quot;
+          value={relatedListName}
+          onChange={(event) =&gt; setRelatedListName(event.target.value)}
+          style={{ marginBottom: &#39;var(--ds-font-size-base)&#39; }}
+        /&gt;
         &lt;Dropdown
           label=&quot;Track Duration in&quot;
           layout=&quot;vertical&quot;
@@ -34434,12 +34542,50 @@ export const DetailPageFieldHistoryPlain = {
 };
 
 export const Default = {
+  parameters: { layout: &#39;fullscreen&#39; },
   render: () =&gt; (
     &lt;&gt;
+      &lt;LayoutEditorPage /&gt;
       &lt;FieldPropertiesDemo fieldName=&quot;Email&quot; /&gt;
       &lt;SortingHat variations={FIELD_HISTORY_VARIATIONS} /&gt;
     &lt;/&gt;
   ),
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const properties = within(await page.findByRole(&#39;dialog&#39;, { name: &#39;Email Properties&#39; }));
+    const tracking = properties.getByRole(&#39;checkbox&#39;, { name: &#39;Enable field history tracking&#39; });
+
+    await userEvent.click(tracking);
+    await expect(tracking).toBeChecked();
+    const historyDialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Email History Tracking&#39; });
+    const history = within(historyDialog);
+    const relatedListName = history.getByRole(&#39;textbox&#39;, { name: &#39;Related List Name&#39; });
+    await expect(relatedListName).toHaveValue(&#39;Email History&#39;);
+    await userEvent.clear(relatedListName);
+    await userEvent.type(relatedListName, &#39;Email Changes&#39;);
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
+    await waitFor(() =&gt; expect(historyDialog).not.toBeInTheDocument());
+    await userEvent.click(properties.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; }));
+    const reopenedHistory = await page.findByRole(&#39;dialog&#39;, { name: &#39;Email History Tracking&#39; });
+    await expect(within(reopenedHistory).getByRole(&#39;textbox&#39;, { name: &#39;Related List Name&#39; })).toHaveValue(&#39;Email Changes&#39;);
+    await userEvent.click(within(reopenedHistory).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(reopenedHistory).not.toBeInTheDocument());
+    await userEvent.click(tracking);
+    const alert = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Remove Tracking History&#39; });
+    await waitFor(() =&gt; expect(within(alert).getByText(&#39;Complete tracking history for the picklist values will be deleted permanently. Are you sure you wish to disable tracking?&#39;)).toBeVisible());
+    await expect(tracking).toBeChecked();
+    await userEvent.click(within(alert).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;)).not.toBeInTheDocument());
+    await expect(tracking).toBeChecked();
+    await expect(properties.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; })).toBeVisible();
+
+    await userEvent.click(tracking);
+    const confirmation = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Remove Tracking History&#39; });
+    await userEvent.click(within(confirmation).getByRole(&#39;button&#39;, { name: &#39;Disable&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;)).not.toBeInTheDocument());
+    await expect(tracking).not.toBeChecked();
+    await expect(properties.queryByRole(&#39;button&#39;, { name: &#39;Manage Column&#39; })).not.toBeInTheDocument();
+  },
 };
 
 export const LimitReached = {
@@ -34480,6 +34626,7 @@ export const LimitReached = {
     Dropdown,
     Info as InfoIcon,
     Input,
+    LayoutEditorPage,
     Lock as LockIcon,
     ManageColumns,
     MessageBox,
@@ -34530,6 +34677,7 @@ export const LimitReached = {
               
               <pre><code>const Default = () =&gt; (
   &lt;&gt;
+    &lt;LayoutEditorPage /&gt;
     &lt;FieldPropertiesDemo fieldName=&quot;Email&quot; /&gt;
     &lt;SortingHat variations={FIELD_HISTORY_VARIATIONS} /&gt;
   &lt;/&gt;
