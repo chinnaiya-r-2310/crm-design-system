@@ -29,7 +29,7 @@ function filterFields(mergeFields, query, selectedModule) {
 
 // Looks backward from the caret for a `#word` sequence that hasn't been closed
 // by whitespace yet — the live "trigger" the popup should be filtering on.
-function getCaretTriggerMatch(root) {
+export function getCaretTriggerMatch(root) {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return null;
   const range = sel.getRangeAt(0);
@@ -42,7 +42,7 @@ function getCaretTriggerMatch(root) {
   return { node, start: range.startOffset - match[0].length, end: range.startOffset, query: match[1] };
 }
 
-function getCaretRect(root) {
+export function getCaretRect(root) {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return root.getBoundingClientRect();
   const range = sel.getRangeAt(0).cloneRange();
@@ -85,7 +85,7 @@ const CLOSE_SVG =
   '</svg>';
 
 // Builds one chip — label and a remove button (visible on hover via CSS).
-function createChipElement(opt) {
+export function createChipElement(opt, { changeable = true } = {}) {
   const chip = document.createElement('span');
   chip.className = 'mergefield-token';
   chip.contentEditable = 'false';
@@ -129,7 +129,7 @@ function createChipElement(opt) {
   const chevron = document.createElement('span');
   chevron.className = 'mergefield-token-chevron';
   chevron.innerHTML = CHEVRON_SVG;
-  actions.appendChild(chevron);
+  if (changeable) actions.appendChild(chevron);
 
   const removeBtn = document.createElement('button');
   removeBtn.type = 'button';
@@ -151,7 +151,7 @@ function removeChip(chip) {
   chip.remove();
 }
 
-function insertTokenAtMatch(match, opt) {
+export function insertTokenAtMatch(match, opt) {
   const sel = window.getSelection();
   const range = document.createRange();
   range.setStart(match.node, match.start);
@@ -171,12 +171,13 @@ function insertTokenAtMatch(match, opt) {
   caret.collapse(true);
   sel.removeAllRanges();
   sel.addRange(caret);
+  return chip;
 }
 
 // Puts the caret in a text node right after `node`, so it draws at text height.
 // (A caret parked on the contentEditable element itself is drawn at the full
 // line-box height, which looks oversized.)
-function placeCaretAfter(node) {
+export function placeCaretAfter(node) {
   const sel = window.getSelection();
   let next = node.nextSibling;
   if (!next || next.nodeType !== Node.TEXT_NODE) {
@@ -240,7 +241,7 @@ function buildInitialContent(root, text, mergeFields) {
 // Shared "#" trigger popup
 // ─────────────────────────────────────────────────────────────────────────────
 
-function MergeFieldPopup({
+export function MergeFieldPopup({
   panelRef, pos, modules, selectedModule, onModuleChange, options, query, onQueryChange,
   searchRef, onSearchKeyDown, showSearch, currentValue, activeIndex, onHover, onSelect, onDismiss,
   moduleEntries, selectedEntry, entryLabel, onEntrySelect,
@@ -406,7 +407,7 @@ function MergeFieldPopup({
 // and swallows Enter instead of inserting a line break.
 // ─────────────────────────────────────────────────────────────────────────────
 
-function EditableField({ inputId, helperId, placeholder, minHeight, mergeFields, moduleEntries, filter, defaultValue, onChange, disabled, readOnly, required, singleLine, maxLength, ariaLabel }) {
+function EditableField({ inputId, helperId, placeholder, minHeight, autoGrow, mergeFields, moduleEntries, filter, defaultValue, onChange, disabled, readOnly, required, singleLine, maxLength, ariaLabel }) {
   const rootRef = useRef(null);
   const lastValidValue = useRef(defaultValue ?? '');
   const panelRef = useRef(null);
@@ -439,7 +440,35 @@ function EditableField({ inputId, helperId, placeholder, minHeight, mergeFields,
   const [activeIndex, setActiveIndex] = useState(0);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const [customHeight, setCustomHeight] = useState(null);
-  // Multiline starts at 100px once it has any content (the drag handle can still resize it).
+  // Fixed-height fields start at 100px; auto-growing fields measure their content.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!autoGrow || singleLine || !root) return;
+    const resize = () => {
+      root.style.height = 'auto';
+      const border = root.offsetHeight - root.clientHeight;
+      root.style.height = `${Math.max(minHeight, customHeight ?? 0, root.scrollHeight + border)}px`;
+    };
+    resize();
+    const mutationObserver = new MutationObserver(resize);
+    mutationObserver.observe(root, { childList: true, subtree: true, characterData: true });
+    let previousWidth = root.getBoundingClientRect().width;
+    const resizeObserver = new ResizeObserver(() => {
+      const width = root.getBoundingClientRect().width;
+      if (width !== previousWidth) {
+        previousWidth = width;
+        resize();
+      }
+    });
+    resizeObserver.observe(root);
+    let mounted = true;
+    document.fonts?.ready.then(() => { if (mounted) resize(); });
+    return () => {
+      mounted = false;
+      mutationObserver.disconnect();
+      resizeObserver.disconnect();
+    };
+  }, [autoGrow, singleLine, minHeight, customHeight]);
   const [filled, setFilled] = useState(!!defaultValue);
   const hasContent = () => {
     const el = rootRef.current;
@@ -670,8 +699,10 @@ function EditableField({ inputId, helperId, placeholder, minHeight, mergeFields,
         aria-required={required || undefined}
         aria-readonly={readOnly || undefined}
         role="textbox"
-        // Multiline is a fixed 100px box that scrolls when content overflows; the drag handle sets a custom height.
-        style={!singleLine ? { height: `${customHeight ?? 100}px`, minHeight: `${customHeight ?? 100}px`, maxHeight: `${customHeight ?? 100}px`, transition: 'none' } : undefined}
+        // Content-fit height is opt-in; existing fixed-height fields keep their behavior.
+        style={!singleLine ? (autoGrow
+          ? { minHeight: `${minHeight}px`, maxHeight: 'none', overflowY: 'hidden', transition: 'none' }
+          : { height: `${customHeight ?? 100}px`, minHeight: `${customHeight ?? 100}px`, maxHeight: `${customHeight ?? 100}px`, transition: 'none' }) : undefined}
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onClick={handleEditableClick}
@@ -740,6 +771,7 @@ export function MergeField({
   columns,
   variant = 'multiline',
   minHeight = 70,
+  autoGrow = false,
   mergeFields = [],
   moduleEntries,
   filter = true,
@@ -770,6 +802,7 @@ export function MergeField({
       helperId={helperId}
       placeholder={placeholder}
       minHeight={minHeight}
+      autoGrow={autoGrow}
       mergeFields={mergeFields}
       moduleEntries={moduleEntries}
       filter={filter}

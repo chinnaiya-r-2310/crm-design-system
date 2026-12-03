@@ -12,7 +12,61 @@ import {
   RtEmoji, More, Check, Close, ResizeHandle, ChevronDownFilled,
 } from '../../foundations/icons/Icons';
 import { Tooltip } from '../Tooltip/Tooltip';
+import {
+  createChipElement, MergeFieldPopup, getCaretTriggerMatch, getCaretRect,
+  insertTokenAtMatch, placeCaretAfter,
+} from '../MergeField/MergeField';
 import './RichTextEditor.css';
+
+function createEditorChip(field) {
+  const chip = createChipElement(field);
+  chip.tabIndex = 0;
+  chip.setAttribute('role', 'button');
+  chip.setAttribute('aria-label', `Replace ${field.label ?? field.value}`);
+  chip.setAttribute('aria-haspopup', 'listbox');
+  return chip;
+}
+
+// Replace only known placeholders, preserving the editor's rich-text DOM.
+function hydrateMergeTags(root, fields) {
+  const byValue = new Map(fields.map(field => [field.value, field]));
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    if (node.parentElement.closest('[contenteditable="false"]')) return;
+    const pattern = /\$\{([^}]+)\}/g;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const match of node.textContent.matchAll(pattern)) {
+      const field = byValue.get(match[1]);
+      if (!field) continue;
+      fragment.append(node.textContent.slice(offset, match.index));
+      fragment.append(createEditorChip(field));
+      offset = match.index + match[0].length;
+    }
+    if (!offset) return;
+    fragment.append(node.textContent.slice(offset));
+    node.replaceWith(fragment);
+  });
+}
+
+function serializeMergeTags(root) {
+  const copy = root.cloneNode(true);
+  copy.querySelectorAll('.mergefield-token').forEach(chip => {
+    chip.replaceWith(document.createTextNode(`\${${chip.dataset.value}}`));
+  });
+  // innerText needs a rendered node to retain the editor's paragraph breaks.
+  copy.style.position = 'fixed';
+  copy.style.whiteSpace = 'pre-wrap';
+  copy.style.opacity = '0';
+  copy.style.pointerEvents = 'none';
+  copy.contentEditable = 'false';
+  document.body.append(copy);
+  const text = copy.innerText.replace(/\u200b/g, '');
+  copy.remove();
+  return text;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -167,6 +221,7 @@ export function RichTextEditor({
   width = 500,
   forceState,
   initialContent,
+  mergeFields,
   alwaysShowToolbar = false,
   toolbarPosition = 'bottom',
   showExpand = true,
@@ -178,6 +233,108 @@ export function RichTextEditor({
   const [align, setAlign] = useState('left');
   const [activeFormats, setActiveFormats] = useState(new Set());
   const editorRef = useRef(null);
+
+  useEffect(() => {
+    if (mergeFields?.length && editorRef.current) hydrateMergeTags(editorRef.current, mergeFields);
+  }, [mergeFields]);
+
+  const emitChange = root => onChange?.(mergeFields?.length ? serializeMergeTags(root) : root.innerText);
+  const [mergePopup, setMergePopup] = useState(null);
+  const [mergeQuery, setMergeQuery] = useState('');
+  const [mergeIndex, setMergeIndex] = useState(0);
+  const mergeMatchRef = useRef(null);
+  const mergeSearchRef = useRef(null);
+  const mergePanelRef = useRef(null);
+  const mergeOpen = !!mergePopup;
+  const mergeOptions = (mergeFields ?? []).filter(field =>
+    `${field.label} ${field.value}`.toLowerCase().includes(mergeQuery.toLowerCase()));
+
+  function closeMergePopup(restoreFocus = false) {
+    const chip = mergeMatchRef.current?.chip;
+    if (chip) delete chip.dataset.changing;
+    mergeMatchRef.current = null;
+    setMergePopup(null);
+    if (restoreFocus) {
+      editorRef.current?.focus();
+      if (chip?.isConnected) placeCaretAfter(chip);
+    }
+  }
+
+  function refreshMergeTrigger() {
+    if (!mergeFields?.length || disabled) return;
+    const match = getCaretTriggerMatch(editorRef.current);
+    if (!match) {
+      if (mergeMatchRef.current?.type === 'insert') closeMergePopup();
+      return;
+    }
+    if (mergeMatchRef.current?.query !== match.query) setMergeIndex(0);
+    mergeMatchRef.current = { type: 'insert', ...match };
+    const rect = getCaretRect(editorRef.current);
+    setMergePopup({ mode: 'insert', top: rect.bottom, left: Math.max(8, Math.min(rect.left, window.innerWidth - 368)) });
+    setMergeQuery(match.query);
+  }
+
+  function openMergeReplacement(chip) {
+    closeMergePopup();
+    mergeMatchRef.current = { type: 'replace', chip };
+    chip.dataset.changing = 'true';
+    const rect = chip.getBoundingClientRect();
+    setMergePopup({ mode: 'replace', top: rect.bottom, left: Math.max(8, Math.min(rect.left, window.innerWidth - 368)) });
+    setMergeQuery('');
+    setMergeIndex(0);
+  }
+
+  function selectMergeField(field) {
+    const match = mergeMatchRef.current;
+    if (!match || !editorRef.current) return;
+    let chip;
+    if (match.type === 'replace') {
+      chip = createEditorChip(field);
+      match.chip.replaceWith(chip);
+    } else {
+      const insertedChip = insertTokenAtMatch(match, field);
+      chip = createEditorChip(field);
+      insertedChip.replaceWith(chip);
+    }
+    closeMergePopup();
+    editorRef.current.focus();
+    if (chip?.isConnected) placeCaretAfter(chip);
+    emitChange(editorRef.current);
+  }
+
+  function handleMergeKey(event) {
+    if (!mergePopup) return false;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      setMergeIndex(index => Math.max(0, Math.min(mergeOptions.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))));
+      return true;
+    }
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (mergeOptions[mergeIndex]) selectMergeField(mergeOptions[mergeIndex]);
+      return true;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMergePopup(true);
+      return true;
+    }
+    return false;
+  }
+
+  useEffect(() => {
+    if (mergePopup?.mode === 'replace') mergeSearchRef.current?.focus();
+  }, [mergePopup?.mode]);
+
+  useEffect(() => {
+    if (!mergeOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [mergeOpen]);
 
   const AlignIcon = ALIGN_OPTIONS.find(a => a.value === align)?.icon ?? RtAlignLeft;
   const showToolbar = (focused || alwaysShowToolbar) && !disabled;
@@ -238,9 +395,35 @@ export function RichTextEditor({
             aria-label={ariaLabel || label || 'Rich text editor'}
             aria-multiline="true"
             suppressContentEditableWarning
-            onInput={event => onChange?.(event.currentTarget.innerText)}
+            onInput={event => { emitChange(event.currentTarget); refreshMergeTrigger(); }}
+            onClick={event => {
+              if (!mergeFields?.length || disabled) return;
+              const remove = event.target.closest('.mergefield-token-remove');
+              const chip = event.target.closest('.mergefield-token');
+              if (remove) {
+                event.preventDefault();
+                closeMergePopup();
+                chip.remove();
+                emitChange(event.currentTarget);
+                event.currentTarget.focus();
+              } else if (chip) {
+                event.preventDefault();
+                openMergeReplacement(chip);
+              } else refreshMergeTrigger();
+            }}
+            onKeyDown={event => {
+              if (handleMergeKey(event)) return;
+              const chip = event.target.closest('.mergefield-token');
+              if (chip && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                openMergeReplacement(chip);
+              }
+            }}
             onFocus={handleFocus}
-            onKeyUp={updateFormats}
+            onKeyUp={event => {
+              updateFormats();
+              if (!['Escape', 'Enter', 'Tab', 'ArrowDown', 'ArrowUp'].includes(event.key)) refreshMergeTrigger();
+            }}
             onMouseUp={updateFormats}
             data-placeholder={placeholder}
             style={{ lineHeight }}
@@ -438,6 +621,23 @@ export function RichTextEditor({
           </div>
         )}
       </div>
+
+      {mergePopup && !disabled && <MergeFieldPopup
+        panelRef={mergePanelRef}
+        pos={mergePopup}
+        modules={[]}
+        options={mergeFields}
+        query={mergeQuery}
+        onQueryChange={query => { setMergeQuery(query); setMergeIndex(0); }}
+        searchRef={mergeSearchRef}
+        onSearchKeyDown={handleMergeKey}
+        showSearch={mergePopup.mode === 'replace'}
+        currentValue={mergeMatchRef.current?.chip?.dataset.value}
+        activeIndex={mergeIndex}
+        onHover={setMergeIndex}
+        onSelect={selectMergeField}
+        onDismiss={() => closeMergePopup(true)}
+      />}
 
       {helperText && (
         <span className={`rte-helper${error ? ' rte-helper--error' : ''}`}>{helperText}</span>

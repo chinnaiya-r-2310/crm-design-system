@@ -29,9 +29,10 @@ function templateDefaults(kind: 'email' | 'page', validity = '7'): TemplateSetti
 }
 
 // Figma 54195:187585: shared template-modal composition of existing primitives.
-export function TemplateDialog({ kind, initial, validity, onClose, onSave, readOnly = false, defaults, title }: {
+export function TemplateDialog({ kind, initial, validity, onClose, onSave, readOnly = false, defaults, title, mergeFields }: {
   kind: 'email' | 'page'; initial?: TemplateSettings; validity?: string; readOnly?: boolean;
   defaults?: TemplateSettings; title?: string;
+  mergeFields?: { value: string; label: string }[];
   onClose: () => void; onSave?: (settings: TemplateSettings) => void;
 }) {
   const [settings, setSettings] = useState(() => initial ?? defaults ?? templateDefaults(kind, validity));
@@ -68,6 +69,7 @@ export function TemplateDialog({ kind, initial, validity, onClose, onSave, readO
           </>}
         </div>
       </div></div> : <RichTextEditor key={editorKey} width="100%" minHeight={kind === 'page' ? 0 : 380} alwaysShowToolbar toolbarPosition="top" showExpand={false}
+        mergeFields={kind === 'email' ? mergeFields : undefined}
         aria-label={kind === 'email' ? 'Email template body' : 'Verification page body'} initialContent={kind === 'email' ? editorContent.split('[Verify email address]').map((part, index) => (
           <span key={index}>{index > 0 && <span contentEditable={false}>
             <Button variant="primary" className="record-auth-template__verify">Verify email address</Button>

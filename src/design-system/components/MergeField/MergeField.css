@@ -282,10 +282,10 @@
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  height: 22px; /* 24px less 1px top and bottom */
+  height: var(--mf-token-height, 22px);
   padding: 0 4px; /* Figma Merge Tag: 4px inset */
-  /* Consistent space on both sides (right and left). */
-  margin: -3px 4px 0 4px;
+  /* Text supplies leading whitespace; never indent a tag at a line start. */
+  margin: -3px 4px 0 0;
   vertical-align: baseline; /* keeps lines with capsules the same height as text-only lines */
   background: #F4F7FF; /* Figma Merge Tag fill */
   border: 1px solid #E3E8F5; /* subtle capsule border */
@@ -311,16 +311,16 @@
 /* Let only lines containing capsules grow: the 22px chip plus 1px above
    and below reserves at least 2px between chips on adjacent lines. Plain-text
    lines retain Textarea's base line height; no editor-wide override is needed. */
-.mergefield-editable:not([data-singleline]) .mergefield-token {
-  margin: 1px 4px;
-  vertical-align: middle;
+.mergefield-editable:not([data-singleline]) .mergefield-token,
+.rte-editor .mergefield-token {
+  margin: 1px 4px 1px 0;
+  vertical-align: var(--mf-token-align, middle);
 }
 
-/* Singleline: the line box is exactly 32px (line-height), so a 24px capsule
-   top-aligned with a 4px top margin sits precisely in the middle. */
+/* Center both default and compact capsules in the 32px single-line box. */
 .mergefield-editable[data-singleline] .mergefield-token {
   vertical-align: top;
-  margin: 5px 4px 0 4px; /* centers the 22px capsule in the 32px line; consistent spacing */
+  margin: calc((32px - var(--mf-token-height, 22px)) / 2) 4px 0 0;
   top: 0;
 }
 
@@ -328,6 +328,8 @@
 .mergefield-token-label {
   pointer-events: none;
   display: block;
+  /* Compact capsules must not inherit a line box taller than their content. */
+  line-height: calc(var(--mf-token-height, 22px) - 2px);
   max-width: 180px;
   min-width: 0;
   overflow: hidden;
@@ -496,7 +498,7 @@
 .mergefield-popup {
   position: fixed;
   z-index: 1500;
-  width: 360px;
+  width: max-content;
   max-width: calc(100vw - 16px);
   background: var(--ds-components-dropdown-option-bg, #fff);
   border: 1px solid var(--ds-components-dropdown-outline, #CED0E1);

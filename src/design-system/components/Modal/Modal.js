@@ -50,6 +50,7 @@ export function Modal({
   onCancel,
   onSave,
   saveLoading = false,
+  saveDisabled = false,
   cancelLabel = 'Cancel',
   saveLabel = 'Save',
   footerNote,
@@ -229,7 +230,7 @@ export function Modal({
             {!singleBtn && (
               <Button variant="default" onClick={handleCancel}>{cancelLabel}</Button>
             )}
-            <Button variant={btnVariant} onClick={onSave} loading={saveLoading}>
+            <Button variant={btnVariant} onClick={onSave} loading={saveLoading} disabled={saveDisabled}>
               {actionLabel}
             </Button>
           </div>
@@ -292,7 +293,7 @@ export function Modal({
             <Button variant="default" onClick={handleCancel}>
               {cancelLabel}
             </Button>
-            <Button variant="primary" onClick={onSave} loading={saveLoading}>
+            <Button variant="primary" onClick={onSave} loading={saveLoading} disabled={saveDisabled}>
               {saveLabel}
             </Button>
           </div>

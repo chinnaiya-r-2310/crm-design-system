@@ -22,7 +22,7 @@ for (const variant of ['create-notification', 'add-external-apps']) {
       const story = `work-items-usage-limit-notification--${variant}`;
       await page.goto(`${baseURL}/?path=/story/${story}`, { waitUntil: 'domcontentloaded' });
       const canvas = page.frameLocator('#storybook-preview-iframe');
-      const userGroup = canvas.getByRole('button', { name: 'User Defined, 16 notifications' });
+      const userGroup = canvas.getByRole('button', { name: 'Admin Defined, 16 notifications' });
       const systemCount = variant === 'add-external-apps' ? 47 : 3;
       const systemGroup = canvas.getByRole('button', { name: `System Defined, ${systemCount} notifications` });
       await userGroup.waitFor();
@@ -34,6 +34,50 @@ for (const variant of ['create-notification', 'add-external-apps']) {
       assert.equal(await avatars.evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)), true);
       const firstUserRow = canvas.locator('.table-report-group-body').first().locator('tr').nth(1);
       assert.match(await firstUserRow.locator('td').nth(4).locator('img').getAttribute('src'), /user_04\.jpg$/);
+      const statusCell = firstUserRow.locator('td').last();
+      const statusSwitch = statusCell.getByRole('switch');
+      assert.equal(await statusSwitch.isChecked(), true);
+      assert.equal(await statusCell.innerText(), '');
+      assert.equal(await statusCell.evaluate(e => getComputedStyle(e).textAlign), 'center');
+      assert.equal(await statusCell.locator('.table-report-group-content').evaluate(e => getComputedStyle(e).justifyContent), 'center');
+      assert.equal(await canvas.locator('.table-report thead th').last().evaluate(e => getComputedStyle(e).textAlign), 'center');
+      const actions = firstUserRow.getByRole('button', { name: /^More options for / });
+      await actions.click();
+      await canvas.getByRole('option', { name: 'Disable', exact: true }).click();
+      assert.equal(await statusSwitch.isChecked(), false);
+      await canvas.getByText('Reached add-on limit 60% disabled successfully.', { exact: true }).waitFor();
+      await actions.click();
+      await canvas.getByRole('option', { name: 'Enable', exact: true }).click();
+      assert.equal(await statusSwitch.isChecked(), true);
+      await canvas.getByText('Reached add-on limit 60% enabled successfully.', { exact: true }).waitFor();
+      const systemSwitch = canvas.locator('.table-report-group-body').nth(1).getByRole('switch').first();
+      await systemSwitch.click();
+      assert.equal(await systemSwitch.isChecked(), false);
+      await systemSwitch.click();
+      assert.equal(await systemSwitch.isChecked(), true);
+      assert.ok(await canvas.getByText('Completed', { exact: true }).count() > 0);
+      for (const completed of await canvas.locator('.usage-page__status[data-status="Completed"]').all()) {
+        const spacing = await completed.evaluate(element => {
+          const text = element.getBoundingClientRect();
+          const cell = element.closest('td').getBoundingClientRect();
+          const content = element.closest('.table-report-group-content');
+          return { rightGap: cell.right - text.right, fits: content.scrollWidth <= content.clientWidth };
+        });
+        assert.ok(spacing.rightGap >= 12, 'Completed needs breathing room before the table border');
+        assert.equal(spacing.fits, true, 'Completed should not overflow its status cell');
+      }
+      await firstUserRow.locator('.usage-page__person').hover();
+      const auditPopover = canvas.getByRole('tooltip');
+      await auditPopover.waitFor();
+      assert.match(await auditPopover.innerText(), /Last Modified By\s+Arjun Kumar on Jul 3, 2026/);
+      assert.match(await auditPopover.innerText(), /Created By\s+Priya Nair on Jul 3, 2026/);
+      assert.equal(await auditPopover.locator('.tooltip-arrow').evaluate(e => getComputedStyle(e).display), 'block');
+      const triggerBounds = await firstUserRow.locator('.usage-page__person').boundingBox();
+      const popoverBounds = await auditPopover.boundingBox();
+      assert.ok(Math.abs(popoverBounds.y - triggerBounds.y - triggerBounds.height - 2) < 1,
+        'Audit popover should sit 2px below its trigger');
+      await userGroup.hover({ position: { x: 80, y: 20 } });
+      await auditPopover.waitFor({ state: 'hidden' });
       const initialCountWidth = (await userGroup.locator('.usage-page__group-count').boundingBox()).width;
       assert.match(await firstUserRow.locator('td').nth(4).innerText(), /Jul 3, 2026/);
       assert.equal(await firstUserRow.locator('td').nth(5).innerText(), 'Nov 26, 2026, 10:30 AM');
@@ -88,7 +132,7 @@ for (const variant of ['create-notification', 'add-external-apps']) {
       }
       const search = canvas.getByRole('searchbox', { name: 'Search notifications' });
       await search.fill('Slow webhook');
-      const filteredGroup = canvas.getByRole('button', { name: 'User Defined, 1 notifications' });
+      const filteredGroup = canvas.getByRole('button', { name: 'Admin Defined, 1 notifications' });
       await filteredGroup.waitFor();
       const filteredCount = filteredGroup.locator('.usage-page__group-count');
       assert.ok((await filteredCount.boundingBox()).width < initialCountWidth, 'Count capsule should shrink to fit shorter text');
@@ -120,6 +164,67 @@ for (const variant of ['create-notification', 'add-external-apps']) {
   });
 }
 
+test('notification names have overflow tooltips and date/action columns stay unclipped', { timeout: 60000 }, async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage();
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    for (const variant of ['create-notification', 'add-external-apps']) {
+      for (const width of [1600, 1280, 1024]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.goto(`${baseURL}/iframe.html?id=work-items-usage-limit-notification--${variant}&viewMode=story`);
+        await page.locator('.usage-page__name').first().waitFor();
+        assert.equal(await page.locator('.usage-page__table-region').evaluate(e =>
+          e.scrollWidth <= e.clientWidth), true, 'Table must fit without horizontal scrolling');
+        assert.equal(await page.locator('.table-report-root').evaluate(e =>
+          e.scrollWidth <= e.clientWidth), true, 'Table content must fit its available width');
+        const headers = page.locator('.table-report thead th');
+        for (const index of [4, 5]) {
+          assert.equal(await headers.nth(index).evaluate(e => e.scrollWidth <= e.clientWidth), true,
+            'Date column headings must fit without truncation');
+        }
+        const row = page.locator('.table-report-group-body').first().locator('tr').nth(1);
+        await row.hover();
+        const action = row.getByRole('button', { name: /^More options for / });
+        assert.equal(await action.evaluate(e => {
+          const rect = e.getBoundingClientRect();
+          const clip = e.closest('.table-report-group-reveal').firstElementChild.getBoundingClientRect();
+          return rect.left >= clip.left && rect.right <= clip.right
+            && rect.top >= clip.top && rect.bottom <= clip.bottom;
+        }), true, 'The full more-options circle must fit inside its clipping ancestor');
+        for (const index of [4, 5]) {
+          assert.equal(await row.locator('td').nth(index).evaluate(e => {
+            const content = e.querySelector('.table-report-group-content');
+            return content.scrollWidth <= content.clientWidth;
+          }), true, 'Date values must fit without clipping');
+        }
+        const names = page.locator('.usage-page__name');
+        let truncated;
+        let full;
+        for (const name of await names.all()) {
+          if (await name.evaluate(e => e.scrollWidth > e.clientWidth)) truncated ??= name;
+          else full ??= name;
+        }
+        const tooltip = page.getByRole('tooltip');
+        if (width < 1600) assert.ok(truncated, 'Constrained fixture must exercise truncation');
+        if (truncated) {
+          await truncated.hover();
+          await tooltip.waitFor();
+          assert.equal(await tooltip.innerText(), await truncated.innerText());
+          await page.locator('.usage-page__toolbar').first().hover();
+          await tooltip.waitFor({ state: 'hidden' });
+        }
+        if (full) {
+          await full.hover();
+          assert.equal(await tooltip.count(), 0, 'Untruncated names do not show redundant tooltips');
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('initial state has 47 system notifications, smooth groups, and screen shortcuts', { timeout: 30000 }, async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   try {
@@ -147,6 +252,13 @@ test('initial state has 47 system notifications, smooth groups, and screen short
       await Promise.all(e.getAnimations({ subtree: true }).map(animation => animation.finished));
     });
     const expandedHeight = await body.evaluate(e => e.getBoundingClientRect().height);
+    const tableRegion = canvas.locator('.usage-page__table-region');
+    await tableRegion.evaluate(e => { e.scrollTop = 200; });
+    const columnBounds = await canvas.locator('.table-report thead th').first().boundingBox();
+    const groupBounds = await group.boundingBox();
+    assert.ok(Math.abs(groupBounds.y - columnBounds.y - columnBounds.height) < 2,
+      'Group heading should float directly beneath the column headers during table scroll');
+    await tableRegion.evaluate(e => { e.scrollTop = 0; });
     // Start sampling in the same task as the click, before browser automation
     // can wait out the short animation on slower machines.
     const heights = await body.evaluate(async e => {
@@ -170,7 +282,7 @@ test('initial state has 47 system notifications, smooth groups, and screen short
     assert.equal(await canvas.locator('.table-report-group-reveal').first().evaluate(e => getComputedStyle(e).transitionDuration), '0s');
     await canvas.locator('.sorting-hat-button').click();
     await canvas.getByRole('menuitem', { name: 'Default', exact: true }).click();
-    await canvas.getByRole('button', { name: 'User Defined, 16 notifications' }).waitFor();
+    await canvas.getByRole('button', { name: 'Admin Defined, 16 notifications' }).waitFor();
     await canvas.locator('.sorting-hat-button').click();
     await canvas.getByRole('menuitem', { name: 'Initial State', exact: true }).click();
     await group.waitFor();

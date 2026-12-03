@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Dropdown } from '../Dropdown';
+import { Textarea } from '../Textarea';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MergeField } from './MergeField';
 import { expect, within, userEvent, waitFor } from 'storybook/test';
@@ -241,7 +242,7 @@ const RefreshGlyph = () => (
 export const Default: Story = {
   name: 'Default',
   parameters: { layout: 'fullscreen' },
-  render: () => {
+  render: (args) => {
     // Starts empty; the refresh button fills both fields with generated prompts.
     const [prompts, setPrompts] = useState({ single: '', multi: '' });
     const [seed, setSeed] = useState(0);
@@ -385,6 +386,7 @@ export const Default: Story = {
           key={`single-${seed}`}
           readOnly={mode === 'readonly'}
           defaultValue={prompts.single}
+          style={args.style}
         />
         <MergeField
           label="Multiline"
@@ -394,6 +396,7 @@ export const Default: Story = {
           key={`multi-${seed}`}
           readOnly={mode === 'readonly'}
           defaultValue={prompts.multi}
+          style={args.style}
         />
       </div>
     </div>
@@ -401,9 +404,52 @@ export const Default: Story = {
   },
 };
 
+export const WithMultiLine: Story = {
+  ...Default,
+  name: 'With multi-line',
+  args: {
+    style: {
+      '--mf-token-height': 'calc(var(--ds-line-height-base) - 2px)',
+      '--mf-token-align': 'top',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Multiline' });
+    await userEvent.click(field);
+    await userEvent.type(field, '#DealName', { skipClick: true });
+    await waitFor(() => expect(document.querySelector('.mergefield-popup-option[data-active]')).not.toBeNull());
+    await userEvent.keyboard('{Enter}{Enter}');
+    await userEvent.type(field, '#DealStage', { skipClick: true });
+    await waitFor(() => expect(document.querySelector('.mergefield-popup-option[data-active]')).not.toBeNull());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(field.querySelectorAll('.mergefield-token')).toHaveLength(2));
+    const lineHeight = parseFloat(getComputedStyle(field).getPropertyValue('--ds-line-height-base'));
+    expect(parseFloat(getComputedStyle(field).lineHeight)).toBe(lineHeight);
+    const [first, second] = Array.from(field.querySelectorAll('.mergefield-token'), (tag) => tag.getBoundingClientRect());
+    expect(first.height).toBe(lineHeight - 2);
+    expect(second.top - first.bottom).toBeCloseTo(2, 0);
+    const singleline = canvas.getByRole('textbox', { name: 'Singleline' });
+    expect(getComputedStyle(singleline).lineHeight).toBe('32px');
+    await userEvent.click(singleline);
+    await userEvent.type(singleline, '#DealName', { skipClick: true });
+    await waitFor(() => expect(document.querySelector('.mergefield-popup-option[data-active]')).not.toBeNull());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(singleline.querySelectorAll('.mergefield-token')).toHaveLength(1));
+    const singleTag = singleline.querySelector('.mergefield-token')!;
+    const tagRect = singleTag.getBoundingClientRect();
+    const fieldRect = singleline.getBoundingClientRect();
+    expect(tagRect.height).toBe(first.height);
+    expect(tagRect.top + tagRect.height / 2).toBeCloseTo(fieldRect.top + fieldRect.height / 2, 0);
+    for (const property of ['backgroundColor', 'borderRadius', 'fontSize', 'padding']) {
+      expect(getComputedStyle(singleTag)[property]).toBe(getComputedStyle(field.querySelector('.mergefield-token')!)[property]);
+    }
+  },
+};
+
 // Presentation slide used by the Default and Read only pages: title centred near
 // the top, subtle colour accents behind, and the content in the middle.
-const SlideFrame = ({ title, children, controls }: { title: string; children: ReactNode; controls?: ReactNode }) => (
+const SlideFrame = ({ title, children, controls, horizontal = false }: { title: string; children: ReactNode; controls?: ReactNode; horizontal?: boolean }) => (
   <div
     style={{
       position: 'relative',
@@ -424,9 +470,146 @@ const SlideFrame = ({ title, children, controls }: { title: string; children: Re
     <div aria-hidden="true" style={{ position: 'absolute', top: '30%', right: '12%', width: 220, height: 220, borderRadius: '50%', background: '#E8A23A', opacity: 0.3, filter: 'blur(60px)', pointerEvents: 'none' }} />
     {controls && <div style={{ position: 'absolute', top: 20, right: 20, zIndex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>{controls}</div>}
     <h1 style={{ position: 'relative', fontSize: 28, fontWeight: 600, color: 'var(--ds-text-base)', margin: '0 0 48px' }}>{title}</h1>
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 32, width: 440 }}>{children}</div>
+    <div style={{ position: 'relative', display: horizontal ? 'grid' : 'flex', flexDirection: 'column', gridTemplateColumns: horizontal ? 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))' : undefined, alignItems: horizontal ? 'start' : undefined, gap: 32, width: horizontal ? '100%' : 440, maxWidth: horizontal ? 1384 : '100%' }}>{children}</div>
   </div>
 );
+
+export const MultilineComparison: Story = {
+  name: 'Multiline comparison',
+  parameters: { layout: 'fullscreen' },
+  args: WithMultiLine.args,
+  render: (args) => {
+    const taggedText = [
+      '#FirstName, here is your CRM usage summary.',
+      '#Company has reached the configured limit.',
+      'Please review the recent account activity.',
+      '#LeadSource identifies the original lead source.',
+      '#DealName needs your attention this week.',
+      'Review the details before taking action.',
+      '#DealStage reflects the latest sales progress.',
+      '#DealOwner can help with the next steps.',
+    ].join('\n');
+    const plainText = taggedText.replace(/#(\w+)/g, (token, value) =>
+      CRM_FIELDS.find((field) => field.value === value)?.label ?? token
+    );
+    return (
+      <SlideFrame title="Multiline comparison" horizontal>
+        <Textarea
+          label="Textarea"
+          layout="vertical"
+          width="100%"
+          minHeight={100}
+          autoGrow
+          defaultValue={plainText}
+        />
+        <MergeField
+          label="Multiline with tags"
+          layout="vertical"
+          width="100%"
+          minHeight={100}
+          autoGrow
+          mergeFields={CRM_FIELDS}
+          moduleEntries={CRM_MODULE_ENTRIES}
+          defaultValue={taggedText}
+          style={args.style}
+        />
+        <MergeField
+          label="Multiline without tags"
+          layout="vertical"
+          width="100%"
+          minHeight={100}
+          autoGrow
+          mergeFields={CRM_FIELDS}
+          moduleEntries={CRM_MODULE_ENTRIES}
+          defaultValue={plainText}
+          style={args.style}
+        />
+      </SlideFrame>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Textarea', exact: true });
+    const tagged = canvas.getByRole('textbox', { name: 'Multiline with tags', exact: true });
+    const plain = canvas.getByRole('textbox', { name: 'Multiline without tags', exact: true });
+    await waitFor(() => expect(tagged.querySelectorAll('.mergefield-token')).toHaveLength(6));
+    expect(plain.querySelector('.mergefield-token')).toBeNull();
+    expect(plain.textContent?.replace(/\u200B/g, '')).toBe((textarea as HTMLTextAreaElement).value);
+    expect((textarea as HTMLTextAreaElement).value.split('\n')).toHaveLength(8);
+    expect((textarea as HTMLTextAreaElement).value).not.toMatch(/\n\s*\n/);
+    for (const field of [textarea, tagged, plain]) {
+      await waitFor(() => expect(field.scrollHeight).toBeLessThanOrEqual(field.clientHeight));
+      expect(field.getBoundingClientRect().height).toBeGreaterThan(100);
+    }
+    const contentLeft = tagged.getBoundingClientRect().left
+      + parseFloat(getComputedStyle(tagged).borderLeftWidth)
+      + parseFloat(getComputedStyle(tagged).paddingLeft);
+    for (const tag of tagged.querySelectorAll('.mergefield-token')) {
+      expect(tag.getBoundingClientRect().left).toBeCloseTo(contentLeft, 0);
+    }
+    const fields = [textarea, tagged, plain];
+    const columns = fields.map((field) => field.closest('.textarea-root, .mergefield-root') ?? field);
+    const boxes = columns.map((column) => column.getBoundingClientRect());
+    if (canvasElement.getBoundingClientRect().width >= 952) {
+      expect(boxes[1].left).toBeGreaterThan(boxes[0].left);
+      expect(boxes[2].left).toBeGreaterThan(boxes[1].left);
+      expect(Math.abs(boxes[1].top - boxes[0].top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[2].top - boxes[0].top)).toBeLessThanOrEqual(1);
+    }
+    expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth);
+    const lineHeight = getComputedStyle(textarea).lineHeight;
+    for (const field of [tagged, plain]) {
+      expect(getComputedStyle(field).lineHeight).toBe(lineHeight);
+      expect(field.getBoundingClientRect().width).toBeCloseTo(textarea.closest('.textarea-textarea-wrapper')!.getBoundingClientRect().width, 0);
+    }
+    for (const tag of tagged.querySelectorAll('.mergefield-token')) {
+      expect(tag.getBoundingClientRect().height).toBe(parseFloat(lineHeight) - 2);
+    }
+    await userEvent.click(plain);
+    await userEvent.keyboard('{Control>}{End}{/Control}{Enter}#DealName');
+    await waitFor(() => expect(document.querySelector('.mergefield-popup-option[data-active]')).not.toBeNull());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(plain.querySelectorAll('.mergefield-token')).toHaveLength(1));
+    expect(tagged.querySelectorAll('.mergefield-token')).toHaveLength(6);
+
+    // A compact tag's label stays inside its border and shares the text line.
+    // Restore the comparison sample after measuring the temporary fixture.
+    const originalNodes = Array.from(tagged.childNodes);
+    const sample = tagged.querySelector('.mergefield-token')!.cloneNode(true) as HTMLElement;
+    sample.querySelector('.mergefield-token-label')!.textContent = 'Remove All Filters';
+    tagged.replaceChildren(document.createTextNode('Before '), sample, document.createTextNode(' after'));
+    const tagBox = sample.getBoundingClientRect();
+    const labelBox = sample.querySelector('.mergefield-token-label')!.getBoundingClientRect();
+    expect(labelBox.top).toBeGreaterThanOrEqual(tagBox.top);
+    expect(labelBox.bottom).toBeLessThanOrEqual(tagBox.bottom);
+    const textRange = document.createRange();
+    textRange.selectNodeContents(tagged.firstChild!);
+    const textBox = textRange.getBoundingClientRect();
+    expect(Math.abs(labelBox.top + labelBox.height / 2 - textBox.top - textBox.height / 2)).toBeLessThanOrEqual(1);
+    tagged.append(document.createElement('br'), document.createTextNode('Next line'));
+    textRange.selectNodeContents(tagged.lastChild!);
+    expect(textRange.getBoundingClientRect().top - textBox.top).toBeCloseTo(parseFloat(lineHeight), 0);
+    expect(tagged.querySelector('br + br')).toBeNull();
+    tagged.replaceChildren(...originalNodes);
+
+    // Both surfaces grow for added lines, then return to the comparison sample.
+    for (const field of [textarea, plain]) {
+      const original = field === textarea ? (textarea as HTMLTextAreaElement).value : plain.textContent!;
+      const initialHeight = field.getBoundingClientRect().height;
+      const expanded = `${original}\n${Array(12).fill('Additional usage details.').join('\n')}`;
+      if (field === textarea) (textarea as HTMLTextAreaElement).value = expanded;
+      else plain.textContent = expanded;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await waitFor(() => expect(field.getBoundingClientRect().height).toBeGreaterThan(initialHeight));
+      expect(field.scrollHeight).toBeLessThanOrEqual(field.clientHeight);
+      const restored = (textarea as HTMLTextAreaElement).defaultValue;
+      if (field === textarea) (textarea as HTMLTextAreaElement).value = restored;
+      else plain.textContent = restored;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await waitFor(() => expect(field.getBoundingClientRect().height).toBeLessThan(initialHeight + 1));
+    }
+  },
+};
 
 // Fixed sample content (the first prompt of each set), so the read-only view is stable.
 const READ_ONLY_SAMPLE = { single: SINGLE_PROMPTS[0], multi: MULTI_PROMPTS[0] };

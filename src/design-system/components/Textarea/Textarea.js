@@ -1,4 +1,4 @@
-import { useId, useState, useRef } from 'react';
+import { useId, useState, useRef, useLayoutEffect } from 'react';
 import './Textarea.css';
 import { ResizeHandle, Lock } from '../../foundations/icons/Icons';
 
@@ -12,6 +12,7 @@ export function Textarea({
   width = 670,
   layout = 'horizontal',
   minHeight = 70,
+  autoGrow = false,
   error,
   columns,
   forceState,
@@ -26,6 +27,33 @@ export function Textarea({
 
   const textareaRef = useRef(null);
   const [customHeight, setCustomHeight] = useState(null);
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+    if (!autoGrow || !textarea) return;
+    const resize = () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.max(minHeight, customHeight ?? 0, textarea.scrollHeight)}px`;
+    };
+    resize();
+    textarea.addEventListener('input', resize);
+    let previousWidth = textarea.getBoundingClientRect().width;
+    const observer = new ResizeObserver(() => {
+      const width = textarea.getBoundingClientRect().width;
+      if (width !== previousWidth) {
+        previousWidth = width;
+        resize();
+      }
+    });
+    observer.observe(textarea);
+    let mounted = true;
+    document.fonts?.ready.then(() => { if (mounted) resize(); });
+    return () => {
+      mounted = false;
+      textarea.removeEventListener('input', resize);
+      observer.disconnect();
+    };
+  }, [autoGrow, minHeight, customHeight, textareaProps.value, textareaProps.defaultValue]);
 
   const handleResizeStart = (e) => {
     e.preventDefault();
@@ -88,7 +116,9 @@ export function Textarea({
         className='textarea-textarea'
         aria-describedby={helperText ? `${inputId}-helper` : undefined}
         // Manual resizing must follow the pointer, not the focus-expansion animation.
-        style={customHeight !== null ? { minHeight: `${customHeight}px`, maxHeight: `${customHeight}px`, transition: 'none' } : undefined}
+        style={autoGrow
+          ? { minHeight: `${minHeight}px`, maxHeight: 'none', overflowY: 'hidden', transition: 'none' }
+          : customHeight !== null ? { minHeight: `${customHeight}px`, maxHeight: `${customHeight}px`, transition: 'none' } : undefined}
         readOnly={readOnly}
         {...textareaProps}
         onChange={handleChange}
