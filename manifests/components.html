@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>8.3s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -13841,7 +13841,7 @@ export const V2AddGroup: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> ManageColumns</h2>
       <div class="badges">
-        <label for="c-27-design-system-components-manage-columns-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-27-design-system-components-manage-columns-props" class="badge ok as-toggle">9 prop types</label>
         <label for="c-27-design-system-components-manage-columns-info" class="badge info as-toggle">1 info</label>
         <label for="c-27-design-system-components-manage-columns-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -13877,11 +13877,13 @@ export const V2AddGroup: Story = {
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">7 prop types</span>
+              <span class="badge ok">9 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/ManageColumns/ManageColumns.js::ManageColumns</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>embedded?: any = false
+            <pre><code>defaultApplyToAllLayouts?: any = true
+
+embedded?: any = false
 
 fields?: any = []
 
@@ -13890,6 +13892,8 @@ gripperOnHover?: any = true
 saveLabel?: any = &#39;Save&#39;
 
 selected?: any = []
+
+showApplyToAllLayouts?: any = variant === &#39;modal&#39;
 
 title?: any = &#39;Manage Columns&#39;
 
@@ -13911,12 +13915,12 @@ variant?: any = &#39;modal&#39;</code></pre>
           
             <div class="note ok">
               <div class="row">
-                <span class="ex-name">Modal</span>
+                <span class="ex-name">Popover</span>
                 <span class="badge ok">story ok</span>
               </div>
               
               
-              <pre><code>const Modal = () =&gt; &lt;ManageColumnsDemo variant=&quot;modal&quot; title=&quot;Manage Columns&quot; /&gt;;</code></pre>
+              <pre><code>const Popover = () =&gt; &lt;ManageColumnsDemo variant=&quot;modal&quot; title=&quot;Manage Columns&quot; /&gt;;</code></pre>
             </div>
             <div class="note ok">
               <div class="row">

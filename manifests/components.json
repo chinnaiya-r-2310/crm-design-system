@@ -1800,6 +1800,20 @@
             },
             "required": false
           },
+          "showApplyToAllLayouts": {
+            "defaultValue": {
+              "value": "variant === 'modal'",
+              "computed": false
+            },
+            "required": false
+          },
+          "defaultApplyToAllLayouts": {
+            "defaultValue": {
+              "value": "true",
+              "computed": false
+            },
+            "required": false
+          },
           "embedded": {
             "defaultValue": {
               "value": "false",
@@ -1811,9 +1825,9 @@
       },
       "stories": [
         {
-          "id": "design-system-components-manage-columns--modal",
-          "name": "Modal",
-          "snippet": "const Modal = () => <ManageColumnsDemo variant=\"modal\" title=\"Manage Columns\" />;"
+          "id": "design-system-components-manage-columns--popover",
+          "name": "Popover",
+          "snippet": "const Popover = () => <ManageColumnsDemo variant=\"modal\" title=\"Manage Columns\" />;"
         },
         {
           "id": "design-system-components-manage-columns--field-reorder",
@@ -5718,6 +5732,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5623
+    "durationMs": 8281
   }
 }
