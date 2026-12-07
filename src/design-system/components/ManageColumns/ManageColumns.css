@@ -17,6 +17,24 @@
   width: 340px;
 }
 
+.mc--modal:not(.mc--embedded) {
+  box-shadow: 0 8px 24px var(--ds-shadow-dropdown);
+}
+
+.mc--modal:not(.mc--embedded):has(.mc-apply-layouts) {
+  width: max-content;
+  min-width: 300px;
+}
+
+.mc-selected .dragger-item:focus-within .dragger-grip--on-hover {
+  opacity: 1;
+}
+
+/* Keep unchecked fields aligned with the draggable selected fields. */
+.mc--modal .mc-row {
+  padding-left: 0;
+}
+
 /* Embedded inside a Modal: the Modal supplies the frame, title and footer. */
 .mc--embedded {
   width: 100%;
@@ -82,6 +100,13 @@
   transition: none;
 }
 
+/* Include the hanging grip in the picked row's surface without shifting its cells. */
+.dragger-ghost.mc-selected {
+  box-sizing: content-box;
+  margin-left: -16px;
+  padding-left: 16px;
+}
+
 .mc-selected .dragger-item--highlight {
   background: transparent;
 }
@@ -103,8 +128,13 @@
   pointer-events: none;
 }
 
-.mc-selected .dragger-item:hover::before {
+.mc:not([data-reordering]) .mc-selected .dragger-item:hover::before {
   background: var(--ds-bg-scale-bg4);
+}
+
+/* Do not reveal another row's hover grip beneath the picked preview. */
+.mc[data-reordering] .dragger-grip--on-hover {
+  opacity: 0;
 }
 
 .mc-selected .dragger-item--placeholder::before {
@@ -224,6 +254,9 @@
   flex-direction: column;
   gap: 0;
   max-height: 340px;
+  /* Keep the hanging drag grip inside the scroll viewport without moving cells. */
+  margin-left: -16px;
+  padding-left: 16px;
   overflow-y: auto;
 }
 
@@ -278,6 +311,23 @@
 }
 
 .mc-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-12, 12px);
+}
+
+.mc-apply-layouts {
+  margin-inline: calc(-1 * var(--ds-space-20, 20px));
+  padding-inline: var(--ds-space-20, 20px);
+  padding-top: var(--ds-space-12, 12px);
+  border-top: 1px solid var(--ds-border-lighter);
+}
+
+.mc-apply-layouts .checkbox-label-text {
+  white-space: nowrap;
+}
+
+.mc-footer-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;

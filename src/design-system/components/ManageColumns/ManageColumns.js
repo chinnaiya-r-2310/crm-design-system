@@ -39,11 +39,18 @@ export function ManageColumns({
   onCancel,
   saveLabel = 'Save',
   gripperOnHover = true,
+  showApplyToAllLayouts = variant === 'modal',
+  applyToAllLayouts,
+  defaultApplyToAllLayouts = true,
+  onApplyToAllLayoutsChange,
   onOpenPage,
   embedded = false,
 }) {
   const [query, setQuery] = useState('');
+  const [reordering, setReordering] = useState(false);
   const [scope, setScope] = useState('all');
+  const [localApplyToAllLayouts, setLocalApplyToAllLayouts] = useState(defaultApplyToAllLayouts);
+  const appliesToAllLayouts = applyToAllLayouts ?? localApplyToAllLayouts;
   const listRef = useRef(null);
   const positions = useRef(new Map());
 
@@ -169,8 +176,8 @@ export function ManageColumns({
   );
 
   return (
-    <section className={`mc mc--${variant}${embedded ? ' mc--embedded' : ''}`} aria-label={title}>
-      {!embedded && (
+    <section className={`mc mc--${variant}${embedded ? ' mc--embedded' : ''}`} aria-label={title} data-reordering={reordering || undefined}>
+      {!embedded && variant !== 'modal' && (
         <header className="mc-header">
           <h3 className="mc-title">{title}</h3>
           {variant === 'page' && (
@@ -195,7 +202,12 @@ export function ManageColumns({
 
       {variant === 'reorder' ? (
         <div className="mc-list">
-          <Dragger items={reorderItems} onChange={handleReorder} />
+          <Dragger
+            items={reorderItems}
+            onChange={handleReorder}
+            onDragStart={() => setReordering(true)}
+            onDragEnd={() => setReordering(false)}
+          />
         </div>
       ) : (
         <div className="mc-list" ref={listRef}>
@@ -204,7 +216,10 @@ export function ManageColumns({
               <Dragger
                 items={selectedVisible.map(field => field.label)}
                 onChange={handleSelectedReorder}
+                onDragStart={() => setReordering(true)}
+                onDragEnd={() => setReordering(false)}
                 gripperOnHover={gripperOnHover}
+                dragPreviewClassName="mc-selected"
                 renderItem={label => rowContent(byLabel.get(label))}
               />
             </div>
@@ -220,8 +235,23 @@ export function ManageColumns({
 
       {variant !== 'page' && !embedded && (
         <footer className="mc-footer">
-          <Button variant="default" onClick={onCancel}>Cancel</Button>
-          <Button variant="primary" onClick={onSave}>{saveLabel}</Button>
+          {showApplyToAllLayouts && (
+            <div className="mc-apply-layouts">
+              <Checkbox
+                label="Apply changes to all layouts in this module"
+                checked={appliesToAllLayouts}
+                onChange={event => {
+                  const checked = event.target.checked;
+                  setLocalApplyToAllLayouts(checked);
+                  onApplyToAllLayoutsChange?.(checked);
+                }}
+              />
+            </div>
+          )}
+          <div className="mc-footer-actions">
+            <Button variant="default" onClick={onCancel}>Cancel</Button>
+            <Button variant="primary" onClick={onSave}>{saveLabel}</Button>
+          </div>
         </footer>
       )}
     </section>
