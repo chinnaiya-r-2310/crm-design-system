@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>9.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -16439,6 +16439,7 @@ function alertConfirmVariant(variant) {
 export function Modal({
   isOpen,
   title,
+  titleAs: Title = &#39;h2&#39;,
   description,
   headerIcon,
   onClose,
@@ -16658,9 +16659,9 @@ export function Modal({
                 {headerIcon}
               &lt;/span&gt;
             )}
-            &lt;h2 id={titleId} className=&#39;modal-title&#39;&gt;
+            &lt;Title id={titleId} className=&#39;modal-title&#39;&gt;
               {title}
-            &lt;/h2&gt;
+            &lt;/Title&gt;
             {headerActions}
             {showClose &amp;&amp; &lt;button type=&quot;button&quot; className=&quot;modal-close&quot; aria-label={closeLabel} onClick={onClose}&gt;
               &lt;CloseIcon width={closeIconSize.width} height={closeIconSize.height} aria-hidden=&quot;true&quot; /&gt;
@@ -21121,7 +21122,7 @@ export const ManageViews: Story = {
     return &lt;&gt;
       &lt;DetailPage /&gt;
       &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
         &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
         &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
           &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -21163,6 +21164,7 @@ export const ManageViews: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
     const panel = within(dialog);
+    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage View - Closed Activities&#39; })).toBeInTheDocument();
     await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
     await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
     await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
@@ -21290,7 +21292,7 @@ export const ManageViews: Story = {
   return &lt;&gt;
     &lt;DetailPage /&gt;
     &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
       &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
       &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
         &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -42785,7 +42787,7 @@ export const ManageViews: Story = {
     return &lt;&gt;
       &lt;DetailPage /&gt;
       &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
         &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
         &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
           &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -42827,6 +42829,7 @@ export const ManageViews: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
     const panel = within(dialog);
+    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage View - Closed Activities&#39; })).toBeInTheDocument();
     await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
     await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
     await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
@@ -42954,7 +42957,7 @@ export const ManageViews: Story = {
   return &lt;&gt;
     &lt;DetailPage /&gt;
     &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
       &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
       &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
         &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -48841,6 +48844,7 @@ function alertConfirmVariant(variant) {
 export function Modal({
   isOpen,
   title,
+  titleAs: Title = &#39;h2&#39;,
   description,
   headerIcon,
   onClose,
@@ -49060,9 +49064,9 @@ export function Modal({
                 {headerIcon}
               &lt;/span&gt;
             )}
-            &lt;h2 id={titleId} className=&#39;modal-title&#39;&gt;
+            &lt;Title id={titleId} className=&#39;modal-title&#39;&gt;
               {title}
-            &lt;/h2&gt;
+            &lt;/Title&gt;
             {headerActions}
             {showClose &amp;&amp; &lt;button type=&quot;button&quot; className=&quot;modal-close&quot; aria-label={closeLabel} onClick={onClose}&gt;
               &lt;CloseIcon width={closeIconSize.width} height={closeIconSize.height} aria-hidden=&quot;true&quot; /&gt;
