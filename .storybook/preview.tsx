@@ -36,6 +36,7 @@ const preview: Preview = {
           ],
           'Work Items',
           [
+            'Related List Views',
             'Field History Tracking',
             'Joined Reports - Revamp',
             'Cross-module Reports',

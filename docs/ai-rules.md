@@ -182,6 +182,12 @@ Keep a table row's hover background while a control inside it is focused or its 
 
 ---
 
+## Icon colors
+
+Use `var(--ds-text-label)` for neutral UI icons, not the base text color. Apply this to new and updated screens and components. Preserve intentional semantic colors (such as error, success, and warning indicators), brand artwork, and action-state colors.
+
+---
+
 ## Rule 16
 
 Tooltips appear below the cursor.
