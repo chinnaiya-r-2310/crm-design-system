@@ -44,6 +44,7 @@ function alertConfirmVariant(variant) {
 export function Modal({
   isOpen,
   title,
+  titleAs: Title = 'h2',
   description,
   headerIcon,
   onClose,
@@ -263,9 +264,9 @@ export function Modal({
                 {headerIcon}
               </span>
             )}
-            <h2 id={titleId} className='modal-title'>
+            <Title id={titleId} className='modal-title'>
               {title}
-            </h2>
+            </Title>
             {headerActions}
             {showClose && <button type="button" className="modal-close" aria-label={closeLabel} onClick={onClose}>
               <CloseIcon width={closeIconSize.width} height={closeIconSize.height} aria-hidden="true" />

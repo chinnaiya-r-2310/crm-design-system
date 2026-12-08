@@ -56,7 +56,7 @@ export const ManageViews: Story = {
     return <>
       <DetailPage />
       <div className="related-views__launcher"><Button variant="default" onClick={() => setOpen(true)}>Manage Views</Button></div>
-      <Modal isOpen={open} title="Manage View - Closed Activities" className="related-views" width="min(1120px, calc(100vw - 48px))" showFooter={false} showClose closeLabel="Close Manage Views" closeOnEscape={false} onClose={() => {}}>
+      <Modal isOpen={open} title="Manage View - Closed Activities" titleAs="h1" className="related-views" width="min(1120px, calc(100vw - 48px))" showFooter={false} showClose closeLabel="Close Manage Views" closeOnEscape={false} onClose={() => {}}>
         <Tabs tabs={tabs} activeTab={activity} variant="primary" onChange={(value: Activity) => { setActivity(value); setQuery(''); }} />
         <section className="related-views__listing" aria-label={`${activity} views`}>
           <div className="related-views__toolbar">
@@ -98,6 +98,7 @@ export const ManageViews: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole('dialog', { name: 'Manage View - Closed Activities' });
     const panel = within(dialog);
+    await expect(panel.getByRole('heading', { level: 1, name: 'Manage View - Closed Activities' })).toBeInTheDocument();
     await waitFor(() => expect(panel.getByText('All Closed Tasks')).toBeVisible());
     await expect(panel.queryByText('All Status')).not.toBeInTheDocument();
     await expect(panel.queryByRole('switch')).not.toBeInTheDocument();
