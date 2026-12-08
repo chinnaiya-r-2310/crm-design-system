@@ -588,13 +588,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">23/64 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">59/64 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/421 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">24/65 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">60/65 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/422 story errors</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>8.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>9.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -21016,6 +21016,326 @@ export const RecordConfiguration: Story = {
 </article>
 <article
   class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="RelatedListViews">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> RelatedListViews</h2>
+      <div class="badges">
+        <label for="c-42-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-42-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
+        <label for="c-42-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/RelatedListViews.stories.tsx">work-items-related-list-views · ./src/design-system/patterns/RelatedListViews.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-42-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-42-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-42-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+  31 | ];
+  32 |
+&gt; 33 | const meta = {
+     | ^
+  34 |   title: &#39;Work Items/Related List Views&#39;,
+  35 |   parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Manage closed-activity views in a right-side panel over the CRM detail page. Create, edit, and clone are visual entry points only. Delete uses local demo state.&#39; } } },
+  36 | } satisfies Meta;
+
+./src/design-system/patterns/RelatedListViews.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, within, waitFor } from &#39;storybook/test&#39;;
+import { DetailPage } from &#39;./CrmScreens.page&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Tabs } from &#39;../components/Tabs/Tabs&#39;;
+import { Input } from &#39;../components/Input/Input&#39;;
+import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Icon } from &#39;../components/Icon/Icon&#39;;
+import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import &#39;./RelatedListViews.css&#39;;
+
+type Activity = &#39;tasks&#39; | &#39;meetings&#39; | &#39;calls&#39;;
+type View = { id: string; activity: Activity; name: string; layouts: string; modified: string; owner: string; photo: string };
+type ViewAction = { kind: &#39;create&#39; | &#39;edit&#39; | &#39;clone&#39; | &#39;delete&#39;; view?: View };
+const views: View[] = [
+  { id: &#39;all-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;All Closed Tasks&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;delivery-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;Completed Delivery Follow-ups&#39;, layouts: &#39;Standard, Enterprise Sales&#39;, modified: &#39;Dec 7, 2026&#39;, owner: &#39;Ananya Sharma&#39;, photo: &#39;user_02.jpg&#39; },
+  { id: &#39;customs-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;Closed Customs Documentation&#39;, layouts: &#39;Inside Sales, Channel Sales, Strategic Accounts&#39;, modified: &#39;Dec 6, 2026&#39;, owner: &#39;Patricia Lewis&#39;, photo: &#39;user_03.jpg&#39; },
+  { id: &#39;all-meetings&#39;, activity: &#39;meetings&#39;, name: &#39;All Closed Meetings&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;carrier-meetings&#39;, activity: &#39;meetings&#39;, name: &#39;Completed Carrier Reviews&#39;, layouts: &#39;Standard, Strategic Accounts&#39;, modified: &#39;Dec 7, 2026&#39;, owner: &#39;Ananya Sharma&#39;, photo: &#39;user_02.jpg&#39; },
+  { id: &#39;all-calls&#39;, activity: &#39;calls&#39;, name: &#39;All Closed Calls&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;consignee-calls&#39;, activity: &#39;calls&#39;, name: &#39;Completed Consignee Calls&#39;, layouts: &#39;Inside Sales, Enterprise Sales&#39;, modified: &#39;Dec 5, 2026&#39;, owner: &#39;Patricia Lewis&#39;, photo: &#39;user_03.jpg&#39; },
+];
+const tabs = [
+  { id: &#39;tasks&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmTaskssm&quot; /&gt;Tasks&lt;/&gt; },
+  { id: &#39;meetings&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmCalendarEvent&quot; /&gt;Meetings&lt;/&gt; },
+  { id: &#39;calls&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmCallssm&quot; /&gt;Calls&lt;/&gt; },
+];
+
+const meta = {
+  title: &#39;Work Items/Related List Views&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Manage closed-activity views in a right-side panel over the CRM detail page. Create, edit, and clone are visual entry points only. Delete uses local demo state.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+
+export const ManageViews: Story = {
+  render: function ManageViewsStory() {
+    const [open, setOpen] = useState(true);
+    const [activity, setActivity] = useState&lt;Activity&gt;(&#39;tasks&#39;);
+    const [query, setQuery] = useState(&#39;&#39;);
+    const [items, setItems] = useState(views);
+    const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+    const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
+    const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
+      if (kind === &#39;delete&#39;) setAction({ kind, view });
+    };
+    const save = () =&gt; {
+      if (!action) return;
+      setItems(current =&gt; current.filter(item =&gt; item.id !== action.view?.id));
+      setAction(null);
+    };
+    return &lt;&gt;
+      &lt;DetailPage /&gt;
+      &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+        &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
+        &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
+          &lt;div className=&quot;related-views__toolbar&quot;&gt;
+            &lt;div className=&quot;related-views__search&quot;&gt;&lt;Input variant=&quot;search&quot; aria-label=&quot;Search views&quot; placeholder=&quot;Search&quot; value={query} width=&quot;100%&quot; onClear={() =&gt; setQuery(&#39;&#39;)} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setQuery(event.target.value)} /&gt;&lt;/div&gt;
+            &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
+          &lt;/div&gt;
+          &lt;div className=&quot;related-views__table&quot;&gt;
+            &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
+              { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+                &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
+                &lt;span&gt;{value}&lt;/span&gt;
+              &lt;/div&gt; },
+              { key: &#39;layouts&#39;, label: &#39;Used Layouts&#39;, width: 375, render: (value: string) =&gt; {
+                const layouts = value.split(&#39;,&#39;).map(layout =&gt; layout.trim()).filter(Boolean);
+                const visibleLayouts = layouts.slice(0, 2).join(&#39;, &#39;);
+                const remaining = layouts.slice(2);
+                return &lt;span className=&quot;related-views__layouts&quot;&gt;
+                  &lt;span className=&quot;related-views__layout-label&quot; title={visibleLayouts}&gt;{visibleLayouts || &#39;-&#39;}&lt;/span&gt;
+                  {remaining.length &gt; 0 &amp;&amp; &lt;span className=&quot;related-views__layouts-more&quot;&gt; and &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor
+                    content={&lt;span className=&quot;related-views__layout-list&quot;&gt;{remaining.map(layout =&gt; &lt;span key={layout}&gt;{layout}&lt;/span&gt;)}&lt;/span&gt;}&gt;
+                    &lt;button type=&quot;button&quot; className=&quot;related-views__layouts-trigger&quot; aria-label={`Show ${remaining.length} more layouts: ${remaining.join(&#39;, &#39;)}`}&gt;{remaining.length} more&lt;/button&gt;
+                  &lt;/Tooltip&gt;&lt;/span&gt;}
+                &lt;/span&gt;;
+              } },
+              { key: &#39;owner&#39;, label: &#39;Created By&#39;, width: 165, render: (_value: string, row: View) =&gt; row.owner === &#39;System&#39; ? &#39;-&#39; : &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;br /&gt;{row.owner} on Dec 1, 2026 at 9:00 AM&lt;/span&gt;}&gt;
+                &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Created by ${row.owner}, Dec 1, 2026 at 9:00 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo}`} alt=&quot;&quot; /&gt;Dec 1, 2026&lt;/span&gt;
+              &lt;/Tooltip&gt; },
+              { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
+                &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
+              &lt;/Tooltip&gt; },
+            ]} /&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+      &lt;/Modal&gt;
+      &lt;Modal type=&quot;alert&quot; variant=&quot;error&quot; isOpen={Boolean(action)} title=&quot;Delete View&quot; description={`Delete “${action?.view?.name ?? &#39;&#39;}”? This removes the view from this local demo.`} width=&quot;min(480px, calc(100vw - 32px))&quot; showClose onClose={() =&gt; setAction(null)} onSave={save} confirmLabel=&quot;Delete&quot; /&gt;
+    &lt;/&gt;;
+  },
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
+    const panel = within(dialog);
+    await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
+    await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
+    await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
+    await expect(panel.getByRole(&#39;columnheader&#39;, { name: &#39;Created By&#39; })).toBeVisible();
+    await expect(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    const creator = panel.getByLabelText(&#39;Created by Ananya Sharma, Dec 1, 2026 at 9:00 AM&#39;);
+    const deliveryRow = panel.getByText(&#39;Completed Delivery Follow-ups&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(deliveryRow).getByText(&#39;Standard, Enterprise Sales&#39;)).toBeVisible();
+    await expect(within(deliveryRow).queryByRole(&#39;button&#39;, { name: /more layouts/ })).not.toBeInTheDocument();
+    const customsRow = panel.getByText(&#39;Closed Customs Documentation&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(customsRow).getByText(&#39;Inside Sales, Channel Sales&#39;)).toBeVisible();
+    const layouts = within(customsRow).getByRole(&#39;button&#39;, { name: &#39;Show 1 more layouts: Strategic Accounts&#39; });
+    await expect(layouts).toHaveTextContent(&#39;1 more&#39;);
+    await userEvent.hover(layouts);
+    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Strategic Accounts&#39;);
+    await userEvent.unhover(layouts);
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
+    await expect(creator.querySelector(&#39;img&#39;)).toBeInTheDocument();
+    await userEvent.hover(creator);
+    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Ananya Sharma on Dec 1, 2026 at 9:00 AM&#39;);
+    await userEvent.unhover(creator);
+    await userEvent.type(panel.getByRole(&#39;searchbox&#39;, { name: &#39;Search views&#39; }), &#39;no matching view&#39;);
+    await expect(panel.getByText(&#39;No views found&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Meetings&#39; }));
+    await expect(panel.getByText(&#39;All Closed Meetings&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
+    const systemRow = panel.getByText(&#39;All Closed Tasks&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[2]).toHaveTextContent(&#39;-&#39;);
+    const more = panel.getByRole(&#39;button&#39;, { name: &#39;More options for Completed Delivery Follow-ups&#39; });
+    const moreBounds = more.getBoundingClientRect();
+    await expect(moreBounds.width).toBe(moreBounds.height);
+    for (const option of [&#39;Edit&#39;, &#39;Clone&#39;]) {
+      await userEvent.click(more);
+      const item = await page.findByRole(&#39;option&#39;, { name: option, exact: true });
+      await expect(item.closest(&#39;.dropdown-panel&#39;)!.getBoundingClientRect().width).toBeGreaterThanOrEqual(140);
+      await userEvent.click(item);
+      await expect(page.queryByRole(&#39;dialog&#39;, { name: `${option} View` })).not.toBeInTheDocument();
+      await expect(panel.getByText(&#39;Completed Delivery Follow-ups&#39;)).toBeVisible();
+    }
+    await userEvent.click(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; }));
+    await expect(page.queryByRole(&#39;dialog&#39;, { name: &#39;Create View&#39; })).not.toBeInTheDocument();
+    await userEvent.click(more);
+    await userEvent.click(await page.findByRole(&#39;option&#39;, { name: &#39;Delete&#39;, exact: true }));
+    const alert = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; });
+    const deletion = within(alert);
+    await expect(alert.querySelector(&#39;.modal-header-icon svg&#39;)).toBeInTheDocument();
+    await waitFor(() =&gt; expect(deletion.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; })).toBeVisible());
+    await userEvent.click(deletion.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; })).not.toBeInTheDocument());
+    await expect(panel.getByText(&#39;Completed Delivery Follow-ups&#39;)).toBeVisible();
+    await userEvent.click(more);
+    await userEvent.click(await page.findByRole(&#39;option&#39;, { name: &#39;Delete&#39;, exact: true }));
+    const confirmation = within(await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; }));
+    await waitFor(() =&gt; expect(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; })).toBeVisible());
+    await expect(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;negative&#39;);
+    await userEvent.click(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; }));
+    await waitFor(() =&gt; expect(panel.queryByText(&#39;Completed Delivery Follow-ups&#39;)).not.toBeInTheDocument());
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; })).not.toBeInTheDocument());
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Calls&#39; }));
+    await expect(panel.getByText(&#39;All Closed Calls&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;button&#39;, { name: &#39;Close Manage Views&#39; }));
+    await expect(dialog).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await expect(dialog).toBeVisible();
+    await expect(panel.getByText(&#39;All Closed Calls&#39;)).toBeVisible();
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    DetailPage,
+    Dropdown,
+    Icon,
+    Input,
+    Modal,
+    SetupTable,
+    Tabs,
+    Tooltip,
+} from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Manage Views</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ManageViews = function ManageViewsStory() {
+  const [open, setOpen] = useState(true);
+  const [activity, setActivity] = useState&lt;Activity&gt;(&#39;tasks&#39;);
+  const [query, setQuery] = useState(&#39;&#39;);
+  const [items, setItems] = useState(views);
+  const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+  const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
+    if (kind === &#39;delete&#39;) setAction({ kind, view });
+  };
+  const save = () =&gt; {
+    if (!action) return;
+    setItems(current =&gt; current.filter(item =&gt; item.id !== action.view?.id));
+    setAction(null);
+  };
+  return &lt;&gt;
+    &lt;DetailPage /&gt;
+    &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
+      &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
+        &lt;div className=&quot;related-views__toolbar&quot;&gt;
+          &lt;div className=&quot;related-views__search&quot;&gt;&lt;Input variant=&quot;search&quot; aria-label=&quot;Search views&quot; placeholder=&quot;Search&quot; value={query} width=&quot;100%&quot; onClear={() =&gt; setQuery(&#39;&#39;)} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setQuery(event.target.value)} /&gt;&lt;/div&gt;
+          &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
+        &lt;/div&gt;
+        &lt;div className=&quot;related-views__table&quot;&gt;
+          &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
+            { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+              &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
+              &lt;span&gt;{value}&lt;/span&gt;
+            &lt;/div&gt; },
+            { key: &#39;layouts&#39;, label: &#39;Used Layouts&#39;, width: 375, render: (value: string) =&gt; {
+              const layouts = value.split(&#39;,&#39;).map(layout =&gt; layout.trim()).filter(Boolean);
+              const visibleLayouts = layouts.slice(0, 2).join(&#39;, &#39;);
+              const remaining = layouts.slice(2);
+              return &lt;span className=&quot;related-views__layouts&quot;&gt;
+                &lt;span className=&quot;related-views__layout-label&quot; title={visibleLayouts}&gt;{visibleLayouts || &#39;-&#39;}&lt;/span&gt;
+                {remaining.length &gt; 0 &amp;&amp; &lt;span className=&quot;related-views__layouts-more&quot;&gt; and &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor
+                  content={&lt;span className=&quot;related-views__layout-list&quot;&gt;{remaining.map(layout =&gt; &lt;span key={layout}&gt;{layout}&lt;/span&gt;)}&lt;/span&gt;}&gt;
+                  &lt;button type=&quot;button&quot; className=&quot;related-views__layouts-trigger&quot; aria-label={`Show ${remaining.length} more layouts: ${remaining.join(&#39;, &#39;)}`}&gt;{remaining.length} more&lt;/button&gt;
+                &lt;/Tooltip&gt;&lt;/span&gt;}
+              &lt;/span&gt;;
+            } },
+            { key: &#39;owner&#39;, label: &#39;Created By&#39;, width: 165, render: (_value: string, row: View) =&gt; row.owner === &#39;System&#39; ? &#39;-&#39; : &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;br /&gt;{row.owner} on Dec 1, 2026 at 9:00 AM&lt;/span&gt;}&gt;
+              &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Created by ${row.owner}, Dec 1, 2026 at 9:00 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo}`} alt=&quot;&quot; /&gt;Dec 1, 2026&lt;/span&gt;
+            &lt;/Tooltip&gt; },
+            { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
+              &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
+            &lt;/Tooltip&gt; },
+          ]} /&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/Modal&gt;
+    &lt;Modal type=&quot;alert&quot; variant=&quot;error&quot; isOpen={Boolean(action)} title=&quot;Delete View&quot; description={`Delete “${action?.view?.name ?? &#39;&#39;}”? This removes the view from this local demo.`} width=&quot;min(480px, calc(100vw - 32px))&quot; showClose onClose={() =&gt; setAction(null)} onSave={save} confirmLabel=&quot;Delete&quot; /&gt;
+  &lt;/&gt;;
+};</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
   no-error 
   has-info 
   no-story-error
@@ -21026,9 +21346,9 @@ export const RecordConfiguration: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> RichTextEditor</h2>
       <div class="badges">
-        <label for="c-42-design-system-components-richtexteditor-props" class="badge ok as-toggle">7 prop types</label>
-        <label for="c-42-design-system-components-richtexteditor-info" class="badge info as-toggle">1 info</label>
-        <label for="c-42-design-system-components-richtexteditor-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-43-design-system-components-richtexteditor-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-43-design-system-components-richtexteditor-info" class="badge info as-toggle">1 info</label>
+        <label for="c-43-design-system-components-richtexteditor-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -21041,11 +21361,11 @@ export const RecordConfiguration: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-42-design-system-components-richtexteditor-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-42-design-system-components-richtexteditor-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-43-design-system-components-richtexteditor-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-43-design-system-components-richtexteditor-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-42-design-system-components-richtexteditor-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-43-design-system-components-richtexteditor-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -21188,9 +21508,9 @@ width?: any = 500</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SBConnections</h2>
       <div class="badges">
-        <label for="c-43-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-43-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
-        <label for="c-43-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-44-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-44-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
+        <label for="c-44-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -21202,9 +21522,9 @@ width?: any = 500</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-43-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-43-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-43-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-44-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-44-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-44-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -21528,9 +21848,9 @@ export const DiagramOnly: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Select</h2>
       <div class="badges">
-        <label for="c-44-design-system-components-select-with-piclist-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-44-design-system-components-select-with-piclist-info" class="badge info as-toggle">1 info</label>
-        <label for="c-44-design-system-components-select-with-piclist-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-45-design-system-components-select-with-piclist-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-45-design-system-components-select-with-piclist-info" class="badge info as-toggle">1 info</label>
+        <label for="c-45-design-system-components-select-with-piclist-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -21543,11 +21863,11 @@ export const DiagramOnly: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-44-design-system-components-select-with-piclist-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-44-design-system-components-select-with-piclist-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-45-design-system-components-select-with-piclist-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-45-design-system-components-select-with-piclist-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-44-design-system-components-select-with-piclist-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-45-design-system-components-select-with-piclist-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -21760,9 +22080,9 @@ width?: any = 670</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SendDashboardScheduler</h2>
       <div class="badges">
-        <label for="c-45-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-45-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
-        <label for="c-45-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-46-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-46-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
+        <label for="c-46-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -21774,9 +22094,9 @@ width?: any = 670</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-45-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-45-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-45-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-46-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-46-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-46-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -22969,9 +23289,9 @@ export const SendDashboardScheduler = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SetupTable</h2>
       <div class="badges">
-        <label for="c-46-design-system-components-table-props" class="badge ok as-toggle">6 prop types</label>
-        <label for="c-46-design-system-components-table-info" class="badge info as-toggle">1 info</label>
-        <label for="c-46-design-system-components-table-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-47-design-system-components-table-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-47-design-system-components-table-info" class="badge info as-toggle">1 info</label>
+        <label for="c-47-design-system-components-table-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -22984,11 +23304,11 @@ export const SendDashboardScheduler = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-46-design-system-components-table-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-46-design-system-components-table-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-47-design-system-components-table-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-47-design-system-components-table-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-46-design-system-components-table-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-47-design-system-components-table-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23110,9 +23430,9 @@ variant?: any = &#39;setup&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Slider</h2>
       <div class="badges">
-        <label for="c-47-design-system-components-slider-props" class="badge ok as-toggle">9 prop types</label>
-        <label for="c-47-design-system-components-slider-info" class="badge info as-toggle">1 info</label>
-        <label for="c-47-design-system-components-slider-stories" class="badge ok as-toggle">15 stories</label>
+        <label for="c-48-design-system-components-slider-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-48-design-system-components-slider-info" class="badge info as-toggle">1 info</label>
+        <label for="c-48-design-system-components-slider-stories" class="badge ok as-toggle">15 stories</label>
         
         
       </div>
@@ -23125,11 +23445,11 @@ variant?: any = &#39;setup&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-47-design-system-components-slider-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-47-design-system-components-slider-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-48-design-system-components-slider-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-48-design-system-components-slider-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-47-design-system-components-slider-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-48-design-system-components-slider-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23508,9 +23828,9 @@ value?: any = 50</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SortingHat</h2>
       <div class="badges">
-        <label for="c-48-design-system-components-sorting-hat-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-48-design-system-components-sorting-hat-info" class="badge info as-toggle">1 info</label>
-        <label for="c-48-design-system-components-sorting-hat-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-49-design-system-components-sorting-hat-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-49-design-system-components-sorting-hat-info" class="badge info as-toggle">1 info</label>
+        <label for="c-49-design-system-components-sorting-hat-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -23523,11 +23843,11 @@ value?: any = 50</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-48-design-system-components-sorting-hat-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-48-design-system-components-sorting-hat-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-49-design-system-components-sorting-hat-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-49-design-system-components-sorting-hat-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-48-design-system-components-sorting-hat-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-49-design-system-components-sorting-hat-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23603,9 +23923,9 @@ variations?: any = []</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Stepper</h2>
       <div class="badges">
-        <label for="c-49-design-system-components-stepper-props" class="badge ok as-toggle">2 prop types</label>
-        <label for="c-49-design-system-components-stepper-info" class="badge info as-toggle">1 info</label>
-        <label for="c-49-design-system-components-stepper-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-50-design-system-components-stepper-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-50-design-system-components-stepper-info" class="badge info as-toggle">1 info</label>
+        <label for="c-50-design-system-components-stepper-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -23618,11 +23938,11 @@ variations?: any = []</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-49-design-system-components-stepper-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-49-design-system-components-stepper-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-50-design-system-components-stepper-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-50-design-system-components-stepper-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-49-design-system-components-stepper-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-50-design-system-components-stepper-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23816,9 +24136,9 @@ variant?: any = &#39;multi&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Switch</h2>
       <div class="badges">
-        <label for="c-50-design-system-components-switch-props" class="badge ok as-toggle">1 prop type</label>
-        <label for="c-50-design-system-components-switch-info" class="badge info as-toggle">1 info</label>
-        <label for="c-50-design-system-components-switch-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-51-design-system-components-switch-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-51-design-system-components-switch-info" class="badge info as-toggle">1 info</label>
+        <label for="c-51-design-system-components-switch-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -23831,11 +24151,11 @@ variant?: any = &#39;multi&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-50-design-system-components-switch-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-50-design-system-components-switch-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-51-design-system-components-switch-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-51-design-system-components-switch-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-50-design-system-components-switch-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-51-design-system-components-switch-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23979,9 +24299,9 @@ variant?: any = &#39;multi&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tabs</h2>
       <div class="badges">
-        <label for="c-51-design-system-components-tabs-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-51-design-system-components-tabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-51-design-system-components-tabs-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-52-design-system-components-tabs-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-52-design-system-components-tabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-52-design-system-components-tabs-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -23994,11 +24314,11 @@ variant?: any = &#39;multi&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-51-design-system-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-51-design-system-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-52-design-system-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-52-design-system-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-51-design-system-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-52-design-system-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24140,9 +24460,9 @@ variant?: any = &#39;primary&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tags</h2>
       <div class="badges">
-        <label for="c-52-design-system-components-tags-props" class="badge ok as-toggle">7 prop types</label>
-        <label for="c-52-design-system-components-tags-info" class="badge info as-toggle">1 info</label>
-        <label for="c-52-design-system-components-tags-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-53-design-system-components-tags-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-53-design-system-components-tags-info" class="badge info as-toggle">1 info</label>
+        <label for="c-53-design-system-components-tags-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -24155,11 +24475,11 @@ variant?: any = &#39;primary&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-52-design-system-components-tags-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-52-design-system-components-tags-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-53-design-system-components-tags-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-53-design-system-components-tags-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-52-design-system-components-tags-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-53-design-system-components-tags-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24331,9 +24651,9 @@ width?: any = &#39;100%&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Textarea</h2>
       <div class="badges">
-        <label for="c-53-design-system-components-textarea-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-53-design-system-components-textarea-info" class="badge info as-toggle">1 info</label>
-        <label for="c-53-design-system-components-textarea-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-54-design-system-components-textarea-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-54-design-system-components-textarea-info" class="badge info as-toggle">1 info</label>
+        <label for="c-54-design-system-components-textarea-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -24346,11 +24666,11 @@ width?: any = &#39;100%&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-53-design-system-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-53-design-system-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-54-design-system-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-54-design-system-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-53-design-system-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-54-design-system-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24557,9 +24877,9 @@ width?: any = 670</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TLSBanner</h2>
       <div class="badges">
-        <label for="c-54-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-54-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
-        <label for="c-54-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-55-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-55-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
+        <label for="c-55-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -24571,9 +24891,9 @@ width?: any = 670</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-54-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-54-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-54-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-55-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-55-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-55-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -24953,9 +25273,9 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tooltip</h2>
       <div class="badges">
-        <label for="c-55-design-system-components-tooltip-props" class="badge ok as-toggle">10 prop types</label>
-        <label for="c-55-design-system-components-tooltip-info" class="badge info as-toggle">1 info</label>
-        <label for="c-55-design-system-components-tooltip-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-56-design-system-components-tooltip-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-56-design-system-components-tooltip-info" class="badge info as-toggle">1 info</label>
+        <label for="c-56-design-system-components-tooltip-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -24968,11 +25288,11 @@ export const BannerExcludesLeftPanel: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-55-design-system-components-tooltip-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-55-design-system-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-56-design-system-components-tooltip-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-56-design-system-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-55-design-system-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-56-design-system-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -25210,9 +25530,9 @@ variant?: any = &#39;black&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TrialandUpgrade</h2>
       <div class="badges">
-        <label for="c-56-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-56-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
-        <label for="c-56-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-57-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-57-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
+        <label for="c-57-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -25224,9 +25544,9 @@ variant?: any = &#39;black&#39;</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-56-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-56-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-56-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-57-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-57-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-57-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -25515,9 +25835,9 @@ export const V1: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TypographyPage</h2>
       <div class="badges">
-        <label for="c-57-design-system-foundations-typography-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-57-design-system-foundations-typography-info" class="badge info as-toggle">1 info</label>
-        <label for="c-57-design-system-foundations-typography-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-58-design-system-foundations-typography-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-58-design-system-foundations-typography-info" class="badge info as-toggle">1 info</label>
+        <label for="c-58-design-system-foundations-typography-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -25529,9 +25849,9 @@ export const V1: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-57-design-system-foundations-typography-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-57-design-system-foundations-typography-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-57-design-system-foundations-typography-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-58-design-system-foundations-typography-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-58-design-system-foundations-typography-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-58-design-system-foundations-typography-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -25976,9 +26296,9 @@ export const AllTypography: StoryObj = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> UsageLimitNotification</h2>
       <div class="badges">
-        <label for="c-58-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-58-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
-        <label for="c-58-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
+        <label for="c-59-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-59-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
+        <label for="c-59-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
         
         
       </div>
@@ -25990,9 +26310,9 @@ export const AllTypography: StoryObj = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-58-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-58-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-58-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-59-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-59-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-59-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -28739,9 +29059,9 @@ export const InitialState: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> UserPicker</h2>
       <div class="badges">
-        <label for="c-59-design-system-components-userpicker-props" class="badge ok as-toggle">9 prop types</label>
-        <label for="c-59-design-system-components-userpicker-info" class="badge info as-toggle">1 info</label>
-        <label for="c-59-design-system-components-userpicker-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-60-design-system-components-userpicker-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-60-design-system-components-userpicker-info" class="badge info as-toggle">1 info</label>
+        <label for="c-60-design-system-components-userpicker-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -28754,11 +29074,11 @@ export const InitialState: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-59-design-system-components-userpicker-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-59-design-system-components-userpicker-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-60-design-system-components-userpicker-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-60-design-system-components-userpicker-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-59-design-system-components-userpicker-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-60-design-system-components-userpicker-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -28964,9 +29284,9 @@ width?: any = 390</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> UserSelectionModal</h2>
       <div class="badges">
-        <label for="c-60-design-system-components-user-selection-modal-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-61-design-system-components-user-selection-modal-props" class="badge ok as-toggle">10 prop types</label>
         
-        <label for="c-60-design-system-components-user-selection-modal-stories" class="badge ok as-toggle">14 stories</label>
+        <label for="c-61-design-system-components-user-selection-modal-stories" class="badge ok as-toggle">14 stories</label>
         
         
       </div>
@@ -28980,10 +29300,10 @@ width?: any = 390</code></pre>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-60-design-system-components-user-selection-modal-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-61-design-system-components-user-selection-modal-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-60-design-system-components-user-selection-modal-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-61-design-system-components-user-selection-modal-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29216,9 +29536,9 @@ variant?: &#39;default&#39; | &#39;individual-users&#39; = &#39;default&#39;</co
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> VerticalTabs</h2>
       <div class="badges">
-        <label for="c-61-design-system-components-verticaltabs-props" class="badge ok as-toggle">6 prop types</label>
-        <label for="c-61-design-system-components-verticaltabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-61-design-system-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-62-design-system-components-verticaltabs-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-62-design-system-components-verticaltabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-62-design-system-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -29231,11 +29551,11 @@ variant?: &#39;default&#39; | &#39;individual-users&#39; = &#39;default&#39;</co
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-61-design-system-components-verticaltabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-61-design-system-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-62-design-system-components-verticaltabs-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-62-design-system-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-61-design-system-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-62-design-system-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29409,9 +29729,9 @@ Figma: Pascal Stone &quot;Setup Left Menu&quot; (79954:198542).</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> WMSBar</h2>
       <div class="badges">
-        <label for="c-62-design-system-components-wmsbar-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-62-design-system-components-wmsbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-62-design-system-components-wmsbar-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-63-design-system-components-wmsbar-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-63-design-system-components-wmsbar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-63-design-system-components-wmsbar-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -29424,11 +29744,11 @@ Figma: Pascal Stone &quot;Setup Left Menu&quot; (79954:198542).</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-62-design-system-components-wmsbar-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-62-design-system-components-wmsbar-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-63-design-system-components-wmsbar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-63-design-system-components-wmsbar-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-62-design-system-components-wmsbar-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-63-design-system-components-wmsbar-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29540,9 +29860,9 @@ shortcut?: any = &#39;Ctrl+Space&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> WMSToaster</h2>
       <div class="badges">
-        <label for="c-63-design-system-components-wmstoaster-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-63-design-system-components-wmstoaster-info" class="badge info as-toggle">1 info</label>
-        <label for="c-63-design-system-components-wmstoaster-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-64-design-system-components-wmstoaster-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-64-design-system-components-wmstoaster-info" class="badge info as-toggle">1 info</label>
+        <label for="c-64-design-system-components-wmstoaster-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -29555,11 +29875,11 @@ shortcut?: any = &#39;Ctrl+Space&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-63-design-system-components-wmstoaster-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-63-design-system-components-wmstoaster-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-64-design-system-components-wmstoaster-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-64-design-system-components-wmstoaster-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-63-design-system-components-wmstoaster-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-64-design-system-components-wmstoaster-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29716,7 +30036,7 @@ variant?: any = &#39;success&#39;</code></pre>
           <label for="no-component-found-toggle" class="group-header">
             <span class="caret">▸</span>
             <span class="group-title">No component found</span>
-            <span class="group-count">20</span>
+            <span class="group-count">21</span>
           </label>
           <div class="group-cards">
 <article
@@ -42365,14 +42685,334 @@ export const RecordConfiguration: Story = {
   no-story-error
   no-doc-error"
   role="listitem"
+  aria-label="RelatedListViews">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> RelatedListViews</h2>
+      <div class="badges">
+        <label for="c-error-15-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-15-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-15-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/RelatedListViews.stories.tsx">work-items-related-list-views · ./src/design-system/patterns/RelatedListViews.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-15-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-15-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-15-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+  31 | ];
+  32 |
+&gt; 33 | const meta = {
+     | ^
+  34 |   title: &#39;Work Items/Related List Views&#39;,
+  35 |   parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Manage closed-activity views in a right-side panel over the CRM detail page. Create, edit, and clone are visual entry points only. Delete uses local demo state.&#39; } } },
+  36 | } satisfies Meta;
+
+./src/design-system/patterns/RelatedListViews.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, within, waitFor } from &#39;storybook/test&#39;;
+import { DetailPage } from &#39;./CrmScreens.page&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Tabs } from &#39;../components/Tabs/Tabs&#39;;
+import { Input } from &#39;../components/Input/Input&#39;;
+import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Icon } from &#39;../components/Icon/Icon&#39;;
+import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import &#39;./RelatedListViews.css&#39;;
+
+type Activity = &#39;tasks&#39; | &#39;meetings&#39; | &#39;calls&#39;;
+type View = { id: string; activity: Activity; name: string; layouts: string; modified: string; owner: string; photo: string };
+type ViewAction = { kind: &#39;create&#39; | &#39;edit&#39; | &#39;clone&#39; | &#39;delete&#39;; view?: View };
+const views: View[] = [
+  { id: &#39;all-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;All Closed Tasks&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;delivery-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;Completed Delivery Follow-ups&#39;, layouts: &#39;Standard, Enterprise Sales&#39;, modified: &#39;Dec 7, 2026&#39;, owner: &#39;Ananya Sharma&#39;, photo: &#39;user_02.jpg&#39; },
+  { id: &#39;customs-tasks&#39;, activity: &#39;tasks&#39;, name: &#39;Closed Customs Documentation&#39;, layouts: &#39;Inside Sales, Channel Sales, Strategic Accounts&#39;, modified: &#39;Dec 6, 2026&#39;, owner: &#39;Patricia Lewis&#39;, photo: &#39;user_03.jpg&#39; },
+  { id: &#39;all-meetings&#39;, activity: &#39;meetings&#39;, name: &#39;All Closed Meetings&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;carrier-meetings&#39;, activity: &#39;meetings&#39;, name: &#39;Completed Carrier Reviews&#39;, layouts: &#39;Standard, Strategic Accounts&#39;, modified: &#39;Dec 7, 2026&#39;, owner: &#39;Ananya Sharma&#39;, photo: &#39;user_02.jpg&#39; },
+  { id: &#39;all-calls&#39;, activity: &#39;calls&#39;, name: &#39;All Closed Calls&#39;, layouts: &#39;Standard&#39;, modified: &#39;&#39;, owner: &#39;System&#39;, photo: &#39;&#39; },
+  { id: &#39;consignee-calls&#39;, activity: &#39;calls&#39;, name: &#39;Completed Consignee Calls&#39;, layouts: &#39;Inside Sales, Enterprise Sales&#39;, modified: &#39;Dec 5, 2026&#39;, owner: &#39;Patricia Lewis&#39;, photo: &#39;user_03.jpg&#39; },
+];
+const tabs = [
+  { id: &#39;tasks&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmTaskssm&quot; /&gt;Tasks&lt;/&gt; },
+  { id: &#39;meetings&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmCalendarEvent&quot; /&gt;Meetings&lt;/&gt; },
+  { id: &#39;calls&#39;, label: &lt;&gt;&lt;Icon name=&quot;CrmCallssm&quot; /&gt;Calls&lt;/&gt; },
+];
+
+const meta = {
+  title: &#39;Work Items/Related List Views&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Manage closed-activity views in a right-side panel over the CRM detail page. Create, edit, and clone are visual entry points only. Delete uses local demo state.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+
+export const ManageViews: Story = {
+  render: function ManageViewsStory() {
+    const [open, setOpen] = useState(true);
+    const [activity, setActivity] = useState&lt;Activity&gt;(&#39;tasks&#39;);
+    const [query, setQuery] = useState(&#39;&#39;);
+    const [items, setItems] = useState(views);
+    const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+    const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
+    const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
+      if (kind === &#39;delete&#39;) setAction({ kind, view });
+    };
+    const save = () =&gt; {
+      if (!action) return;
+      setItems(current =&gt; current.filter(item =&gt; item.id !== action.view?.id));
+      setAction(null);
+    };
+    return &lt;&gt;
+      &lt;DetailPage /&gt;
+      &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+        &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
+        &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
+          &lt;div className=&quot;related-views__toolbar&quot;&gt;
+            &lt;div className=&quot;related-views__search&quot;&gt;&lt;Input variant=&quot;search&quot; aria-label=&quot;Search views&quot; placeholder=&quot;Search&quot; value={query} width=&quot;100%&quot; onClear={() =&gt; setQuery(&#39;&#39;)} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setQuery(event.target.value)} /&gt;&lt;/div&gt;
+            &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
+          &lt;/div&gt;
+          &lt;div className=&quot;related-views__table&quot;&gt;
+            &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
+              { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+                &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
+                &lt;span&gt;{value}&lt;/span&gt;
+              &lt;/div&gt; },
+              { key: &#39;layouts&#39;, label: &#39;Used Layouts&#39;, width: 375, render: (value: string) =&gt; {
+                const layouts = value.split(&#39;,&#39;).map(layout =&gt; layout.trim()).filter(Boolean);
+                const visibleLayouts = layouts.slice(0, 2).join(&#39;, &#39;);
+                const remaining = layouts.slice(2);
+                return &lt;span className=&quot;related-views__layouts&quot;&gt;
+                  &lt;span className=&quot;related-views__layout-label&quot; title={visibleLayouts}&gt;{visibleLayouts || &#39;-&#39;}&lt;/span&gt;
+                  {remaining.length &gt; 0 &amp;&amp; &lt;span className=&quot;related-views__layouts-more&quot;&gt; and &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor
+                    content={&lt;span className=&quot;related-views__layout-list&quot;&gt;{remaining.map(layout =&gt; &lt;span key={layout}&gt;{layout}&lt;/span&gt;)}&lt;/span&gt;}&gt;
+                    &lt;button type=&quot;button&quot; className=&quot;related-views__layouts-trigger&quot; aria-label={`Show ${remaining.length} more layouts: ${remaining.join(&#39;, &#39;)}`}&gt;{remaining.length} more&lt;/button&gt;
+                  &lt;/Tooltip&gt;&lt;/span&gt;}
+                &lt;/span&gt;;
+              } },
+              { key: &#39;owner&#39;, label: &#39;Created By&#39;, width: 165, render: (_value: string, row: View) =&gt; row.owner === &#39;System&#39; ? &#39;-&#39; : &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;br /&gt;{row.owner} on Dec 1, 2026 at 9:00 AM&lt;/span&gt;}&gt;
+                &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Created by ${row.owner}, Dec 1, 2026 at 9:00 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo}`} alt=&quot;&quot; /&gt;Dec 1, 2026&lt;/span&gt;
+              &lt;/Tooltip&gt; },
+              { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
+                &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
+              &lt;/Tooltip&gt; },
+            ]} /&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+      &lt;/Modal&gt;
+      &lt;Modal type=&quot;alert&quot; variant=&quot;error&quot; isOpen={Boolean(action)} title=&quot;Delete View&quot; description={`Delete “${action?.view?.name ?? &#39;&#39;}”? This removes the view from this local demo.`} width=&quot;min(480px, calc(100vw - 32px))&quot; showClose onClose={() =&gt; setAction(null)} onSave={save} confirmLabel=&quot;Delete&quot; /&gt;
+    &lt;/&gt;;
+  },
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
+    const panel = within(dialog);
+    await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
+    await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
+    await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
+    await expect(panel.getByRole(&#39;columnheader&#39;, { name: &#39;Created By&#39; })).toBeVisible();
+    await expect(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    const creator = panel.getByLabelText(&#39;Created by Ananya Sharma, Dec 1, 2026 at 9:00 AM&#39;);
+    const deliveryRow = panel.getByText(&#39;Completed Delivery Follow-ups&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(deliveryRow).getByText(&#39;Standard, Enterprise Sales&#39;)).toBeVisible();
+    await expect(within(deliveryRow).queryByRole(&#39;button&#39;, { name: /more layouts/ })).not.toBeInTheDocument();
+    const customsRow = panel.getByText(&#39;Closed Customs Documentation&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(customsRow).getByText(&#39;Inside Sales, Channel Sales&#39;)).toBeVisible();
+    const layouts = within(customsRow).getByRole(&#39;button&#39;, { name: &#39;Show 1 more layouts: Strategic Accounts&#39; });
+    await expect(layouts).toHaveTextContent(&#39;1 more&#39;);
+    await userEvent.hover(layouts);
+    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Strategic Accounts&#39;);
+    await userEvent.unhover(layouts);
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
+    await expect(creator.querySelector(&#39;img&#39;)).toBeInTheDocument();
+    await userEvent.hover(creator);
+    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Ananya Sharma on Dec 1, 2026 at 9:00 AM&#39;);
+    await userEvent.unhover(creator);
+    await userEvent.type(panel.getByRole(&#39;searchbox&#39;, { name: &#39;Search views&#39; }), &#39;no matching view&#39;);
+    await expect(panel.getByText(&#39;No views found&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Meetings&#39; }));
+    await expect(panel.getByText(&#39;All Closed Meetings&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
+    const systemRow = panel.getByText(&#39;All Closed Tasks&#39;).closest(&#39;tr&#39;)!;
+    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[2]).toHaveTextContent(&#39;-&#39;);
+    const more = panel.getByRole(&#39;button&#39;, { name: &#39;More options for Completed Delivery Follow-ups&#39; });
+    const moreBounds = more.getBoundingClientRect();
+    await expect(moreBounds.width).toBe(moreBounds.height);
+    for (const option of [&#39;Edit&#39;, &#39;Clone&#39;]) {
+      await userEvent.click(more);
+      const item = await page.findByRole(&#39;option&#39;, { name: option, exact: true });
+      await expect(item.closest(&#39;.dropdown-panel&#39;)!.getBoundingClientRect().width).toBeGreaterThanOrEqual(140);
+      await userEvent.click(item);
+      await expect(page.queryByRole(&#39;dialog&#39;, { name: `${option} View` })).not.toBeInTheDocument();
+      await expect(panel.getByText(&#39;Completed Delivery Follow-ups&#39;)).toBeVisible();
+    }
+    await userEvent.click(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; }));
+    await expect(page.queryByRole(&#39;dialog&#39;, { name: &#39;Create View&#39; })).not.toBeInTheDocument();
+    await userEvent.click(more);
+    await userEvent.click(await page.findByRole(&#39;option&#39;, { name: &#39;Delete&#39;, exact: true }));
+    const alert = await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; });
+    const deletion = within(alert);
+    await expect(alert.querySelector(&#39;.modal-header-icon svg&#39;)).toBeInTheDocument();
+    await waitFor(() =&gt; expect(deletion.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; })).toBeVisible());
+    await userEvent.click(deletion.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; })).not.toBeInTheDocument());
+    await expect(panel.getByText(&#39;Completed Delivery Follow-ups&#39;)).toBeVisible();
+    await userEvent.click(more);
+    await userEvent.click(await page.findByRole(&#39;option&#39;, { name: &#39;Delete&#39;, exact: true }));
+    const confirmation = within(await page.findByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; }));
+    await waitFor(() =&gt; expect(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; })).toBeVisible());
+    await expect(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;negative&#39;);
+    await userEvent.click(confirmation.getByRole(&#39;button&#39;, { name: &#39;Delete&#39; }));
+    await waitFor(() =&gt; expect(panel.queryByText(&#39;Completed Delivery Follow-ups&#39;)).not.toBeInTheDocument());
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;alertdialog&#39;, { name: &#39;Delete View&#39; })).not.toBeInTheDocument());
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Calls&#39; }));
+    await expect(panel.getByText(&#39;All Closed Calls&#39;)).toBeVisible();
+    await userEvent.click(panel.getByRole(&#39;button&#39;, { name: &#39;Close Manage Views&#39; }));
+    await expect(dialog).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await expect(dialog).toBeVisible();
+    await expect(panel.getByText(&#39;All Closed Calls&#39;)).toBeVisible();
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    DetailPage,
+    Dropdown,
+    Icon,
+    Input,
+    Modal,
+    SetupTable,
+    Tabs,
+    Tooltip,
+} from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Manage Views</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ManageViews = function ManageViewsStory() {
+  const [open, setOpen] = useState(true);
+  const [activity, setActivity] = useState&lt;Activity&gt;(&#39;tasks&#39;);
+  const [query, setQuery] = useState(&#39;&#39;);
+  const [items, setItems] = useState(views);
+  const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+  const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
+    if (kind === &#39;delete&#39;) setAction({ kind, view });
+  };
+  const save = () =&gt; {
+    if (!action) return;
+    setItems(current =&gt; current.filter(item =&gt; item.id !== action.view?.id));
+    setAction(null);
+  };
+  return &lt;&gt;
+    &lt;DetailPage /&gt;
+    &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
+      &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
+        &lt;div className=&quot;related-views__toolbar&quot;&gt;
+          &lt;div className=&quot;related-views__search&quot;&gt;&lt;Input variant=&quot;search&quot; aria-label=&quot;Search views&quot; placeholder=&quot;Search&quot; value={query} width=&quot;100%&quot; onClear={() =&gt; setQuery(&#39;&#39;)} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setQuery(event.target.value)} /&gt;&lt;/div&gt;
+          &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
+        &lt;/div&gt;
+        &lt;div className=&quot;related-views__table&quot;&gt;
+          &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
+            { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+              &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
+              &lt;span&gt;{value}&lt;/span&gt;
+            &lt;/div&gt; },
+            { key: &#39;layouts&#39;, label: &#39;Used Layouts&#39;, width: 375, render: (value: string) =&gt; {
+              const layouts = value.split(&#39;,&#39;).map(layout =&gt; layout.trim()).filter(Boolean);
+              const visibleLayouts = layouts.slice(0, 2).join(&#39;, &#39;);
+              const remaining = layouts.slice(2);
+              return &lt;span className=&quot;related-views__layouts&quot;&gt;
+                &lt;span className=&quot;related-views__layout-label&quot; title={visibleLayouts}&gt;{visibleLayouts || &#39;-&#39;}&lt;/span&gt;
+                {remaining.length &gt; 0 &amp;&amp; &lt;span className=&quot;related-views__layouts-more&quot;&gt; and &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor
+                  content={&lt;span className=&quot;related-views__layout-list&quot;&gt;{remaining.map(layout =&gt; &lt;span key={layout}&gt;{layout}&lt;/span&gt;)}&lt;/span&gt;}&gt;
+                  &lt;button type=&quot;button&quot; className=&quot;related-views__layouts-trigger&quot; aria-label={`Show ${remaining.length} more layouts: ${remaining.join(&#39;, &#39;)}`}&gt;{remaining.length} more&lt;/button&gt;
+                &lt;/Tooltip&gt;&lt;/span&gt;}
+              &lt;/span&gt;;
+            } },
+            { key: &#39;owner&#39;, label: &#39;Created By&#39;, width: 165, render: (_value: string, row: View) =&gt; row.owner === &#39;System&#39; ? &#39;-&#39; : &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;br /&gt;{row.owner} on Dec 1, 2026 at 9:00 AM&lt;/span&gt;}&gt;
+              &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Created by ${row.owner}, Dec 1, 2026 at 9:00 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo}`} alt=&quot;&quot; /&gt;Dec 1, 2026&lt;/span&gt;
+            &lt;/Tooltip&gt; },
+            { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
+              &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
+            &lt;/Tooltip&gt; },
+          ]} /&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/Modal&gt;
+    &lt;Modal type=&quot;alert&quot; variant=&quot;error&quot; isOpen={Boolean(action)} title=&quot;Delete View&quot; description={`Delete “${action?.view?.name ?? &#39;&#39;}”? This removes the view from this local demo.`} width=&quot;min(480px, calc(100vw - 32px))&quot; showClose onClose={() =&gt; setAction(null)} onSave={save} confirmLabel=&quot;Delete&quot; /&gt;
+  &lt;/&gt;;
+};</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
   aria-label="SBConnections">
   <div class="head">
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SBConnections</h2>
       <div class="badges">
-        <label for="c-error-15-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-15-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-15-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-error-16-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-16-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-16-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -42384,9 +43024,9 @@ export const RecordConfiguration: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-15-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-15-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-15-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-16-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-16-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-16-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -42710,9 +43350,9 @@ export const DiagramOnly: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SendDashboardScheduler</h2>
       <div class="badges">
-        <label for="c-error-16-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-16-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-16-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-17-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-17-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-17-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -42724,9 +43364,9 @@ export const DiagramOnly: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-16-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-16-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-16-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-17-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-17-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-17-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -43919,9 +44559,9 @@ export const SendDashboardScheduler = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TLSBanner</h2>
       <div class="badges">
-        <label for="c-error-17-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-17-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-17-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-18-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-18-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-18-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -43933,9 +44573,9 @@ export const SendDashboardScheduler = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-17-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-17-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-17-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-18-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-18-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-18-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -44315,9 +44955,9 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TrialandUpgrade</h2>
       <div class="badges">
-        <label for="c-error-18-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-18-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-18-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-19-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-19-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-19-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -44329,9 +44969,9 @@ export const BannerExcludesLeftPanel: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-18-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-18-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-18-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-19-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-19-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-19-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -44620,9 +45260,9 @@ export const V1: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> UsageLimitNotification</h2>
       <div class="badges">
-        <label for="c-error-19-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-19-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-19-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
+        <label for="c-error-20-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-20-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-20-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
         
         
       </div>
@@ -44634,9 +45274,9 @@ export const V1: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-19-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-19-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-19-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-20-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-20-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-20-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
