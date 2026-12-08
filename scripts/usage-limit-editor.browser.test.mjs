@@ -59,6 +59,20 @@ for (const variant of ['create-notification', 'add-external-apps']) {
         borderStyle: 'solid',
         borderWidth: '1px',
       });
+      const panelSpacing = await criteria.evaluate(panel => {
+        const bounds = panel.getBoundingClientRect();
+        const style = getComputedStyle(panel);
+        const fields = panel.querySelector('.criteria-builder-fields');
+        const contentRight = Math.max(...Array.from(fields.children, field => field.getBoundingClientRect().right));
+        return {
+          trailingSpace: bounds.right - contentRight,
+          paddingAndBorder: parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth),
+          fits: panel.scrollWidth <= panel.clientWidth,
+        };
+      });
+      assert.ok(Math.abs(panelSpacing.trailingSpace - panelSpacing.paddingAndBorder) <= 1,
+        'Criteria panel should hug its fields without extra right-side space');
+      assert.equal(panelSpacing.fits, true, 'Criteria fields should fit inside the panel');
       const remove = criteria.getByRole('button', { name: 'Remove criteria filter' });
       assert.equal(await remove.evaluate(e => getComputedStyle(e).color), 'rgb(255, 93, 90)');
       await remove.hover();

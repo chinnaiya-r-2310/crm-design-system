@@ -33,7 +33,7 @@ import { Info, Lock, Search } from '../../foundations/icons/Icons';
 export function Input({
   label,
   helperText,
-  width = 390,
+  width,
   type = 'text',
   layout = 'horizontal',
   suffix,
@@ -73,8 +73,9 @@ export function Input({
   const [searchValue, setSearchValue] = useState(inputProps.defaultValue ?? '');
   const currentSearchValue = inputProps.value ?? searchValue;
 
+  const resolvedWidth = width ?? (layout === 'vertical' ? 480 : 390);
   const rootStyle = {
-    width: typeof width === 'number' ? `${width}px` : width,
+    width: typeof resolvedWidth === 'number' ? `${resolvedWidth}px` : resolvedWidth,
     ...style,
   };
 

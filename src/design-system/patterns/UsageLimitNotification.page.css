@@ -9,7 +9,7 @@
 }
 .usage-criteria-filter {
   box-sizing: border-box;
-  width: calc(var(--ds-line-height-base) * 38);
+  width: fit-content;
   max-width: calc(100vw - var(--ds-line-height-base) * 5);
   padding: var(--ds-line-height-base);
   border: thin solid var(--ds-border-lighter);
@@ -269,6 +269,7 @@
 .usage-page__audit-details > span { display: flex; flex-direction: column; }
 .usage-page__audit-details { gap: var(--ds-space-12, 12px); padding: var(--ds-space-4, 4px); }
 .usage-page__audit-details > span { gap: var(--ds-space-4, 4px); }
+.usage-page__audit-details strong { font-weight: var(--ds-font-weight-semibold); }
 .usage-page__status[data-status="Completed"] { color: var(--ds-text-label); }
 .usage-page .table-report tbody tr:has([data-new-notification]) > td {
   animation: usage-notification-highlight 4s ease-out both;

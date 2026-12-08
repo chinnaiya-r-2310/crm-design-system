@@ -69,8 +69,10 @@ for (const variant of ['create-notification', 'add-external-apps']) {
       await firstUserRow.locator('.usage-page__person').hover();
       const auditPopover = canvas.getByRole('tooltip');
       await auditPopover.waitFor();
-      assert.match(await auditPopover.innerText(), /Last Modified By\s+Arjun Kumar on Jul 3, 2026/);
-      assert.match(await auditPopover.innerText(), /Created By\s+Priya Nair on Jul 3, 2026/);
+      assert.match(await auditPopover.innerText(), /Last Modified\s+Arjun Kumar on Jul 3, 2026/);
+      assert.doesNotMatch(await auditPopover.innerText(), /Created By|Last Modified By/);
+      assert.equal(await auditPopover.locator('strong').count(), 1);
+      assert.equal(await auditPopover.locator('strong').evaluate(e => getComputedStyle(e).fontWeight), '600');
       assert.equal(await auditPopover.locator('.tooltip-arrow').evaluate(e => getComputedStyle(e).display), 'block');
       const triggerBounds = await firstUserRow.locator('.usage-page__person').boundingBox();
       const popoverBounds = await auditPopover.boundingBox();

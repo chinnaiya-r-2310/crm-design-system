@@ -345,14 +345,12 @@ const lastModifiedCell = (_value: unknown, row: UsageListRow) => {
   const date = row.modifiedDate ?? row.date;
   const time = row.modifiedTime ?? row.time;
   const details = `${user} on ${date}${time ? ` at ${time}` : ''}`;
-  const createdDetails = `${row.creator} on ${row.date}${row.time ? ` at ${row.time}` : ''}`;
   const avatar = USAGE_USER_AVATARS[user];
   return (
     <Tooltip variant="white" placement="top" showArrow offset={2} maxWidth={600}
       wrapperStyle={{ display: 'inline-flex', maxWidth: '100%' }}
       content={<span className="usage-page__audit-details">
-        <span><strong>Last Modified By</strong><span>{details}</span></span>
-        <span><strong>Created By</strong><span>{createdDetails}</span></span>
+        <span><strong>Last Modified</strong><span>{details}</span></span>
       </span>}>
       <span className="usage-page__person" tabIndex={0} aria-label={details}>
         {avatar ? <img src={`${import.meta.env.BASE_URL}images/avatars/${avatar}`} alt="" /> : <Icon name="user-avatar" />}
@@ -396,7 +394,7 @@ function UsageChannelsCell({ channels = [] }: { channels?: string[] }) {
   </span>;
 }
 
-const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) => void) => [
+const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) => void, showSummaryDetails = false) => [
   { key: 'actions', label: '', width: 40, render: (_value: unknown, row: UsageListRow) => <UsageRowActions row={row} onAction={onAction} /> },
   { key: 'name', label: 'Notification Name', width: '25%', render: (_value: unknown, row: UsageListRow) =>
     <span className="usage-page__name-cell" data-new-notification={row.newlyAdded || undefined}>
@@ -406,7 +404,10 @@ const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) => vo
       </Tooltip>
       <Tooltip variant="white" placement="top" followCursor maxWidth={600}
         wrapperClassName="usage-page__summary-tooltip"
-        content={row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(', ')}.`}>
+        content={showSummaryDetails ? <span className="usage-page__audit-details">
+          <span><strong>Trigger Summary</strong><span>{row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(', ')}.`}</span></span>
+          <span><strong>Created</strong><span>{row.creator} on {row.date}{row.time ? ` at ${row.time}` : ''}</span></span>
+        </span> : row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(', ')}.`}>
         <Info className="usage-page__summary-info" width={16} height={16} role="img"
           aria-label={`Summary: ${row.summary || `${row.feature}: ${row.name}`}`} />
       </Tooltip>
@@ -834,7 +835,7 @@ export const CreateNotification: Story = {
         setSuccessMessage(`${row.name} ${action === 'pause' ? 'disabled' : 'enabled'} successfully.`);
       }
     };
-    const columns = usageListColumns(onRowAction);
+    const columns = usageListColumns(onRowAction, addExternalAppsVariant);
 
     return (
       <>
@@ -1661,7 +1662,17 @@ export const AddExternalApps: Story = {
     await expect(summaryIcon.querySelector('circle')).toHaveAttribute('stroke', 'currentColor');
     await expect(summaryIcon).toHaveAttribute('fill', 'none');
     await userEvent.hover(summaryIcon);
-    await expect(await page.findByRole('tooltip')).toHaveTextContent('60');
+    const summaryTooltip = await page.findByRole('tooltip');
+    await expect(summaryTooltip).toHaveTextContent('60');
+    await expect(within(summaryTooltip).getByText('Trigger Summary', { exact: true })).toBeVisible();
+    await expect(within(summaryTooltip).getByText('Created', { exact: true })).toBeVisible();
+    await expect(summaryTooltip).toHaveTextContent('Priya Nair on Jul 3, 2026');
+    const summarySections = summaryTooltip.querySelectorAll('.usage-page__audit-details > span');
+    await expect(summarySections).toHaveLength(2);
+    for (const heading of summaryTooltip.querySelectorAll('strong')) {
+      await expect(getComputedStyle(heading).fontWeight).toBe('600');
+    }
+    await expect(summarySections[1].getBoundingClientRect().top).toBeGreaterThan(summarySections[0].getBoundingClientRect().bottom);
     await userEvent.unhover(summaryIcon);
     await waitFor(() => expect(page.queryByRole('tooltip')).not.toBeInTheDocument());
     const row = firstName.closest('tr')!;
