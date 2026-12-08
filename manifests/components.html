@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>8.3s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>8.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11503,7 +11503,7 @@ export const EmptyStates: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Input</h2>
       <div class="badges">
-        <label for="c-25-design-system-components-input-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-25-design-system-components-input-props" class="badge ok as-toggle">7 prop types</label>
         
         <label for="c-25-design-system-components-input-stories" class="badge ok as-toggle">27 stories</label>
         
@@ -11556,7 +11556,7 @@ Extending
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">8 prop types</span>
+              <span class="badge ok">7 prop types</span>
             </div>
             <pre><code>Component: src/design-system/components/Input/Input.js::Input</code></pre>
             <pre><code>Props:</code></pre>
@@ -11572,9 +11572,7 @@ showPasswordToggle?: any = true
 
 size?: any = &#39;md&#39;
 
-type?: any = &#39;text&#39;
-
-width?: any = 390</code></pre>
+type?: any = &#39;text&#39;</code></pre>
           </div>
         </div>
     
@@ -26362,14 +26360,12 @@ const lastModifiedCell = (_value: unknown, row: UsageListRow) =&gt; {
   const date = row.modifiedDate ?? row.date;
   const time = row.modifiedTime ?? row.time;
   const details = `${user} on ${date}${time ? ` at ${time}` : &#39;&#39;}`;
-  const createdDetails = `${row.creator} on ${row.date}${row.time ? ` at ${row.time}` : &#39;&#39;}`;
   const avatar = USAGE_USER_AVATARS[user];
   return (
     &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600}
       wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }}
       content={&lt;span className=&quot;usage-page__audit-details&quot;&gt;
-        &lt;span&gt;&lt;strong&gt;Last Modified By&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
-        &lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;span&gt;{createdDetails}&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
       &lt;/span&gt;}&gt;
       &lt;span className=&quot;usage-page__person&quot; tabIndex={0} aria-label={details}&gt;
         {avatar ? &lt;img src={`${import.meta.env.BASE_URL}images/avatars/${avatar}`} alt=&quot;&quot; /&gt; : &lt;Icon name=&quot;user-avatar&quot; /&gt;}
@@ -26413,7 +26409,7 @@ function UsageChannelsCell({ channels = [] }: { channels?: string[] }) {
   &lt;/span&gt;;
 }
 
-const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void) =&gt; [
+const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void, showSummaryDetails = false) =&gt; [
   { key: &#39;actions&#39;, label: &#39;&#39;, width: 40, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
   { key: &#39;name&#39;, label: &#39;Notification Name&#39;, width: &#39;25%&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
     &lt;span className=&quot;usage-page__name-cell&quot; data-new-notification={row.newlyAdded || undefined}&gt;
@@ -26423,7 +26419,10 @@ const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt;
       &lt;/Tooltip&gt;
       &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600}
         wrapperClassName=&quot;usage-page__summary-tooltip&quot;
-        content={row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
+        content={showSummaryDetails ? &lt;span className=&quot;usage-page__audit-details&quot;&gt;
+          &lt;span&gt;&lt;strong&gt;Trigger Summary&lt;/strong&gt;&lt;span&gt;{row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&lt;/span&gt;&lt;/span&gt;
+          &lt;span&gt;&lt;strong&gt;Created&lt;/strong&gt;&lt;span&gt;{row.creator} on {row.date}{row.time ? ` at ${row.time}` : &#39;&#39;}&lt;/span&gt;&lt;/span&gt;
+        &lt;/span&gt; : row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
         &lt;Info className=&quot;usage-page__summary-info&quot; width={16} height={16} role=&quot;img&quot;
           aria-label={`Summary: ${row.summary || `${row.feature}: ${row.name}`}`} /&gt;
       &lt;/Tooltip&gt;
@@ -26851,7 +26850,7 @@ export const CreateNotification: Story = {
         setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
       }
     };
-    const columns = usageListColumns(onRowAction);
+    const columns = usageListColumns(onRowAction, addExternalAppsVariant);
 
     return (
       &lt;&gt;
@@ -27678,7 +27677,17 @@ export const AddExternalApps: Story = {
     await expect(summaryIcon.querySelector(&#39;circle&#39;)).toHaveAttribute(&#39;stroke&#39;, &#39;currentColor&#39;);
     await expect(summaryIcon).toHaveAttribute(&#39;fill&#39;, &#39;none&#39;);
     await userEvent.hover(summaryIcon);
-    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;60&#39;);
+    const summaryTooltip = await page.findByRole(&#39;tooltip&#39;);
+    await expect(summaryTooltip).toHaveTextContent(&#39;60&#39;);
+    await expect(within(summaryTooltip).getByText(&#39;Trigger Summary&#39;, { exact: true })).toBeVisible();
+    await expect(within(summaryTooltip).getByText(&#39;Created&#39;, { exact: true })).toBeVisible();
+    await expect(summaryTooltip).toHaveTextContent(&#39;Priya Nair on Jul 3, 2026&#39;);
+    const summarySections = summaryTooltip.querySelectorAll(&#39;.usage-page__audit-details &gt; span&#39;);
+    await expect(summarySections).toHaveLength(2);
+    for (const heading of summaryTooltip.querySelectorAll(&#39;strong&#39;)) {
+      await expect(getComputedStyle(heading).fontWeight).toBe(&#39;600&#39;);
+    }
+    await expect(summarySections[1].getBoundingClientRect().top).toBeGreaterThan(summarySections[0].getBoundingClientRect().bottom);
     await userEvent.unhover(summaryIcon);
     await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
     const row = firstName.closest(&#39;tr&#39;)!;
@@ -27755,13 +27764,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1499 |   name: &#39;V2&#39;,
-  1500 |   args: { externalAppsVariant: &#39;dropdown&#39; },
-&gt; 1501 |   render: CreateNotification.render,
+  1500 |   name: &#39;V2&#39;,
+  1501 |   args: { externalAppsVariant: &#39;dropdown&#39; },
+&gt; 1502 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1502 |   play: async ({ canvasElement }) =&gt; {
-  1503 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1504 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
+  1503 |   play: async ({ canvasElement }) =&gt; {
+  1504 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1505 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
             </div>
             <div class="note err">
               <div class="row">
@@ -27772,13 +27781,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1697 | export const InitialState: Story = {
-  1698 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
-&gt; 1699 |   render: CreateNotification.render,
+  1708 | export const InitialState: Story = {
+  1709 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
+&gt; 1710 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1700 |   play: async ({ canvasElement }) =&gt; {
-  1701 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1702 |     const page = within(canvasElement);</code></pre>
+  1711 |   play: async ({ canvasElement }) =&gt; {
+  1712 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1713 |     const page = within(canvasElement);</code></pre>
             </div>
           
           
@@ -28053,7 +28062,7 @@ export const InitialState: Story = {
       setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
     }
   };
-  const columns = usageListColumns(onRowAction);
+  const columns = usageListColumns(onRowAction, addExternalAppsVariant);
 
   return (
     &lt;&gt;
@@ -44995,14 +45004,12 @@ const lastModifiedCell = (_value: unknown, row: UsageListRow) =&gt; {
   const date = row.modifiedDate ?? row.date;
   const time = row.modifiedTime ?? row.time;
   const details = `${user} on ${date}${time ? ` at ${time}` : &#39;&#39;}`;
-  const createdDetails = `${row.creator} on ${row.date}${row.time ? ` at ${row.time}` : &#39;&#39;}`;
   const avatar = USAGE_USER_AVATARS[user];
   return (
     &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600}
       wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }}
       content={&lt;span className=&quot;usage-page__audit-details&quot;&gt;
-        &lt;span&gt;&lt;strong&gt;Last Modified By&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
-        &lt;span&gt;&lt;strong&gt;Created By&lt;/strong&gt;&lt;span&gt;{createdDetails}&lt;/span&gt;&lt;/span&gt;
+        &lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;span&gt;{details}&lt;/span&gt;&lt;/span&gt;
       &lt;/span&gt;}&gt;
       &lt;span className=&quot;usage-page__person&quot; tabIndex={0} aria-label={details}&gt;
         {avatar ? &lt;img src={`${import.meta.env.BASE_URL}images/avatars/${avatar}`} alt=&quot;&quot; /&gt; : &lt;Icon name=&quot;user-avatar&quot; /&gt;}
@@ -45046,7 +45053,7 @@ function UsageChannelsCell({ channels = [] }: { channels?: string[] }) {
   &lt;/span&gt;;
 }
 
-const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void) =&gt; [
+const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt; void, showSummaryDetails = false) =&gt; [
   { key: &#39;actions&#39;, label: &#39;&#39;, width: 40, render: (_value: unknown, row: UsageListRow) =&gt; &lt;UsageRowActions row={row} onAction={onAction} /&gt; },
   { key: &#39;name&#39;, label: &#39;Notification Name&#39;, width: &#39;25%&#39;, render: (_value: unknown, row: UsageListRow) =&gt;
     &lt;span className=&quot;usage-page__name-cell&quot; data-new-notification={row.newlyAdded || undefined}&gt;
@@ -45056,7 +45063,10 @@ const usageListColumns = (onAction: (action: RowAction, row: UsageListRow) =&gt;
       &lt;/Tooltip&gt;
       &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600}
         wrapperClassName=&quot;usage-page__summary-tooltip&quot;
-        content={row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
+        content={showSummaryDetails ? &lt;span className=&quot;usage-page__audit-details&quot;&gt;
+          &lt;span&gt;&lt;strong&gt;Trigger Summary&lt;/strong&gt;&lt;span&gt;{row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&lt;/span&gt;&lt;/span&gt;
+          &lt;span&gt;&lt;strong&gt;Created&lt;/strong&gt;&lt;span&gt;{row.creator} on {row.date}{row.time ? ` at ${row.time}` : &#39;&#39;}&lt;/span&gt;&lt;/span&gt;
+        &lt;/span&gt; : row.summary || `${row.feature}: ${row.name}. Notify via ${row.channels?.join(&#39;, &#39;)}.`}&gt;
         &lt;Info className=&quot;usage-page__summary-info&quot; width={16} height={16} role=&quot;img&quot;
           aria-label={`Summary: ${row.summary || `${row.feature}: ${row.name}`}`} /&gt;
       &lt;/Tooltip&gt;
@@ -45484,7 +45494,7 @@ export const CreateNotification: Story = {
         setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
       }
     };
-    const columns = usageListColumns(onRowAction);
+    const columns = usageListColumns(onRowAction, addExternalAppsVariant);
 
     return (
       &lt;&gt;
@@ -46311,7 +46321,17 @@ export const AddExternalApps: Story = {
     await expect(summaryIcon.querySelector(&#39;circle&#39;)).toHaveAttribute(&#39;stroke&#39;, &#39;currentColor&#39;);
     await expect(summaryIcon).toHaveAttribute(&#39;fill&#39;, &#39;none&#39;);
     await userEvent.hover(summaryIcon);
-    await expect(await page.findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;60&#39;);
+    const summaryTooltip = await page.findByRole(&#39;tooltip&#39;);
+    await expect(summaryTooltip).toHaveTextContent(&#39;60&#39;);
+    await expect(within(summaryTooltip).getByText(&#39;Trigger Summary&#39;, { exact: true })).toBeVisible();
+    await expect(within(summaryTooltip).getByText(&#39;Created&#39;, { exact: true })).toBeVisible();
+    await expect(summaryTooltip).toHaveTextContent(&#39;Priya Nair on Jul 3, 2026&#39;);
+    const summarySections = summaryTooltip.querySelectorAll(&#39;.usage-page__audit-details &gt; span&#39;);
+    await expect(summarySections).toHaveLength(2);
+    for (const heading of summaryTooltip.querySelectorAll(&#39;strong&#39;)) {
+      await expect(getComputedStyle(heading).fontWeight).toBe(&#39;600&#39;);
+    }
+    await expect(summarySections[1].getBoundingClientRect().top).toBeGreaterThan(summarySections[0].getBoundingClientRect().bottom);
     await userEvent.unhover(summaryIcon);
     await waitFor(() =&gt; expect(page.queryByRole(&#39;tooltip&#39;)).not.toBeInTheDocument());
     const row = firstName.closest(&#39;tr&#39;)!;
@@ -46388,13 +46408,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1499 |   name: &#39;V2&#39;,
-  1500 |   args: { externalAppsVariant: &#39;dropdown&#39; },
-&gt; 1501 |   render: CreateNotification.render,
+  1500 |   name: &#39;V2&#39;,
+  1501 |   args: { externalAppsVariant: &#39;dropdown&#39; },
+&gt; 1502 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1502 |   play: async ({ canvasElement }) =&gt; {
-  1503 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1504 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
+  1503 |   play: async ({ canvasElement }) =&gt; {
+  1504 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1505 |     const page = within(canvasElement.ownerDocument.body);</code></pre>
             </div>
             <div class="note err">
               <div class="row">
@@ -46405,13 +46425,13 @@ export const InitialState: Story = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-  1697 | export const InitialState: Story = {
-  1698 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
-&gt; 1699 |   render: CreateNotification.render,
+  1708 | export const InitialState: Story = {
+  1709 |   args: { externalAppsVariant: &#39;dropdown&#39;, listState: &#39;initial&#39; },
+&gt; 1710 |   render: CreateNotification.render,
        |           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  1700 |   play: async ({ canvasElement }) =&gt; {
-  1701 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
-  1702 |     const page = within(canvasElement);</code></pre>
+  1711 |   play: async ({ canvasElement }) =&gt; {
+  1712 |     if (!navigator.webdriver &amp;&amp; !new URLSearchParams(window.location.search).has(&#39;playModal&#39;)) return;
+  1713 |     const page = within(canvasElement);</code></pre>
             </div>
           
           
@@ -46686,7 +46706,7 @@ export const InitialState: Story = {
       setSuccessMessage(`${row.name} ${action === &#39;pause&#39; ? &#39;disabled&#39; : &#39;enabled&#39;} successfully.`);
     }
   };
-  const columns = usageListColumns(onRowAction);
+  const columns = usageListColumns(onRowAction, addExternalAppsVariant);
 
   return (
     &lt;&gt;
