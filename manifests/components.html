@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -26082,12 +26082,11 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
   );
 }
 
-export const AccentRailFullPage: Story = {
-  name: &#39;Accent rail — Full page&#39;,
+export const V2: Story = {
   parameters: {
-    docs: { description: { story: &#39;Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
+    docs: { description: { story: &#39;V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
   },
-  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;,
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;,
   play: async ({ canvasElement }) =&gt; {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Welcome Particia Boyle&#39; })).toBeVisible();
@@ -26097,7 +26096,8 @@ export const AccentRailFullPage: Story = {
     await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
     const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
     await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;link-primary&#39;);
-    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline&#39;);
+    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline-no-rail&#39;);
+    await expect(canvas.getByText(&#39;Enterprise - Trial&#39;).parentElement).toHaveStyle({ borderInlineStartWidth: &#39;0px&#39; });
     await expect(upgrade).toHaveStyle({ textDecorationLine: &#39;underline&#39; });
     const onboarding = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
     const search = canvas.getByRole(&#39;button&#39;, { name: &#39;Open search&#39; });
@@ -26234,12 +26234,12 @@ export const V1: Story = {
           
             <div class="note ok">
               <div class="row">
-                <span class="ex-name">Accent rail — Full page</span>
+                <span class="ex-name">V 2</span>
                 <span class="badge ok">story ok</span>
               </div>
               
               
-              <pre><code>const AccentRailFullPage = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;;</code></pre>
+              <pre><code>const V2 = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;;</code></pre>
             </div>
             <div class="note ok">
               <div class="row">
@@ -45980,12 +45980,11 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
   );
 }
 
-export const AccentRailFullPage: Story = {
-  name: &#39;Accent rail — Full page&#39;,
+export const V2: Story = {
   parameters: {
-    docs: { description: { story: &#39;Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
+    docs: { description: { story: &#39;V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
   },
-  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;,
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;,
   play: async ({ canvasElement }) =&gt; {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Welcome Particia Boyle&#39; })).toBeVisible();
@@ -45995,7 +45994,8 @@ export const AccentRailFullPage: Story = {
     await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
     const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
     await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;link-primary&#39;);
-    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline&#39;);
+    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline-no-rail&#39;);
+    await expect(canvas.getByText(&#39;Enterprise - Trial&#39;).parentElement).toHaveStyle({ borderInlineStartWidth: &#39;0px&#39; });
     await expect(upgrade).toHaveStyle({ textDecorationLine: &#39;underline&#39; });
     const onboarding = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
     const search = canvas.getByRole(&#39;button&#39;, { name: &#39;Open search&#39; });
@@ -46132,12 +46132,12 @@ export const V1: Story = {
           
             <div class="note ok">
               <div class="row">
-                <span class="ex-name">Accent rail — Full page</span>
+                <span class="ex-name">V 2</span>
                 <span class="badge ok">story ok</span>
               </div>
               
               
-              <pre><code>const AccentRailFullPage = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;;</code></pre>
+              <pre><code>const V2 = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;;</code></pre>
             </div>
             <div class="note ok">
               <div class="row">
