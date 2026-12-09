@@ -588,13 +588,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">24/65 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">60/65 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/422 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">26/67 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">62/67 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/425 story errors</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -13954,6 +13954,271 @@ variant?: any = &#39;modal&#39;</code></pre>
 </article>
 <article
   class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="ManageScheduledEmails">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> ManageScheduledEmails</h2>
+      <div class="badges">
+        <label for="c-28-work-items-manage-scheduled-emails-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-28-work-items-manage-scheduled-emails-info" class="badge info as-toggle">1 info</label>
+        <label for="c-28-work-items-manage-scheduled-emails-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/ManageScheduledEmails.stories.tsx">work-items-manage-scheduled-emails · ./src/design-system/patterns/ManageScheduledEmails.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-28-work-items-manage-scheduled-emails-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-28-work-items-manage-scheduled-emails-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-28-work-items-manage-scheduled-emails-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+  14 | import &#39;./ManageScheduledEmails.css&#39;;
+  15 |
+&gt; 16 | const meta = {
+     | ^
+  17 |   title: &#39;Work Items/Manage Scheduled Emails&#39;,
+  18 |   parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Screenshot recreation of Analytics scheduled emails. Search, filters, selection, pagination and scheduler creation are local preview interactions; no emails are sent or scheduled.&#39; } } },
+  19 | } satisfies Meta;
+
+./src/design-system/patterns/ManageScheduledEmails.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, within } from &#39;storybook/test&#39;;
+import { NextGenLeftMenu } from &#39;../components/NextGenLeftMenu/NextGenLeftMenu&#39;;
+import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&#39;;
+import { WMSBar } from &#39;../components/WMSBar/WMSBar&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Input } from &#39;../components/Input/Input&#39;;
+import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
+import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import { HelpCircle, Info, ModuleLeads, ModuleContacts, ModuleAccounts, ModuleDeals, ModuleForecasts, ModuleDocs, ModuleSocial, ModuleMyJobs, ModuleMeeting, ModuleActivities, ModuleProducts, ModuleCustom } from &#39;../foundations/icons/Icons&#39;;
+import &#39;./ManageScheduledEmails.css&#39;;
+
+const meta = {
+  title: &#39;Work Items/Manage Scheduled Emails&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Screenshot recreation of Analytics scheduled emails. Search, filters, selection, pagination and scheduler creation are local preview interactions; no emails are sent or scheduled.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+type Schedule = { id: string; name: string; dashboard: string; frequency: string; cadence: string; last: string; next: string; owner: string; status: string; created: string; modified: string; modifiedDate: string; avatar: string };
+const topNav = [{ id: &#39;home&#39;, label: &#39;Home&#39;, iconName: &#39;CrmNewhome&#39; }, { id: &#39;analytics&#39;, label: &#39;Analytics&#39;, iconName: &#39;CrmNewDashboard&#39; }];
+const modules = [
+  { id: &#39;sales&#39;, label: &#39;Sales&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;leads&#39;, label: &#39;Leads&#39;, icon: ModuleLeads }, { id: &#39;contacts&#39;, label: &#39;Contacts&#39;, icon: ModuleContacts },
+    { id: &#39;accounts&#39;, label: &#39;Accounts&#39;, icon: ModuleAccounts }, { id: &#39;deals&#39;, label: &#39;Deals&#39;, icon: ModuleDeals },
+    { id: &#39;forecasts&#39;, label: &#39;Forecasts&#39;, icon: ModuleForecasts }, { id: &#39;documents&#39;, label: &#39;Documents&#39;, icon: ModuleDocs }, { id: &#39;campaigns&#39;, label: &#39;Campaigns&#39;, icon: ModuleSocial },
+  ] },
+  { id: &#39;activities&#39;, label: &#39;Activities&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;tasks&#39;, label: &#39;Tasks&#39;, icon: ModuleMyJobs }, { id: &#39;meetings&#39;, label: &#39;Meetings&#39;, icon: ModuleMeeting }, { id: &#39;calls&#39;, label: &#39;Calls&#39;, icon: ModuleActivities },
+  ] },
+  { id: &#39;inventory&#39;, label: &#39;Inventory&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;products&#39;, label: &#39;Products&#39;, icon: ModuleProducts }, ...[&#39;Price Books&#39;, &#39;Quotes&#39;, &#39;Sales Orders&#39;, &#39;Purchase Orders&#39;, &#39;Invoices&#39;, &#39;Vendors&#39;].map(label =&gt; ({ id: label.toLowerCase().replaceAll(&#39; &#39;, &#39;-&#39;), label, icon: ModuleCustom })),
+  ] },
+  { id: &#39;support&#39;, label: &#39;Support&#39;, type: &#39;folder&#39;, children: [{ id: &#39;cases&#39;, label: &#39;Cases&#39;, icon: ModuleCustom }] },
+];
+const initialRows: Schedule[] = Array.from({ length: 98 }, (_, index) =&gt; {
+  const first = [
+    { name: &quot;TODAY’S LEADS&quot;, dashboard: &#39;Lead Analytics&#39;, frequency: &#39;Yearly on 4th Sunday of January, June, July, August at 12:00 AM&#39;, cadence: &#39;Yearly&#39;, last: &#39;-&#39;, next: &#39;2 Dec, 2026&#39; },
+    { name: &#39;LEAD GENERATION TARGET - THIS MONTH&#39;, frequency: &#39;Weekly on Tuesday at 1:00 AM&#39;, cadence: &#39;Weekly&#39;, last: &#39;2 Dec, 2026&#39;, next: &#39;15 Dec, 2026&#39; },
+    { name: &#39;REVENUE THIS MONTH&#39;, frequency: &#39;Daily at 4:30 PM&#39;, last: &#39;5 Dec, 2026&#39;, next: &#39;7 Dec, 2026&#39; },
+    { name: &#39;ACCOUNTS THIS MONTH&#39;, frequency: &#39;Daily at 5:00 PM&#39;, last: &#39;4 Dec, 2026&#39;, next: &#39;5 Dec, 2026&#39; },
+    { name: &#39;notes notes&#39;, frequency: &#39;Sent Once on 3 Dec, 2026 at 12:00 AM&#39;, cadence: &#39;Once&#39;, last: &#39;-&#39;, next: &#39;3 Dec, 2026&#39; },
+  ][index];
+  return { id: `schedule-${index + 1}`, name: &#39;LEADS THIS MONTH&#39;, dashboard: &#39;Org Overview&#39;, frequency: &#39;Daily at 12:00 AM&#39;, cadence: &#39;Daily&#39;, last: &#39;7 Dec, 2026&#39;, next: &#39;8 Dec, 2026&#39;, owner: &#39;Patricia Boyle&#39;, status: &#39;Active&#39;, created: &#39;1 Dec, 2026 at 9:00 AM&#39;, modified: &#39;7 Dec, 2026 at 4:30 PM&#39;, modifiedDate: &#39;7 Dec, 2026&#39;, avatar: &#39;/images/avatars/user_01.jpg&#39;, ...first };
+});
+const options = (labels: string[]) =&gt; labels.map(label =&gt; ({ label, value: label }));
+
+// Story-local composition of existing design-system components.
+function ScheduledEmailsPage() {
+  const [rows, setRows] = useState(initialRows);
+  const [query, setQuery] = useState(&#39;&#39;);
+  const [dashboard, setDashboard] = useState(&#39;All Schedules&#39;);
+  const [status, setStatus] = useState(&#39;Active&#39;);
+  const [cadence, setCadence] = useState(&#39;All Frequency&#39;);
+  const [selectedIds, setSelectedIds] = useState&lt;string[]&gt;([]);
+  const [pageSize, setPageSize] = useState(&#39;200&#39;);
+  const [page, setPage] = useState(0);
+  const [notice, setNotice] = useState(&#39;&#39;);
+  const [dialog, setDialog] = useState&lt;Schedule | &#39;new&#39; | &#39;help&#39; | null&gt;(null);
+  const [name, setName] = useState(&#39;&#39;);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const filtered = rows.filter(row =&gt; row.name.toLowerCase().includes(query.toLowerCase()) &amp;&amp; (dashboard === &#39;All Schedules&#39; || row.dashboard === dashboard) &amp;&amp; (status === &#39;All Statuses&#39; || row.status === status) &amp;&amp; (cadence === &#39;All Frequency&#39; || row.cadence === cadence));
+  const start = page * Number(pageSize);
+  const visible = filtered.slice(start, start + Number(pageSize));
+  const resetPage = () =&gt; { setPage(0); setSelectedIds([]); };
+  const text = (value: string) =&gt; &lt;span className=&quot;scheduled-emails__truncate&quot; title={value}&gt;{value}&lt;/span&gt;;
+  const columns = [
+    { key: &#39;name&#39;, label: &#39;Components&#39;, width: 263, render: (value: string, row: Schedule) =&gt; &lt;span className=&quot;scheduled-emails__component&quot;&gt;&lt;Button variant=&quot;link-primary&quot; className=&quot;scheduled-emails__link&quot; onClick={() =&gt; setDialog(row)} title={value}&gt;{value}&lt;/Button&gt;&lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600} content={&lt;span className=&quot;scheduled-emails__audit-details&quot;&gt;&lt;span&gt;&lt;strong&gt;Created&lt;/strong&gt;&lt;span&gt;{row.owner} on {row.created}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;}&gt;&lt;button type=&quot;button&quot; className=&quot;scheduled-emails__info&quot; aria-label={`Creation details for ${value}`}&gt;&lt;Info aria-hidden=&quot;true&quot; /&gt;&lt;/button&gt;&lt;/Tooltip&gt;&lt;/span&gt; },
+    { key: &#39;dashboard&#39;, label: &#39;Associated Dashboard&#39;, width: 263, render: (value: string) =&gt; &lt;Button variant=&quot;link-primary&quot; className=&quot;scheduled-emails__link&quot; onClick={() =&gt; setNotice(`${value} selected. Dashboard navigation is a local preview.`)} title={value}&gt;{value}&lt;/Button&gt; },
+    { key: &#39;frequency&#39;, label: &#39;Frequency&#39;, width: 330, render: text },
+    { key: &#39;last&#39;, label: &#39;Scheduler Last Run&#39;, width: 158, render: text },
+    { key: &#39;next&#39;, label: &#39;Scheduler Next Run&#39;, width: 158, render: text },
+    { key: &#39;modifiedDate&#39;, label: &#39;Last Modified&#39;, width: 180, render: (value: string, row: Schedule) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600} wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }} content={&lt;span className=&quot;scheduled-emails__audit-details&quot;&gt;&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;span&gt;{row.owner} on {row.modified}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;}&gt;&lt;span className=&quot;scheduled-emails__modified&quot; tabIndex={0} aria-label={`Last modified by ${row.owner} on ${row.modified}`}&gt;&lt;img src={row.avatar} alt=&quot;&quot; className=&quot;scheduled-emails__avatar&quot; /&gt;&lt;span&gt;{value}&lt;/span&gt;&lt;/span&gt;&lt;/Tooltip&gt; },
+  ];
+  const detail = dialog &amp;&amp; typeof dialog === &#39;object&#39; ? dialog : null;
+  return &lt;div className=&quot;scheduled-emails&quot;&gt;
+    &lt;div className=&quot;scheduled-emails__shell&quot;&gt;
+      &lt;aside className=&quot;scheduled-emails__sidebar&quot; data-open={menuOpen || undefined} aria-label=&quot;CRM navigation&quot;&gt;
+        &lt;NextGenLeftMenu width={240} activeId=&quot;analytics&quot; topNavItems={topNav} modules={modules} defaultOpenFolders={[&#39;sales&#39;, &#39;activities&#39;, &#39;inventory&#39;, &#39;support&#39;]} teamspaceName=&quot;CRM Teamspace&quot; onItemClick={(id: string) =&gt; { setMenuOpen(false); setNotice(`${id} selected. Navigation is a local preview.`); }} /&gt;
+      &lt;/aside&gt;
+      &lt;div className=&quot;scheduled-emails__workspace&quot;&gt;
+        &lt;NextGenTopBand moduleLabel=&quot;Analytics&quot; searchPlaceholder=&quot;Search records&quot; showTerritory={false} /&gt;
+        &lt;main aria-labelledby=&quot;scheduled-emails-title&quot;&gt;
+          &lt;header className=&quot;scheduled-emails__heading&quot;&gt;
+            &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Back to Analytics&quot; onClick={() =&gt; setNotice(&#39;Analytics selected. This preview stays on Manage Scheduled Emails.&#39;)}&gt;&lt;span aria-hidden=&quot;true&quot;&gt;←&lt;/span&gt;&lt;/Button&gt;
+            &lt;h1 id=&quot;scheduled-emails-title&quot;&gt;Manage Scheduled Emails&lt;/h1&gt;
+            &lt;Button variant=&quot;link-default&quot; className=&quot;scheduled-emails__help&quot; onClick={() =&gt; setDialog(&#39;help&#39;)}&gt;&lt;HelpCircle /&gt; Help&lt;/Button&gt;
+          &lt;/header&gt;
+          &lt;div className=&quot;scheduled-emails__content&quot;&gt;
+            &lt;Button className=&quot;scheduled-emails__mobile-toggle&quot; variant=&quot;default&quot; aria-expanded={menuOpen} onClick={() =&gt; setMenuOpen(current =&gt; !current)}&gt;{menuOpen ? &#39;Close navigation&#39; : &#39;Open navigation&#39;}&lt;/Button&gt;
+            &lt;section className=&quot;scheduled-emails__toolbar&quot; aria-label=&quot;Schedule filters&quot;&gt;
+              &lt;Input type=&quot;search&quot; aria-label=&quot;Search by Components&quot; placeholder=&quot;Search by Components&quot; width={285} value={query} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; { setQuery(event.target.value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule dashboard&quot; options={options([&#39;All Schedules&#39;, &#39;Lead Analytics&#39;, &#39;Org Overview&#39;])} value={dashboard} onChange={(value: string) =&gt; { setDashboard(value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule status&quot; options={options([&#39;All Statuses&#39;, &#39;Active&#39;, &#39;Inactive&#39;])} value={status} onChange={(value: string) =&gt; { setStatus(value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule frequency&quot; options={options([&#39;All Frequency&#39;, &#39;Daily&#39;, &#39;Weekly&#39;, &#39;Yearly&#39;, &#39;Once&#39;])} value={cadence} onChange={(value: string) =&gt; { setCadence(value); resetPage(); }} /&gt;
+              &lt;Button className=&quot;scheduled-emails__new&quot; onClick={() =&gt; { setName(&#39;&#39;); setDialog(&#39;new&#39;); }}&gt;New Scheduler&lt;/Button&gt;
+            &lt;/section&gt;
+            {(notice || selectedIds.length &gt; 0) &amp;&amp; &lt;div className=&quot;scheduled-emails__notice&quot; role=&quot;status&quot;&gt;{selectedIds.length ? `${selectedIds.length} schedules selected` : notice}&lt;/div&gt;}
+            &lt;section className=&quot;scheduled-emails__list&quot; aria-label=&quot;Scheduled emails&quot;&gt;
+              &lt;SetupTable columns={columns} rows={visible} resizable={false} selectable selectedIds={selectedIds} onSelectionChange={setSelectedIds} width=&quot;100%&quot; maxHeight=&quot;calc(100dvh - 310px)&quot; emptyMessage=&quot;No schedules match your filters.&quot; /&gt;
+              &lt;footer className=&quot;scheduled-emails__footer&quot;&gt;
+                &lt;span role=&quot;status&quot;&gt;Total Schedules &lt;strong&gt;{filtered.length}&lt;/strong&gt;&lt;/span&gt;
+                &lt;div className=&quot;scheduled-emails__pagination&quot;&gt;
+                  &lt;Dropdown size=&quot;sm&quot; width={60} triggerAriaLabel=&quot;Schedules per page&quot; value={pageSize} options={options([&#39;20&#39;, &#39;50&#39;, &#39;100&#39;, &#39;200&#39;])} onChange={(value: string) =&gt; { setPageSize(value); resetPage(); }} /&gt;
+                  &lt;span&gt;{filtered.length ? start + 1 : 0} - {Math.min(start + Number(pageSize), filtered.length)}&lt;/span&gt;
+                  &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Previous page&quot; disabled={page === 0} onClick={() =&gt; { setPage(current =&gt; current - 1); setSelectedIds([]); }}&gt;‹&lt;/Button&gt;
+                  &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Next page&quot; disabled={start + Number(pageSize) &gt;= filtered.length} onClick={() =&gt; { setPage(current =&gt; current + 1); setSelectedIds([]); }}&gt;›&lt;/Button&gt;
+                &lt;/div&gt;
+              &lt;/footer&gt;
+            &lt;/section&gt;
+          &lt;/div&gt;
+        &lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;WMSBar /&gt;
+    &lt;Modal isOpen={dialog !== null} title={dialog === &#39;new&#39; ? &#39;New Scheduler&#39; : dialog === &#39;help&#39; ? &#39;Manage Scheduled Emails help&#39; : detail?.name ?? &#39;Schedule details&#39;} onClose={() =&gt; setDialog(null)} saveLabel={dialog === &#39;new&#39; ? &#39;Create preview schedule&#39; : &#39;Done&#39;} saveDisabled={dialog === &#39;new&#39; &amp;&amp; !name.trim()} onSave={() =&gt; {
+      if (dialog === &#39;new&#39; &amp;&amp; name.trim()) {
+        setRows(current =&gt; [{ id: `schedule-${current.length + 1}`, name: name.trim(), dashboard: &#39;Org Overview&#39;, frequency: &#39;Daily at 12:00 AM&#39;, cadence: &#39;Daily&#39;, last: &#39;-&#39;, next: &#39;8 Dec, 2026&#39;, owner: &#39;Patricia Boyle&#39;, status: &#39;Active&#39;, created: &#39;7 Dec, 2026 at 4:30 PM&#39;, modified: &#39;7 Dec, 2026 at 4:30 PM&#39;, modifiedDate: &#39;7 Dec, 2026&#39;, avatar: &#39;/images/avatars/user_01.jpg&#39; }, ...current]);
+        setQuery(&#39;&#39;); setDashboard(&#39;All Schedules&#39;); setStatus(&#39;Active&#39;); setCadence(&#39;All Frequency&#39;); resetPage();
+        setNotice(&#39;Preview schedule created locally. No email will be sent.&#39;);
+      }
+      setDialog(null);
+    }}&gt;
+      {dialog === &#39;new&#39; ? &lt;div className=&quot;scheduled-emails__dialog&quot;&gt;&lt;p&gt;Local preview only. No email will be sent or scheduled.&lt;/p&gt;&lt;Input label=&quot;Component name&quot; layout=&quot;vertical&quot; width=&quot;100%&quot; value={name} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setName(event.target.value)} /&gt;&lt;p&gt;Org Overview · Daily at 12:00 AM&lt;/p&gt;&lt;/div&gt; : dialog === &#39;help&#39; ? &lt;p&gt;Search components, filter by dashboard, status or frequency, and select schedules using the checkboxes. Hover over truncated values for their full text. This is a local UI preview; no CRM data is changed.&lt;/p&gt; : detail ? &lt;dl className=&quot;scheduled-emails__dialog&quot;&gt;{[[&#39;Associated Dashboard&#39;, detail.dashboard], [&#39;Frequency&#39;, detail.frequency], [&#39;Scheduler Last Run&#39;, detail.last], [&#39;Scheduler Next Run&#39;, detail.next], [&#39;Created&#39;, `${detail.owner} on ${detail.created}`], [&#39;Last Modified&#39;, `${detail.owner} on ${detail.modified}`]].map(([label, value]) =&gt; &lt;div key={label}&gt;&lt;dt&gt;{label}&lt;/dt&gt;&lt;dd&gt;{value}&lt;/dd&gt;&lt;/div&gt;)}&lt;/dl&gt; : null}
+    &lt;/Modal&gt;
+  &lt;/div&gt;;
+}
+
+export const Default: Story = {
+  render: () =&gt; &lt;ScheduledEmailsPage /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Manage Scheduled Emails&#39; })).toBeVisible();
+    await expect(canvas.getByText(&#39;Total Schedules&#39;)).toHaveTextContent(&#39;98&#39;);
+    await expect(canvas.getByRole(&#39;columnheader&#39;, { name: &#39;Last Modified&#39; })).toBeVisible();
+    const creationInfo = canvas.getByRole(&#39;button&#39;, { name: &#39;Creation details for TODAY’S LEADS&#39; });
+    await expect(creationInfo).toHaveStyle({ opacity: &#39;0&#39;, cursor: &#39;default&#39; });
+    await userEvent.hover(creationInfo);
+    await expect(await within(document.body).findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;CreatedPatricia Boyle on 1 Dec, 2026 at 9:00 AM&#39;);
+    await userEvent.unhover(creationInfo);
+    const modified = canvas.getAllByLabelText(&#39;Last modified by Patricia Boyle on 7 Dec, 2026 at 4:30 PM&#39;)[0];
+    await userEvent.hover(modified);
+    await expect(await within(document.body).findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Last ModifiedPatricia Boyle on 7 Dec, 2026 at 4:30 PM&#39;);
+    await userEvent.unhover(modified);
+    const search = canvas.getByRole(&#39;searchbox&#39;, { name: &#39;Search by Components&#39; });
+    await userEvent.type(search, &#39;REVENUE&#39;);
+    await expect(canvas.getByRole(&#39;button&#39;, { name: &#39;REVENUE THIS MONTH&#39; })).toBeVisible();
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;ACCOUNTS THIS MONTH&#39; })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole(&#39;checkbox&#39;, { name: &#39;Select all rows&#39; }));
+    await expect(canvas.getByText(&#39;1 schedules selected&#39;)).toBeVisible();
+    await userEvent.clear(search);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Schedule frequency&#39; }));
+    await userEvent.click(within(document.body).getByRole(&#39;option&#39;, { name: &#39;Weekly&#39;, exact: true }));
+    await expect(canvas.getByRole(&#39;button&#39;, { name: &#39;LEAD GENERATION TARGET - THIS MONTH&#39; })).toBeVisible();
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;REVENUE THIS MONTH&#39; })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Schedule frequency&#39; }));
+    await userEvent.click(within(document.body).getByRole(&#39;option&#39;, { name: &#39;All Frequency&#39;, exact: true }));
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;New Scheduler&#39; }));
+    const dialog = within(await within(document.body).findByRole(&#39;dialog&#39;));
+    await expect(dialog.getByText(&#39;Local preview only. No email will be sent or scheduled.&#39;)).toBeVisible();
+    await userEvent.click(dialog.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    Dropdown,
+    HelpCircle,
+    Info,
+    Input,
+    Modal,
+    NextGenLeftMenu,
+    NextGenTopBand,
+    SetupTable,
+    Tooltip,
+    WMSBar,
+} from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;ScheduledEmailsPage /&gt;;</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
   no-error 
   no-info 
   no-story-error
@@ -13964,9 +14229,9 @@ variant?: any = &#39;modal&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MergeField</h2>
       <div class="badges">
-        <label for="c-28-design-system-components-mergefield-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-29-design-system-components-mergefield-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-28-design-system-components-mergefield-stories" class="badge ok as-toggle">12 stories</label>
+        <label for="c-29-design-system-components-mergefield-stories" class="badge ok as-toggle">12 stories</label>
         
         
       </div>
@@ -13990,10 +14255,10 @@ read once, as a fallback initial value.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-28-design-system-components-mergefield-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-29-design-system-components-mergefield-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-28-design-system-components-mergefield-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-29-design-system-components-mergefield-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -14474,9 +14739,9 @@ width?: any = 670</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MessageBox</h2>
       <div class="badges">
-        <label for="c-29-design-system-components-alert-box-props" class="badge ok as-toggle">2 prop types</label>
-        <label for="c-29-design-system-components-alert-box-info" class="badge info as-toggle">1 info</label>
-        <label for="c-29-design-system-components-alert-box-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-30-design-system-components-alert-box-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-30-design-system-components-alert-box-info" class="badge info as-toggle">1 info</label>
+        <label for="c-30-design-system-components-alert-box-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -14489,11 +14754,11 @@ width?: any = 670</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-29-design-system-components-alert-box-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-29-design-system-components-alert-box-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-30-design-system-components-alert-box-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-30-design-system-components-alert-box-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-29-design-system-components-alert-box-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-30-design-system-components-alert-box-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -14664,9 +14929,9 @@ variant?: any = &#39;info&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MessageInfo</h2>
       <div class="badges">
-        <label for="c-30-design-system-components-message-box-props" class="badge ok as-toggle">1 prop type</label>
-        <label for="c-30-design-system-components-message-box-info" class="badge info as-toggle">1 info</label>
-        <label for="c-30-design-system-components-message-box-stories" class="badge ok as-toggle">12 stories</label>
+        <label for="c-31-design-system-components-message-box-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-31-design-system-components-message-box-info" class="badge info as-toggle">1 info</label>
+        <label for="c-31-design-system-components-message-box-stories" class="badge ok as-toggle">12 stories</label>
         
         
       </div>
@@ -14679,11 +14944,11 @@ variant?: any = &#39;info&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-30-design-system-components-message-box-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-30-design-system-components-message-box-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-31-design-system-components-message-box-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-31-design-system-components-message-box-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-30-design-system-components-message-box-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-31-design-system-components-message-box-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -14864,9 +15129,9 @@ variant?: any = &#39;info&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> minimal</h2>
       <div class="badges">
-        <label for="c-31-work-items-crm-homepage-minimal-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-31-work-items-crm-homepage-minimal-info" class="badge info as-toggle">1 info</label>
-        <label for="c-31-work-items-crm-homepage-minimal-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-32-work-items-crm-homepage-minimal-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-32-work-items-crm-homepage-minimal-info" class="badge info as-toggle">1 info</label>
+        <label for="c-32-work-items-crm-homepage-minimal-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -14878,9 +15143,9 @@ variant?: any = &#39;info&#39;</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-31-work-items-crm-homepage-minimal-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-31-work-items-crm-homepage-minimal-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-31-work-items-crm-homepage-minimal-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-32-work-items-crm-homepage-minimal-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-32-work-items-crm-homepage-minimal-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-32-work-items-crm-homepage-minimal-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -16182,9 +16447,9 @@ export const ChartDrilldown: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> minimal-drilldown</h2>
       <div class="badges">
-        <label for="c-32-work-items-crm-homepage-minimal-drilldown-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-32-work-items-crm-homepage-minimal-drilldown-info" class="badge info as-toggle">1 info</label>
-        <label for="c-32-work-items-crm-homepage-minimal-drilldown-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-33-work-items-crm-homepage-minimal-drilldown-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-33-work-items-crm-homepage-minimal-drilldown-info" class="badge info as-toggle">1 info</label>
+        <label for="c-33-work-items-crm-homepage-minimal-drilldown-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -16196,9 +16461,9 @@ export const ChartDrilldown: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-32-work-items-crm-homepage-minimal-drilldown-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-32-work-items-crm-homepage-minimal-drilldown-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-32-work-items-crm-homepage-minimal-drilldown-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-33-work-items-crm-homepage-minimal-drilldown-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-33-work-items-crm-homepage-minimal-drilldown-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-33-work-items-crm-homepage-minimal-drilldown-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -16361,9 +16626,9 @@ export const Pipeline: Story = { render: () =&gt; &lt;Preview selection={{ kind:
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Modal</h2>
       <div class="badges">
-        <label for="c-33-design-system-components-modal-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-33-design-system-components-modal-info" class="badge info as-toggle">1 info</label>
-        <label for="c-33-design-system-components-modal-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-34-design-system-components-modal-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-34-design-system-components-modal-info" class="badge info as-toggle">1 info</label>
+        <label for="c-34-design-system-components-modal-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -16375,9 +16640,9 @@ export const Pipeline: Story = { render: () =&gt; &lt;Preview selection={{ kind:
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-33-design-system-components-modal-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-33-design-system-components-modal-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-33-design-system-components-modal-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-34-design-system-components-modal-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-34-design-system-components-modal-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-34-design-system-components-modal-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -16916,9 +17181,9 @@ Used when the message is short and self-explanatory.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MultiSelect</h2>
       <div class="badges">
-        <label for="c-34-design-system-components-multi-select-props" class="badge ok as-toggle">7 prop types</label>
-        <label for="c-34-design-system-components-multi-select-info" class="badge info as-toggle">1 info</label>
-        <label for="c-34-design-system-components-multi-select-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-35-design-system-components-multi-select-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-35-design-system-components-multi-select-info" class="badge info as-toggle">1 info</label>
+        <label for="c-35-design-system-components-multi-select-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -16931,11 +17196,11 @@ Used when the message is short and self-explanatory.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-34-design-system-components-multi-select-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-34-design-system-components-multi-select-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-35-design-system-components-multi-select-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-35-design-system-components-multi-select-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-34-design-system-components-multi-select-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-35-design-system-components-multi-select-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -17080,9 +17345,9 @@ width?: any = &#39;100%&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> NextGenLeftMenu</h2>
       <div class="badges">
-        <label for="c-35-design-system-components-nextgenleftmenu-props" class="badge ok as-toggle">14 prop types</label>
-        <label for="c-35-design-system-components-nextgenleftmenu-info" class="badge info as-toggle">1 info</label>
-        <label for="c-35-design-system-components-nextgenleftmenu-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-36-design-system-components-nextgenleftmenu-props" class="badge ok as-toggle">14 prop types</label>
+        <label for="c-36-design-system-components-nextgenleftmenu-info" class="badge info as-toggle">1 info</label>
+        <label for="c-36-design-system-components-nextgenleftmenu-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -17095,11 +17360,11 @@ width?: any = &#39;100%&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-35-design-system-components-nextgenleftmenu-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-35-design-system-components-nextgenleftmenu-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-36-design-system-components-nextgenleftmenu-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-36-design-system-components-nextgenleftmenu-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-35-design-system-components-nextgenleftmenu-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-36-design-system-components-nextgenleftmenu-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -17305,9 +17570,9 @@ width?: any = 240</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> NextGenTopBand</h2>
       <div class="badges">
-        <label for="c-36-design-system-components-nextgentopband-props" class="badge ok as-toggle">6 prop types</label>
-        <label for="c-36-design-system-components-nextgentopband-info" class="badge info as-toggle">1 info</label>
-        <label for="c-36-design-system-components-nextgentopband-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-37-design-system-components-nextgentopband-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-37-design-system-components-nextgentopband-info" class="badge info as-toggle">1 info</label>
+        <label for="c-37-design-system-components-nextgentopband-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -17320,11 +17585,11 @@ width?: any = 240</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-36-design-system-components-nextgentopband-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-36-design-system-components-nextgentopband-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-37-design-system-components-nextgentopband-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-37-design-system-components-nextgentopband-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-36-design-system-components-nextgentopband-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-37-design-system-components-nextgentopband-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -17444,9 +17709,9 @@ userInitials?: any = &#39;C&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> PortalUI</h2>
       <div class="badges">
-        <label for="c-37-work-items-portal-ui-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-37-work-items-portal-ui-info" class="badge info as-toggle">1 info</label>
-        <label for="c-37-work-items-portal-ui-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-38-work-items-portal-ui-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-38-work-items-portal-ui-info" class="badge info as-toggle">1 info</label>
+        <label for="c-38-work-items-portal-ui-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -17458,9 +17723,9 @@ userInitials?: any = &#39;C&#39;</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-37-work-items-portal-ui-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-37-work-items-portal-ui-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-37-work-items-portal-ui-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-38-work-items-portal-ui-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-38-work-items-portal-ui-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-38-work-items-portal-ui-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -19385,9 +19650,9 @@ export const Users = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> PortalUserinFilters</h2>
       <div class="badges">
-        <label for="c-38-work-items-portal-user-in-filters-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-38-work-items-portal-user-in-filters-info" class="badge info as-toggle">1 info</label>
-        <label for="c-38-work-items-portal-user-in-filters-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-39-work-items-portal-user-in-filters-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-39-work-items-portal-user-in-filters-info" class="badge info as-toggle">1 info</label>
+        <label for="c-39-work-items-portal-user-in-filters-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -19399,9 +19664,9 @@ export const Users = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-38-work-items-portal-user-in-filters-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-38-work-items-portal-user-in-filters-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-38-work-items-portal-user-in-filters-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-39-work-items-portal-user-in-filters-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-39-work-items-portal-user-in-filters-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-39-work-items-portal-user-in-filters-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -19682,9 +19947,9 @@ export const InCustomView: Story = { render: () =&gt; &lt;CustomView /&gt; };
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> ProgressBar</h2>
       <div class="badges">
-        <label for="c-39-design-system-components-progressbar-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-39-design-system-components-progressbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-39-design-system-components-progressbar-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-40-design-system-components-progressbar-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-40-design-system-components-progressbar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-40-design-system-components-progressbar-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -19697,11 +19962,11 @@ export const InCustomView: Story = { render: () =&gt; &lt;CustomView /&gt; };
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-39-design-system-components-progressbar-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-39-design-system-components-progressbar-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-40-design-system-components-progressbar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-40-design-system-components-progressbar-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-39-design-system-components-progressbar-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-40-design-system-components-progressbar-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -19890,8 +20155,8 @@ value?: any = 0</code></pre>
       <h2><span class="status-dot dot-ok"></span> Radio</h2>
       <div class="badges">
         
-        <label for="c-40-design-system-components-radio-info" class="badge info as-toggle">1 info</label>
-        <label for="c-40-design-system-components-radio-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-41-design-system-components-radio-info" class="badge info as-toggle">1 info</label>
+        <label for="c-41-design-system-components-radio-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -19904,8 +20169,8 @@ value?: any = 0</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-40-design-system-components-radio-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-40-design-system-components-radio-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-41-design-system-components-radio-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-41-design-system-components-radio-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -20049,9 +20314,9 @@ value?: any = 0</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> RecordAuthentication</h2>
       <div class="badges">
-        <label for="c-41-work-items-record-authentication-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-41-work-items-record-authentication-info" class="badge info as-toggle">1 info</label>
-        <label for="c-41-work-items-record-authentication-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-42-work-items-record-authentication-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-42-work-items-record-authentication-info" class="badge info as-toggle">1 info</label>
+        <label for="c-42-work-items-record-authentication-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -20063,9 +20328,9 @@ value?: any = 0</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-41-work-items-record-authentication-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-41-work-items-record-authentication-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-41-work-items-record-authentication-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-42-work-items-record-authentication-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-42-work-items-record-authentication-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-42-work-items-record-authentication-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -21027,9 +21292,9 @@ export const RecordConfiguration: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> RelatedListViews</h2>
       <div class="badges">
-        <label for="c-42-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-42-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
-        <label for="c-42-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-43-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-43-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
+        <label for="c-43-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -21041,9 +21306,9 @@ export const RecordConfiguration: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-42-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-42-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-42-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-43-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-43-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-43-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -21348,9 +21613,9 @@ export const ManageViews: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> RichTextEditor</h2>
       <div class="badges">
-        <label for="c-43-design-system-components-richtexteditor-props" class="badge ok as-toggle">7 prop types</label>
-        <label for="c-43-design-system-components-richtexteditor-info" class="badge info as-toggle">1 info</label>
-        <label for="c-43-design-system-components-richtexteditor-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-44-design-system-components-richtexteditor-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-44-design-system-components-richtexteditor-info" class="badge info as-toggle">1 info</label>
+        <label for="c-44-design-system-components-richtexteditor-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -21363,11 +21628,11 @@ export const ManageViews: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-43-design-system-components-richtexteditor-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-43-design-system-components-richtexteditor-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-44-design-system-components-richtexteditor-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-44-design-system-components-richtexteditor-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-43-design-system-components-richtexteditor-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-44-design-system-components-richtexteditor-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -21510,9 +21775,9 @@ width?: any = 500</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SBConnections</h2>
       <div class="badges">
-        <label for="c-44-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-44-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
-        <label for="c-44-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-45-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-45-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
+        <label for="c-45-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -21524,9 +21789,9 @@ width?: any = 500</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-44-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-44-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-44-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-45-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-45-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-45-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -21850,9 +22115,9 @@ export const DiagramOnly: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Select</h2>
       <div class="badges">
-        <label for="c-45-design-system-components-select-with-piclist-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-45-design-system-components-select-with-piclist-info" class="badge info as-toggle">1 info</label>
-        <label for="c-45-design-system-components-select-with-piclist-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-46-design-system-components-select-with-piclist-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-46-design-system-components-select-with-piclist-info" class="badge info as-toggle">1 info</label>
+        <label for="c-46-design-system-components-select-with-piclist-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -21865,11 +22130,11 @@ export const DiagramOnly: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-45-design-system-components-select-with-piclist-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-45-design-system-components-select-with-piclist-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-46-design-system-components-select-with-piclist-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-46-design-system-components-select-with-piclist-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-45-design-system-components-select-with-piclist-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-46-design-system-components-select-with-piclist-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -22082,9 +22347,9 @@ width?: any = 670</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SendDashboardScheduler</h2>
       <div class="badges">
-        <label for="c-46-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-46-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
-        <label for="c-46-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-47-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-47-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
+        <label for="c-47-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -22096,9 +22361,9 @@ width?: any = 670</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-46-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-46-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-46-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-47-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-47-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-47-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -23291,9 +23556,9 @@ export const SendDashboardScheduler = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SetupTable</h2>
       <div class="badges">
-        <label for="c-47-design-system-components-table-props" class="badge ok as-toggle">6 prop types</label>
-        <label for="c-47-design-system-components-table-info" class="badge info as-toggle">1 info</label>
-        <label for="c-47-design-system-components-table-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-48-design-system-components-table-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-48-design-system-components-table-info" class="badge info as-toggle">1 info</label>
+        <label for="c-48-design-system-components-table-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -23306,11 +23571,11 @@ export const SendDashboardScheduler = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-47-design-system-components-table-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-47-design-system-components-table-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-48-design-system-components-table-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-48-design-system-components-table-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-47-design-system-components-table-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-48-design-system-components-table-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23432,9 +23697,9 @@ variant?: any = &#39;setup&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Slider</h2>
       <div class="badges">
-        <label for="c-48-design-system-components-slider-props" class="badge ok as-toggle">9 prop types</label>
-        <label for="c-48-design-system-components-slider-info" class="badge info as-toggle">1 info</label>
-        <label for="c-48-design-system-components-slider-stories" class="badge ok as-toggle">15 stories</label>
+        <label for="c-49-design-system-components-slider-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-49-design-system-components-slider-info" class="badge info as-toggle">1 info</label>
+        <label for="c-49-design-system-components-slider-stories" class="badge ok as-toggle">15 stories</label>
         
         
       </div>
@@ -23447,11 +23712,11 @@ variant?: any = &#39;setup&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-48-design-system-components-slider-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-48-design-system-components-slider-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-49-design-system-components-slider-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-49-design-system-components-slider-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-48-design-system-components-slider-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-49-design-system-components-slider-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23830,9 +24095,9 @@ value?: any = 50</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SortingHat</h2>
       <div class="badges">
-        <label for="c-49-design-system-components-sorting-hat-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-49-design-system-components-sorting-hat-info" class="badge info as-toggle">1 info</label>
-        <label for="c-49-design-system-components-sorting-hat-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-50-design-system-components-sorting-hat-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-50-design-system-components-sorting-hat-info" class="badge info as-toggle">1 info</label>
+        <label for="c-50-design-system-components-sorting-hat-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -23845,11 +24110,11 @@ value?: any = 50</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-49-design-system-components-sorting-hat-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-49-design-system-components-sorting-hat-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-50-design-system-components-sorting-hat-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-50-design-system-components-sorting-hat-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-49-design-system-components-sorting-hat-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-50-design-system-components-sorting-hat-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -23915,6 +24180,189 @@ variations?: any = []</code></pre>
 </article>
 <article
   class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Sortvaluesforalllayouts">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sortvaluesforalllayouts</h2>
+      <div class="badges">
+        <label for="c-51-work-items-sort-values-for-all-layouts-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-51-work-items-sort-values-for-all-layouts-info" class="badge info as-toggle">1 info</label>
+        <label for="c-51-work-items-sort-values-for-all-layouts-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx">work-items-sort-values-for-all-layouts · ./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-51-work-items-sort-values-for-all-layouts-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-51-work-items-sort-values-for-all-layouts-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-51-work-items-sort-values-for-all-layouts-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+   8 | import &#39;./SortValuesForAllLayouts.css&#39;;
+   9 |
+&gt; 10 | const meta = {
+     | ^
+  11 |   title: &#39;Work Items/Sort values for all layouts&#39;,
+  12 |   parameters: { layout: &#39;fullscreen&#39;, docs: { source: { type: &#39;code&#39; }, description: { component: &#39;Reorder Salutation values across layouts, with Module Builder as context. Save commits the order locally; Cancel discards the draft. Drag a value row or focus a value and use the arrow keys.&#39; } } },
+  13 | } satisfies Meta;
+
+./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Dragger } from &#39;../components/Dragger/Dragger&#39;;
+import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
+import &#39;./SortValuesForAllLayouts.css&#39;;
+
+const meta = {
+  title: &#39;Work Items/Sort values for all layouts&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { source: { type: &#39;code&#39; }, description: { component: &#39;Reorder Salutation values across layouts, with Module Builder as context. Save commits the order locally; Cancel discards the draft. Drag a value row or focus a value and use the arrow keys.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+
+const initialValues = [&#39;Dr.&#39;, &#39;Mr.&#39;, &#39;Mrs.&#39;, &#39;Ms.&#39;, &#39;Prof.&#39;, &#39;tes&#39;, &#39;test&#39;, &#39;testing&#39;];
+
+function SortValuesPage() {
+  const [values, setValues] = useState(initialValues);
+  const [draft, setDraft] = useState(initialValues);
+  const [open, setOpen] = useState(true);
+  const [notice, setNotice] = useState(&#39;&#39;);
+  const openSort = () =&gt; { setDraft([...values]); setNotice(&#39;&#39;); setOpen(true); };
+  const move = (value: string, direction: number) =&gt; {
+    setDraft(current =&gt; {
+      const index = current.indexOf(value);
+      const target = index + direction;
+      if (target &lt; 0 || target &gt;= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+  return &lt;div className=&quot;sort-layouts&quot;&gt;
+    &lt;div className=&quot;sort-layouts__builder&quot; inert={open}&gt;
+      &lt;LayoutEditorPage initialView=&quot;create&quot; /&gt;
+      &lt;div className=&quot;sort-layouts__actions&quot;&gt;
+        &lt;Button variant=&quot;default&quot; onClick={openSort}&gt;Sort values for all layouts&lt;/Button&gt;
+        &lt;span role=&quot;status&quot;&gt;{notice || `Salutation order: ${values.join(&#39;, &#39;)}`}&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;Modal isOpen={open} title={&#39;Sort values for all layouts - &quot;Salutation&quot;&#39;} width={460} className=&quot;sort-layouts__modal&quot; disableAutoFocus onClose={() =&gt; setOpen(false)} onSave={() =&gt; { setValues([...draft]); setOpen(false); setNotice(&#39;Salutation order saved for all layouts.&#39;); }}&gt;
+      &lt;div className=&quot;sort-layouts__sort-card&quot; aria-label=&quot;Salutation sorting&quot;&gt;
+        &lt;Dragger items={draft} onChange={setDraft} gripperOnHover dragPreviewClassName=&quot;sort-layouts__drag-preview&quot; renderItem={(value: string) =&gt; &lt;button type=&quot;button&quot; className=&quot;sort-layouts__value&quot; aria-label={`Reorder ${value}`} title=&quot;Drag the row or use Arrow Up and Arrow Down to reorder&quot; onKeyDown={event =&gt; {
+          if (event.key === &#39;ArrowUp&#39; || event.key === &#39;ArrowDown&#39;) { event.preventDefault(); move(value, event.key === &#39;ArrowUp&#39; ? -1 : 1); }
+        }}&gt;{value}&lt;/button&gt;} /&gt;
+      &lt;/div&gt;
+    &lt;/Modal&gt;
+  &lt;/div&gt;;
+}
+
+export const Default: Story = {
+  render: () =&gt; &lt;SortValuesPage /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Sort values for all layouts - &quot;Salutation&quot;&#39; });
+    const modal = within(dialog);
+    await expect(modal.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })).toHaveLength(8);
+    await waitFor(() =&gt; {
+      const title = modal.getByRole(&#39;heading&#39;, { name: &#39;Sort values for all layouts - &quot;Salutation&quot;&#39; });
+      const value = modal.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; });
+      expect(Math.abs(title.getBoundingClientRect().left - value.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    });
+    await userEvent.click(modal.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; }));
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await expect(modal.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Mr.&#39;);
+    await userEvent.click(modal.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;dialog&#39;)).not.toBeInTheDocument());
+    await expect(page.getByRole(&#39;status&#39;)).toHaveTextContent(&#39;Salutation order: Dr., Mr.&#39;);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Layout: Standard. Switch layout&#39; })).toBeVisible();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Sort values for all layouts&#39;, exact: true }));
+    const reopened = within(await page.findByRole(&#39;dialog&#39;));
+    await expect(reopened.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Dr.&#39;);
+    await userEvent.click(reopened.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; }));
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await userEvent.click(reopened.getByRole(&#39;button&#39;, { name: &#39;Save&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;dialog&#39;)).not.toBeInTheDocument());
+    await expect(page.getByRole(&#39;status&#39;)).toHaveTextContent(&#39;Salutation order saved for all layouts.&#39;);
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Sort values for all layouts&#39;, exact: true }));
+    const saved = within(await page.findByRole(&#39;dialog&#39;));
+    await expect(saved.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Mr.&#39;);
+    const first = saved.getByRole(&#39;button&#39;, { name: &#39;Reorder Mr.&#39; });
+    const second = saved.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; });
+    const firstBox = first.getBoundingClientRect();
+    const secondBox = second.getBoundingClientRect();
+    const view = canvasElement.ownerDocument.defaultView!;
+    const pointer = { bubbles: true, button: 0, pointerId: 1, clientX: firstBox.left + firstBox.width / 2 };
+    first.dispatchEvent(new PointerEvent(&#39;pointerdown&#39;, { ...pointer, clientY: firstBox.top + firstBox.height / 2 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointermove&#39;, { ...pointer, clientY: secondBox.bottom - 1 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointermove&#39;, { ...pointer, clientY: secondBox.bottom - 1 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointerup&#39;, pointer));
+    await waitFor(() =&gt; expect(saved.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Dr.&#39;));
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Dragger, LayoutEditorPage, Modal } from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;SortValuesPage /&gt;;</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
   no-error 
   has-info 
   no-story-error
@@ -23925,9 +24373,9 @@ variations?: any = []</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Stepper</h2>
       <div class="badges">
-        <label for="c-50-design-system-components-stepper-props" class="badge ok as-toggle">2 prop types</label>
-        <label for="c-50-design-system-components-stepper-info" class="badge info as-toggle">1 info</label>
-        <label for="c-50-design-system-components-stepper-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-52-design-system-components-stepper-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-52-design-system-components-stepper-info" class="badge info as-toggle">1 info</label>
+        <label for="c-52-design-system-components-stepper-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -23940,11 +24388,11 @@ variations?: any = []</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-50-design-system-components-stepper-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-50-design-system-components-stepper-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-52-design-system-components-stepper-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-52-design-system-components-stepper-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-50-design-system-components-stepper-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-52-design-system-components-stepper-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24138,9 +24586,9 @@ variant?: any = &#39;multi&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Switch</h2>
       <div class="badges">
-        <label for="c-51-design-system-components-switch-props" class="badge ok as-toggle">1 prop type</label>
-        <label for="c-51-design-system-components-switch-info" class="badge info as-toggle">1 info</label>
-        <label for="c-51-design-system-components-switch-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-53-design-system-components-switch-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-53-design-system-components-switch-info" class="badge info as-toggle">1 info</label>
+        <label for="c-53-design-system-components-switch-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -24153,11 +24601,11 @@ variant?: any = &#39;multi&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-51-design-system-components-switch-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-51-design-system-components-switch-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-53-design-system-components-switch-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-53-design-system-components-switch-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-51-design-system-components-switch-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-53-design-system-components-switch-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24301,9 +24749,9 @@ variant?: any = &#39;multi&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tabs</h2>
       <div class="badges">
-        <label for="c-52-design-system-components-tabs-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-52-design-system-components-tabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-52-design-system-components-tabs-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-54-design-system-components-tabs-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-54-design-system-components-tabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-54-design-system-components-tabs-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -24316,11 +24764,11 @@ variant?: any = &#39;multi&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-52-design-system-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-52-design-system-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-54-design-system-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-54-design-system-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-52-design-system-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-54-design-system-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24462,9 +24910,9 @@ variant?: any = &#39;primary&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tags</h2>
       <div class="badges">
-        <label for="c-53-design-system-components-tags-props" class="badge ok as-toggle">7 prop types</label>
-        <label for="c-53-design-system-components-tags-info" class="badge info as-toggle">1 info</label>
-        <label for="c-53-design-system-components-tags-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-55-design-system-components-tags-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-55-design-system-components-tags-info" class="badge info as-toggle">1 info</label>
+        <label for="c-55-design-system-components-tags-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -24477,11 +24925,11 @@ variant?: any = &#39;primary&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-53-design-system-components-tags-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-53-design-system-components-tags-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-55-design-system-components-tags-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-55-design-system-components-tags-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-53-design-system-components-tags-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-55-design-system-components-tags-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24653,9 +25101,9 @@ width?: any = &#39;100%&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Textarea</h2>
       <div class="badges">
-        <label for="c-54-design-system-components-textarea-props" class="badge ok as-toggle">4 prop types</label>
-        <label for="c-54-design-system-components-textarea-info" class="badge info as-toggle">1 info</label>
-        <label for="c-54-design-system-components-textarea-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-56-design-system-components-textarea-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-56-design-system-components-textarea-info" class="badge info as-toggle">1 info</label>
+        <label for="c-56-design-system-components-textarea-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -24668,11 +25116,11 @@ width?: any = &#39;100%&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-54-design-system-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-54-design-system-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-56-design-system-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-56-design-system-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-54-design-system-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-56-design-system-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -24879,9 +25327,9 @@ width?: any = 670</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TLSBanner</h2>
       <div class="badges">
-        <label for="c-55-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-55-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
-        <label for="c-55-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-57-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-57-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
+        <label for="c-57-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -24893,9 +25341,9 @@ width?: any = 670</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-55-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-55-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-55-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-57-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-57-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-57-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -25275,9 +25723,9 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Tooltip</h2>
       <div class="badges">
-        <label for="c-56-design-system-components-tooltip-props" class="badge ok as-toggle">10 prop types</label>
-        <label for="c-56-design-system-components-tooltip-info" class="badge info as-toggle">1 info</label>
-        <label for="c-56-design-system-components-tooltip-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-58-design-system-components-tooltip-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-58-design-system-components-tooltip-info" class="badge info as-toggle">1 info</label>
+        <label for="c-58-design-system-components-tooltip-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -25290,11 +25738,11 @@ export const BannerExcludesLeftPanel: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-56-design-system-components-tooltip-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-56-design-system-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-58-design-system-components-tooltip-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-58-design-system-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-56-design-system-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-58-design-system-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -25532,9 +25980,9 @@ variant?: any = &#39;black&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TrialandUpgrade</h2>
       <div class="badges">
-        <label for="c-57-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-57-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
-        <label for="c-57-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-59-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-59-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
+        <label for="c-59-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -25546,9 +25994,9 @@ variant?: any = &#39;black&#39;</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-57-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-57-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-57-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-59-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-59-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-59-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -25610,6 +26058,59 @@ const topbandVariants = [
   { id: &#39;outline-leading&#39;, name: &#39;Outline with leading arrow&#39;, description: &#39;A leading upward arrow emphasizes the upgrade action without changing the trial status.&#39;, action: &#39;Upgrade&#39;, outlined: true, leadingArrow: true },
 ];
 
+function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
+  const { id, action } = treatment;
+  const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+  return (
+    &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
+      &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
+        &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
+        &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+          {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
+          {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
+          {action}
+          {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
+        &lt;/Button&gt;
+      &lt;/div&gt;
+      &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
+      &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
+        &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
+          &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
+        &lt;/Button&gt;
+      &lt;/Tooltip&gt;
+    &lt;/div&gt;
+  );
+}
+
+export const AccentRailFullPage: Story = {
+  name: &#39;Accent rail — Full page&#39;,
+  parameters: {
+    docs: { description: { story: &#39;Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
+  },
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Welcome Particia Boyle&#39; })).toBeVisible();
+    await expect(canvas.getByRole(&#39;region&#39;, { name: &#39;My open activities&#39; })).toHaveTextContent(&#39;CA Lead Follow up&#39;);
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Close banner&#39; })).not.toBeInTheDocument();
+    await expect(canvas.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
+    await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
+    const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
+    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;link-primary&#39;);
+    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline&#39;);
+    await expect(upgrade).toHaveStyle({ textDecorationLine: &#39;underline&#39; });
+    const onboarding = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
+    const search = canvas.getByRole(&#39;button&#39;, { name: &#39;Open search&#39; });
+    await expect(Boolean(upgrade.compareDocumentPosition(onboarding) &amp; Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await expect(Boolean(onboarding.compareDocumentPosition(search) &amp; Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await userEvent.click(search);
+    await expect(within(document.body).getByPlaceholderText(&#39;Press # for specific search&#39;)).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await expect(within(document.body).queryByPlaceholderText(&#39;Press # for specific search&#39;)).not.toBeInTheDocument();
+    await expect(onboarding).toBeVisible();
+  },
+};
+
 export const TopbandVariations: Story = {
   parameters: {
     docs: { description: { story: &#39;Top-band-only comparisons. Upgrade and onboarding are visual entry points, not connected subscription flows. Search remains functional in each example.&#39; } },
@@ -25621,33 +26122,14 @@ export const TopbandVariations: Story = {
         &lt;p&gt;Topband variations · Enterprise - Trial&lt;/p&gt;
       &lt;/header&gt;
       {topbandVariants.map((treatment, index) =&gt; {
-        const { id, name, action } = treatment;
-        const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+        const { id, name } = treatment;
         return (
         &lt;section key={id} className=&quot;trial-upgrade__example&quot; aria-labelledby={`trial-topband-${id}`}&gt;
           &lt;header className=&quot;trial-upgrade__example-heading&quot;&gt;
             &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
           &lt;/header&gt;
           &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
-              &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
-                &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
-                  &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                  &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
-                    {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
-                    {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
-                    {action}
-                    {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
-                  &lt;/Button&gt;
-                &lt;/div&gt;
-                &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
-                &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
-                  &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                    &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
-                  &lt;/Button&gt;
-                &lt;/Tooltip&gt;
-              &lt;/div&gt;
-            } /&gt;
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={renderTopbandTreatment(treatment)} /&gt;
           &lt;/div&gt;
         &lt;/section&gt;
         );
@@ -25752,6 +26234,15 @@ export const V1: Story = {
           
             <div class="note ok">
               <div class="row">
+                <span class="ex-name">Accent rail — Full page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AccentRailFullPage = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
                 <span class="ex-name">Topband Variations</span>
                 <span class="badge ok">story ok</span>
               </div>
@@ -25764,33 +26255,14 @@ export const V1: Story = {
       &lt;p&gt;Topband variations · Enterprise - Trial&lt;/p&gt;
     &lt;/header&gt;
     {topbandVariants.map((treatment, index) =&gt; {
-      const { id, name, action } = treatment;
-      const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+      const { id, name } = treatment;
       return (
       &lt;section key={id} className=&quot;trial-upgrade__example&quot; aria-labelledby={`trial-topband-${id}`}&gt;
         &lt;header className=&quot;trial-upgrade__example-heading&quot;&gt;
           &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
         &lt;/header&gt;
         &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
-            &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
-              &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
-                &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
-                  {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
-                  {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
-                  {action}
-                  {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
-                &lt;/Button&gt;
-              &lt;/div&gt;
-              &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
-              &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
-                &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                  &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
-                &lt;/Button&gt;
-              &lt;/Tooltip&gt;
-            &lt;/div&gt;
-          } /&gt;
+          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={renderTopbandTreatment(treatment)} /&gt;
         &lt;/div&gt;
       &lt;/section&gt;
       );
@@ -25837,9 +26309,9 @@ export const V1: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TypographyPage</h2>
       <div class="badges">
-        <label for="c-58-design-system-foundations-typography-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-58-design-system-foundations-typography-info" class="badge info as-toggle">1 info</label>
-        <label for="c-58-design-system-foundations-typography-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-60-design-system-foundations-typography-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-60-design-system-foundations-typography-info" class="badge info as-toggle">1 info</label>
+        <label for="c-60-design-system-foundations-typography-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -25851,9 +26323,9 @@ export const V1: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-58-design-system-foundations-typography-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-58-design-system-foundations-typography-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-58-design-system-foundations-typography-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-60-design-system-foundations-typography-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-60-design-system-foundations-typography-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-60-design-system-foundations-typography-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -26298,9 +26770,9 @@ export const AllTypography: StoryObj = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> UsageLimitNotification</h2>
       <div class="badges">
-        <label for="c-59-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-59-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
-        <label for="c-59-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
+        <label for="c-61-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-61-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
+        <label for="c-61-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
         
         
       </div>
@@ -26312,9 +26784,9 @@ export const AllTypography: StoryObj = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-59-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-59-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-59-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-61-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-61-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-61-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -29061,9 +29533,9 @@ export const InitialState: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> UserPicker</h2>
       <div class="badges">
-        <label for="c-60-design-system-components-userpicker-props" class="badge ok as-toggle">9 prop types</label>
-        <label for="c-60-design-system-components-userpicker-info" class="badge info as-toggle">1 info</label>
-        <label for="c-60-design-system-components-userpicker-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-62-design-system-components-userpicker-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-62-design-system-components-userpicker-info" class="badge info as-toggle">1 info</label>
+        <label for="c-62-design-system-components-userpicker-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -29076,11 +29548,11 @@ export const InitialState: Story = {
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-60-design-system-components-userpicker-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-60-design-system-components-userpicker-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-62-design-system-components-userpicker-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-62-design-system-components-userpicker-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-60-design-system-components-userpicker-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-62-design-system-components-userpicker-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29286,9 +29758,9 @@ width?: any = 390</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> UserSelectionModal</h2>
       <div class="badges">
-        <label for="c-61-design-system-components-user-selection-modal-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-63-design-system-components-user-selection-modal-props" class="badge ok as-toggle">10 prop types</label>
         
-        <label for="c-61-design-system-components-user-selection-modal-stories" class="badge ok as-toggle">14 stories</label>
+        <label for="c-63-design-system-components-user-selection-modal-stories" class="badge ok as-toggle">14 stories</label>
         
         
       </div>
@@ -29302,10 +29774,10 @@ width?: any = 390</code></pre>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-61-design-system-components-user-selection-modal-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-63-design-system-components-user-selection-modal-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-61-design-system-components-user-selection-modal-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-63-design-system-components-user-selection-modal-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29538,9 +30010,9 @@ variant?: &#39;default&#39; | &#39;individual-users&#39; = &#39;default&#39;</co
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> VerticalTabs</h2>
       <div class="badges">
-        <label for="c-62-design-system-components-verticaltabs-props" class="badge ok as-toggle">6 prop types</label>
-        <label for="c-62-design-system-components-verticaltabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-62-design-system-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-64-design-system-components-verticaltabs-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-64-design-system-components-verticaltabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-64-design-system-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -29553,11 +30025,11 @@ variant?: &#39;default&#39; | &#39;individual-users&#39; = &#39;default&#39;</co
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-62-design-system-components-verticaltabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-62-design-system-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-64-design-system-components-verticaltabs-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-64-design-system-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-62-design-system-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-64-design-system-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29731,9 +30203,9 @@ Figma: Pascal Stone &quot;Setup Left Menu&quot; (79954:198542).</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> WMSBar</h2>
       <div class="badges">
-        <label for="c-63-design-system-components-wmsbar-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-63-design-system-components-wmsbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-63-design-system-components-wmsbar-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-65-design-system-components-wmsbar-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-65-design-system-components-wmsbar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-65-design-system-components-wmsbar-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -29746,11 +30218,11 @@ Figma: Pascal Stone &quot;Setup Left Menu&quot; (79954:198542).</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-63-design-system-components-wmsbar-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-63-design-system-components-wmsbar-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-65-design-system-components-wmsbar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-65-design-system-components-wmsbar-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-63-design-system-components-wmsbar-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-65-design-system-components-wmsbar-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -29862,9 +30334,9 @@ shortcut?: any = &#39;Ctrl+Space&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> WMSToaster</h2>
       <div class="badges">
-        <label for="c-64-design-system-components-wmstoaster-props" class="badge ok as-toggle">3 prop types</label>
-        <label for="c-64-design-system-components-wmstoaster-info" class="badge info as-toggle">1 info</label>
-        <label for="c-64-design-system-components-wmstoaster-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-66-design-system-components-wmstoaster-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-66-design-system-components-wmstoaster-info" class="badge info as-toggle">1 info</label>
+        <label for="c-66-design-system-components-wmstoaster-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -29877,11 +30349,11 @@ shortcut?: any = &#39;Ctrl+Space&#39;</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-64-design-system-components-wmstoaster-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-64-design-system-components-wmstoaster-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-66-design-system-components-wmstoaster-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-66-design-system-components-wmstoaster-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-64-design-system-components-wmstoaster-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-66-design-system-components-wmstoaster-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -30038,7 +30510,7 @@ variant?: any = &#39;success&#39;</code></pre>
           <label for="no-component-found-toggle" class="group-header">
             <span class="caret">▸</span>
             <span class="group-title">No component found</span>
-            <span class="group-count">21</span>
+            <span class="group-count">23</span>
           </label>
           <div class="group-cards">
 <article
@@ -37974,14 +38446,279 @@ export const V2AddGroup: Story = {
   no-story-error
   no-doc-error"
   role="listitem"
+  aria-label="ManageScheduledEmails">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> ManageScheduledEmails</h2>
+      <div class="badges">
+        <label for="c-error-10-work-items-manage-scheduled-emails-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-10-work-items-manage-scheduled-emails-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-10-work-items-manage-scheduled-emails-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/ManageScheduledEmails.stories.tsx">work-items-manage-scheduled-emails · ./src/design-system/patterns/ManageScheduledEmails.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-10-work-items-manage-scheduled-emails-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-10-work-items-manage-scheduled-emails-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-10-work-items-manage-scheduled-emails-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+  14 | import &#39;./ManageScheduledEmails.css&#39;;
+  15 |
+&gt; 16 | const meta = {
+     | ^
+  17 |   title: &#39;Work Items/Manage Scheduled Emails&#39;,
+  18 |   parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Screenshot recreation of Analytics scheduled emails. Search, filters, selection, pagination and scheduler creation are local preview interactions; no emails are sent or scheduled.&#39; } } },
+  19 | } satisfies Meta;
+
+./src/design-system/patterns/ManageScheduledEmails.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, within } from &#39;storybook/test&#39;;
+import { NextGenLeftMenu } from &#39;../components/NextGenLeftMenu/NextGenLeftMenu&#39;;
+import { NextGenTopBand } from &#39;../components/NextGenTopBand/NextGenTopBand&#39;;
+import { WMSBar } from &#39;../components/WMSBar/WMSBar&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Input } from &#39;../components/Input/Input&#39;;
+import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
+import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
+import { HelpCircle, Info, ModuleLeads, ModuleContacts, ModuleAccounts, ModuleDeals, ModuleForecasts, ModuleDocs, ModuleSocial, ModuleMyJobs, ModuleMeeting, ModuleActivities, ModuleProducts, ModuleCustom } from &#39;../foundations/icons/Icons&#39;;
+import &#39;./ManageScheduledEmails.css&#39;;
+
+const meta = {
+  title: &#39;Work Items/Manage Scheduled Emails&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { description: { component: &#39;Screenshot recreation of Analytics scheduled emails. Search, filters, selection, pagination and scheduler creation are local preview interactions; no emails are sent or scheduled.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+type Schedule = { id: string; name: string; dashboard: string; frequency: string; cadence: string; last: string; next: string; owner: string; status: string; created: string; modified: string; modifiedDate: string; avatar: string };
+const topNav = [{ id: &#39;home&#39;, label: &#39;Home&#39;, iconName: &#39;CrmNewhome&#39; }, { id: &#39;analytics&#39;, label: &#39;Analytics&#39;, iconName: &#39;CrmNewDashboard&#39; }];
+const modules = [
+  { id: &#39;sales&#39;, label: &#39;Sales&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;leads&#39;, label: &#39;Leads&#39;, icon: ModuleLeads }, { id: &#39;contacts&#39;, label: &#39;Contacts&#39;, icon: ModuleContacts },
+    { id: &#39;accounts&#39;, label: &#39;Accounts&#39;, icon: ModuleAccounts }, { id: &#39;deals&#39;, label: &#39;Deals&#39;, icon: ModuleDeals },
+    { id: &#39;forecasts&#39;, label: &#39;Forecasts&#39;, icon: ModuleForecasts }, { id: &#39;documents&#39;, label: &#39;Documents&#39;, icon: ModuleDocs }, { id: &#39;campaigns&#39;, label: &#39;Campaigns&#39;, icon: ModuleSocial },
+  ] },
+  { id: &#39;activities&#39;, label: &#39;Activities&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;tasks&#39;, label: &#39;Tasks&#39;, icon: ModuleMyJobs }, { id: &#39;meetings&#39;, label: &#39;Meetings&#39;, icon: ModuleMeeting }, { id: &#39;calls&#39;, label: &#39;Calls&#39;, icon: ModuleActivities },
+  ] },
+  { id: &#39;inventory&#39;, label: &#39;Inventory&#39;, type: &#39;folder&#39;, children: [
+    { id: &#39;products&#39;, label: &#39;Products&#39;, icon: ModuleProducts }, ...[&#39;Price Books&#39;, &#39;Quotes&#39;, &#39;Sales Orders&#39;, &#39;Purchase Orders&#39;, &#39;Invoices&#39;, &#39;Vendors&#39;].map(label =&gt; ({ id: label.toLowerCase().replaceAll(&#39; &#39;, &#39;-&#39;), label, icon: ModuleCustom })),
+  ] },
+  { id: &#39;support&#39;, label: &#39;Support&#39;, type: &#39;folder&#39;, children: [{ id: &#39;cases&#39;, label: &#39;Cases&#39;, icon: ModuleCustom }] },
+];
+const initialRows: Schedule[] = Array.from({ length: 98 }, (_, index) =&gt; {
+  const first = [
+    { name: &quot;TODAY’S LEADS&quot;, dashboard: &#39;Lead Analytics&#39;, frequency: &#39;Yearly on 4th Sunday of January, June, July, August at 12:00 AM&#39;, cadence: &#39;Yearly&#39;, last: &#39;-&#39;, next: &#39;2 Dec, 2026&#39; },
+    { name: &#39;LEAD GENERATION TARGET - THIS MONTH&#39;, frequency: &#39;Weekly on Tuesday at 1:00 AM&#39;, cadence: &#39;Weekly&#39;, last: &#39;2 Dec, 2026&#39;, next: &#39;15 Dec, 2026&#39; },
+    { name: &#39;REVENUE THIS MONTH&#39;, frequency: &#39;Daily at 4:30 PM&#39;, last: &#39;5 Dec, 2026&#39;, next: &#39;7 Dec, 2026&#39; },
+    { name: &#39;ACCOUNTS THIS MONTH&#39;, frequency: &#39;Daily at 5:00 PM&#39;, last: &#39;4 Dec, 2026&#39;, next: &#39;5 Dec, 2026&#39; },
+    { name: &#39;notes notes&#39;, frequency: &#39;Sent Once on 3 Dec, 2026 at 12:00 AM&#39;, cadence: &#39;Once&#39;, last: &#39;-&#39;, next: &#39;3 Dec, 2026&#39; },
+  ][index];
+  return { id: `schedule-${index + 1}`, name: &#39;LEADS THIS MONTH&#39;, dashboard: &#39;Org Overview&#39;, frequency: &#39;Daily at 12:00 AM&#39;, cadence: &#39;Daily&#39;, last: &#39;7 Dec, 2026&#39;, next: &#39;8 Dec, 2026&#39;, owner: &#39;Patricia Boyle&#39;, status: &#39;Active&#39;, created: &#39;1 Dec, 2026 at 9:00 AM&#39;, modified: &#39;7 Dec, 2026 at 4:30 PM&#39;, modifiedDate: &#39;7 Dec, 2026&#39;, avatar: &#39;/images/avatars/user_01.jpg&#39;, ...first };
+});
+const options = (labels: string[]) =&gt; labels.map(label =&gt; ({ label, value: label }));
+
+// Story-local composition of existing design-system components.
+function ScheduledEmailsPage() {
+  const [rows, setRows] = useState(initialRows);
+  const [query, setQuery] = useState(&#39;&#39;);
+  const [dashboard, setDashboard] = useState(&#39;All Schedules&#39;);
+  const [status, setStatus] = useState(&#39;Active&#39;);
+  const [cadence, setCadence] = useState(&#39;All Frequency&#39;);
+  const [selectedIds, setSelectedIds] = useState&lt;string[]&gt;([]);
+  const [pageSize, setPageSize] = useState(&#39;200&#39;);
+  const [page, setPage] = useState(0);
+  const [notice, setNotice] = useState(&#39;&#39;);
+  const [dialog, setDialog] = useState&lt;Schedule | &#39;new&#39; | &#39;help&#39; | null&gt;(null);
+  const [name, setName] = useState(&#39;&#39;);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const filtered = rows.filter(row =&gt; row.name.toLowerCase().includes(query.toLowerCase()) &amp;&amp; (dashboard === &#39;All Schedules&#39; || row.dashboard === dashboard) &amp;&amp; (status === &#39;All Statuses&#39; || row.status === status) &amp;&amp; (cadence === &#39;All Frequency&#39; || row.cadence === cadence));
+  const start = page * Number(pageSize);
+  const visible = filtered.slice(start, start + Number(pageSize));
+  const resetPage = () =&gt; { setPage(0); setSelectedIds([]); };
+  const text = (value: string) =&gt; &lt;span className=&quot;scheduled-emails__truncate&quot; title={value}&gt;{value}&lt;/span&gt;;
+  const columns = [
+    { key: &#39;name&#39;, label: &#39;Components&#39;, width: 263, render: (value: string, row: Schedule) =&gt; &lt;span className=&quot;scheduled-emails__component&quot;&gt;&lt;Button variant=&quot;link-primary&quot; className=&quot;scheduled-emails__link&quot; onClick={() =&gt; setDialog(row)} title={value}&gt;{value}&lt;/Button&gt;&lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor maxWidth={600} content={&lt;span className=&quot;scheduled-emails__audit-details&quot;&gt;&lt;span&gt;&lt;strong&gt;Created&lt;/strong&gt;&lt;span&gt;{row.owner} on {row.created}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;}&gt;&lt;button type=&quot;button&quot; className=&quot;scheduled-emails__info&quot; aria-label={`Creation details for ${value}`}&gt;&lt;Info aria-hidden=&quot;true&quot; /&gt;&lt;/button&gt;&lt;/Tooltip&gt;&lt;/span&gt; },
+    { key: &#39;dashboard&#39;, label: &#39;Associated Dashboard&#39;, width: 263, render: (value: string) =&gt; &lt;Button variant=&quot;link-primary&quot; className=&quot;scheduled-emails__link&quot; onClick={() =&gt; setNotice(`${value} selected. Dashboard navigation is a local preview.`)} title={value}&gt;{value}&lt;/Button&gt; },
+    { key: &#39;frequency&#39;, label: &#39;Frequency&#39;, width: 330, render: text },
+    { key: &#39;last&#39;, label: &#39;Scheduler Last Run&#39;, width: 158, render: text },
+    { key: &#39;next&#39;, label: &#39;Scheduler Next Run&#39;, width: 158, render: text },
+    { key: &#39;modifiedDate&#39;, label: &#39;Last Modified&#39;, width: 180, render: (value: string, row: Schedule) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; showArrow offset={2} maxWidth={600} wrapperStyle={{ display: &#39;inline-flex&#39;, maxWidth: &#39;100%&#39; }} content={&lt;span className=&quot;scheduled-emails__audit-details&quot;&gt;&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;span&gt;{row.owner} on {row.modified}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;}&gt;&lt;span className=&quot;scheduled-emails__modified&quot; tabIndex={0} aria-label={`Last modified by ${row.owner} on ${row.modified}`}&gt;&lt;img src={row.avatar} alt=&quot;&quot; className=&quot;scheduled-emails__avatar&quot; /&gt;&lt;span&gt;{value}&lt;/span&gt;&lt;/span&gt;&lt;/Tooltip&gt; },
+  ];
+  const detail = dialog &amp;&amp; typeof dialog === &#39;object&#39; ? dialog : null;
+  return &lt;div className=&quot;scheduled-emails&quot;&gt;
+    &lt;div className=&quot;scheduled-emails__shell&quot;&gt;
+      &lt;aside className=&quot;scheduled-emails__sidebar&quot; data-open={menuOpen || undefined} aria-label=&quot;CRM navigation&quot;&gt;
+        &lt;NextGenLeftMenu width={240} activeId=&quot;analytics&quot; topNavItems={topNav} modules={modules} defaultOpenFolders={[&#39;sales&#39;, &#39;activities&#39;, &#39;inventory&#39;, &#39;support&#39;]} teamspaceName=&quot;CRM Teamspace&quot; onItemClick={(id: string) =&gt; { setMenuOpen(false); setNotice(`${id} selected. Navigation is a local preview.`); }} /&gt;
+      &lt;/aside&gt;
+      &lt;div className=&quot;scheduled-emails__workspace&quot;&gt;
+        &lt;NextGenTopBand moduleLabel=&quot;Analytics&quot; searchPlaceholder=&quot;Search records&quot; showTerritory={false} /&gt;
+        &lt;main aria-labelledby=&quot;scheduled-emails-title&quot;&gt;
+          &lt;header className=&quot;scheduled-emails__heading&quot;&gt;
+            &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Back to Analytics&quot; onClick={() =&gt; setNotice(&#39;Analytics selected. This preview stays on Manage Scheduled Emails.&#39;)}&gt;&lt;span aria-hidden=&quot;true&quot;&gt;←&lt;/span&gt;&lt;/Button&gt;
+            &lt;h1 id=&quot;scheduled-emails-title&quot;&gt;Manage Scheduled Emails&lt;/h1&gt;
+            &lt;Button variant=&quot;link-default&quot; className=&quot;scheduled-emails__help&quot; onClick={() =&gt; setDialog(&#39;help&#39;)}&gt;&lt;HelpCircle /&gt; Help&lt;/Button&gt;
+          &lt;/header&gt;
+          &lt;div className=&quot;scheduled-emails__content&quot;&gt;
+            &lt;Button className=&quot;scheduled-emails__mobile-toggle&quot; variant=&quot;default&quot; aria-expanded={menuOpen} onClick={() =&gt; setMenuOpen(current =&gt; !current)}&gt;{menuOpen ? &#39;Close navigation&#39; : &#39;Open navigation&#39;}&lt;/Button&gt;
+            &lt;section className=&quot;scheduled-emails__toolbar&quot; aria-label=&quot;Schedule filters&quot;&gt;
+              &lt;Input type=&quot;search&quot; aria-label=&quot;Search by Components&quot; placeholder=&quot;Search by Components&quot; width={285} value={query} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; { setQuery(event.target.value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule dashboard&quot; options={options([&#39;All Schedules&#39;, &#39;Lead Analytics&#39;, &#39;Org Overview&#39;])} value={dashboard} onChange={(value: string) =&gt; { setDashboard(value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule status&quot; options={options([&#39;All Statuses&#39;, &#39;Active&#39;, &#39;Inactive&#39;])} value={status} onChange={(value: string) =&gt; { setStatus(value); resetPage(); }} /&gt;
+              &lt;Dropdown width={150} triggerAriaLabel=&quot;Schedule frequency&quot; options={options([&#39;All Frequency&#39;, &#39;Daily&#39;, &#39;Weekly&#39;, &#39;Yearly&#39;, &#39;Once&#39;])} value={cadence} onChange={(value: string) =&gt; { setCadence(value); resetPage(); }} /&gt;
+              &lt;Button className=&quot;scheduled-emails__new&quot; onClick={() =&gt; { setName(&#39;&#39;); setDialog(&#39;new&#39;); }}&gt;New Scheduler&lt;/Button&gt;
+            &lt;/section&gt;
+            {(notice || selectedIds.length &gt; 0) &amp;&amp; &lt;div className=&quot;scheduled-emails__notice&quot; role=&quot;status&quot;&gt;{selectedIds.length ? `${selectedIds.length} schedules selected` : notice}&lt;/div&gt;}
+            &lt;section className=&quot;scheduled-emails__list&quot; aria-label=&quot;Scheduled emails&quot;&gt;
+              &lt;SetupTable columns={columns} rows={visible} resizable={false} selectable selectedIds={selectedIds} onSelectionChange={setSelectedIds} width=&quot;100%&quot; maxHeight=&quot;calc(100dvh - 310px)&quot; emptyMessage=&quot;No schedules match your filters.&quot; /&gt;
+              &lt;footer className=&quot;scheduled-emails__footer&quot;&gt;
+                &lt;span role=&quot;status&quot;&gt;Total Schedules &lt;strong&gt;{filtered.length}&lt;/strong&gt;&lt;/span&gt;
+                &lt;div className=&quot;scheduled-emails__pagination&quot;&gt;
+                  &lt;Dropdown size=&quot;sm&quot; width={60} triggerAriaLabel=&quot;Schedules per page&quot; value={pageSize} options={options([&#39;20&#39;, &#39;50&#39;, &#39;100&#39;, &#39;200&#39;])} onChange={(value: string) =&gt; { setPageSize(value); resetPage(); }} /&gt;
+                  &lt;span&gt;{filtered.length ? start + 1 : 0} - {Math.min(start + Number(pageSize), filtered.length)}&lt;/span&gt;
+                  &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Previous page&quot; disabled={page === 0} onClick={() =&gt; { setPage(current =&gt; current - 1); setSelectedIds([]); }}&gt;‹&lt;/Button&gt;
+                  &lt;Button variant=&quot;link-default&quot; aria-label=&quot;Next page&quot; disabled={start + Number(pageSize) &gt;= filtered.length} onClick={() =&gt; { setPage(current =&gt; current + 1); setSelectedIds([]); }}&gt;›&lt;/Button&gt;
+                &lt;/div&gt;
+              &lt;/footer&gt;
+            &lt;/section&gt;
+          &lt;/div&gt;
+        &lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;WMSBar /&gt;
+    &lt;Modal isOpen={dialog !== null} title={dialog === &#39;new&#39; ? &#39;New Scheduler&#39; : dialog === &#39;help&#39; ? &#39;Manage Scheduled Emails help&#39; : detail?.name ?? &#39;Schedule details&#39;} onClose={() =&gt; setDialog(null)} saveLabel={dialog === &#39;new&#39; ? &#39;Create preview schedule&#39; : &#39;Done&#39;} saveDisabled={dialog === &#39;new&#39; &amp;&amp; !name.trim()} onSave={() =&gt; {
+      if (dialog === &#39;new&#39; &amp;&amp; name.trim()) {
+        setRows(current =&gt; [{ id: `schedule-${current.length + 1}`, name: name.trim(), dashboard: &#39;Org Overview&#39;, frequency: &#39;Daily at 12:00 AM&#39;, cadence: &#39;Daily&#39;, last: &#39;-&#39;, next: &#39;8 Dec, 2026&#39;, owner: &#39;Patricia Boyle&#39;, status: &#39;Active&#39;, created: &#39;7 Dec, 2026 at 4:30 PM&#39;, modified: &#39;7 Dec, 2026 at 4:30 PM&#39;, modifiedDate: &#39;7 Dec, 2026&#39;, avatar: &#39;/images/avatars/user_01.jpg&#39; }, ...current]);
+        setQuery(&#39;&#39;); setDashboard(&#39;All Schedules&#39;); setStatus(&#39;Active&#39;); setCadence(&#39;All Frequency&#39;); resetPage();
+        setNotice(&#39;Preview schedule created locally. No email will be sent.&#39;);
+      }
+      setDialog(null);
+    }}&gt;
+      {dialog === &#39;new&#39; ? &lt;div className=&quot;scheduled-emails__dialog&quot;&gt;&lt;p&gt;Local preview only. No email will be sent or scheduled.&lt;/p&gt;&lt;Input label=&quot;Component name&quot; layout=&quot;vertical&quot; width=&quot;100%&quot; value={name} onChange={(event: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setName(event.target.value)} /&gt;&lt;p&gt;Org Overview · Daily at 12:00 AM&lt;/p&gt;&lt;/div&gt; : dialog === &#39;help&#39; ? &lt;p&gt;Search components, filter by dashboard, status or frequency, and select schedules using the checkboxes. Hover over truncated values for their full text. This is a local UI preview; no CRM data is changed.&lt;/p&gt; : detail ? &lt;dl className=&quot;scheduled-emails__dialog&quot;&gt;{[[&#39;Associated Dashboard&#39;, detail.dashboard], [&#39;Frequency&#39;, detail.frequency], [&#39;Scheduler Last Run&#39;, detail.last], [&#39;Scheduler Next Run&#39;, detail.next], [&#39;Created&#39;, `${detail.owner} on ${detail.created}`], [&#39;Last Modified&#39;, `${detail.owner} on ${detail.modified}`]].map(([label, value]) =&gt; &lt;div key={label}&gt;&lt;dt&gt;{label}&lt;/dt&gt;&lt;dd&gt;{value}&lt;/dd&gt;&lt;/div&gt;)}&lt;/dl&gt; : null}
+    &lt;/Modal&gt;
+  &lt;/div&gt;;
+}
+
+export const Default: Story = {
+  render: () =&gt; &lt;ScheduledEmailsPage /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Manage Scheduled Emails&#39; })).toBeVisible();
+    await expect(canvas.getByText(&#39;Total Schedules&#39;)).toHaveTextContent(&#39;98&#39;);
+    await expect(canvas.getByRole(&#39;columnheader&#39;, { name: &#39;Last Modified&#39; })).toBeVisible();
+    const creationInfo = canvas.getByRole(&#39;button&#39;, { name: &#39;Creation details for TODAY’S LEADS&#39; });
+    await expect(creationInfo).toHaveStyle({ opacity: &#39;0&#39;, cursor: &#39;default&#39; });
+    await userEvent.hover(creationInfo);
+    await expect(await within(document.body).findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;CreatedPatricia Boyle on 1 Dec, 2026 at 9:00 AM&#39;);
+    await userEvent.unhover(creationInfo);
+    const modified = canvas.getAllByLabelText(&#39;Last modified by Patricia Boyle on 7 Dec, 2026 at 4:30 PM&#39;)[0];
+    await userEvent.hover(modified);
+    await expect(await within(document.body).findByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Last ModifiedPatricia Boyle on 7 Dec, 2026 at 4:30 PM&#39;);
+    await userEvent.unhover(modified);
+    const search = canvas.getByRole(&#39;searchbox&#39;, { name: &#39;Search by Components&#39; });
+    await userEvent.type(search, &#39;REVENUE&#39;);
+    await expect(canvas.getByRole(&#39;button&#39;, { name: &#39;REVENUE THIS MONTH&#39; })).toBeVisible();
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;ACCOUNTS THIS MONTH&#39; })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole(&#39;checkbox&#39;, { name: &#39;Select all rows&#39; }));
+    await expect(canvas.getByText(&#39;1 schedules selected&#39;)).toBeVisible();
+    await userEvent.clear(search);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Schedule frequency&#39; }));
+    await userEvent.click(within(document.body).getByRole(&#39;option&#39;, { name: &#39;Weekly&#39;, exact: true }));
+    await expect(canvas.getByRole(&#39;button&#39;, { name: &#39;LEAD GENERATION TARGET - THIS MONTH&#39; })).toBeVisible();
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;REVENUE THIS MONTH&#39; })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Schedule frequency&#39; }));
+    await userEvent.click(within(document.body).getByRole(&#39;option&#39;, { name: &#39;All Frequency&#39;, exact: true }));
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;New Scheduler&#39; }));
+    const dialog = within(await within(document.body).findByRole(&#39;dialog&#39;));
+    await expect(dialog.getByText(&#39;Local preview only. No email will be sent or scheduled.&#39;)).toBeVisible();
+    await userEvent.click(dialog.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39; }));
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    Dropdown,
+    HelpCircle,
+    Info,
+    Input,
+    Modal,
+    NextGenLeftMenu,
+    NextGenTopBand,
+    SetupTable,
+    Tooltip,
+    WMSBar,
+} from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;ScheduledEmailsPage /&gt;;</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
   aria-label="minimal">
   <div class="head">
     <div class="title">
       <h2><span class="status-dot dot-err"></span> minimal</h2>
       <div class="badges">
-        <label for="c-error-10-work-items-crm-homepage-minimal-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-10-work-items-crm-homepage-minimal-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-10-work-items-crm-homepage-minimal-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-error-11-work-items-crm-homepage-minimal-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-11-work-items-crm-homepage-minimal-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-11-work-items-crm-homepage-minimal-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -37993,9 +38730,9 @@ export const V2AddGroup: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-10-work-items-crm-homepage-minimal-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-10-work-items-crm-homepage-minimal-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-10-work-items-crm-homepage-minimal-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-11-work-items-crm-homepage-minimal-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-11-work-items-crm-homepage-minimal-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-11-work-items-crm-homepage-minimal-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -39297,9 +40034,9 @@ export const ChartDrilldown: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> minimal-drilldown</h2>
       <div class="badges">
-        <label for="c-error-11-work-items-crm-homepage-minimal-drilldown-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-11-work-items-crm-homepage-minimal-drilldown-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-11-work-items-crm-homepage-minimal-drilldown-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-error-12-work-items-crm-homepage-minimal-drilldown-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-12-work-items-crm-homepage-minimal-drilldown-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-12-work-items-crm-homepage-minimal-drilldown-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -39311,9 +40048,9 @@ export const ChartDrilldown: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-11-work-items-crm-homepage-minimal-drilldown-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-11-work-items-crm-homepage-minimal-drilldown-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-11-work-items-crm-homepage-minimal-drilldown-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-12-work-items-crm-homepage-minimal-drilldown-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-12-work-items-crm-homepage-minimal-drilldown-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-12-work-items-crm-homepage-minimal-drilldown-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -39476,9 +40213,9 @@ export const Pipeline: Story = { render: () =&gt; &lt;Preview selection={{ kind:
     <div class="title">
       <h2><span class="status-dot dot-err"></span> PortalUI</h2>
       <div class="badges">
-        <label for="c-error-12-work-items-portal-ui-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-12-work-items-portal-ui-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-12-work-items-portal-ui-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-error-13-work-items-portal-ui-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-13-work-items-portal-ui-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-13-work-items-portal-ui-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -39490,9 +40227,9 @@ export const Pipeline: Story = { render: () =&gt; &lt;Preview selection={{ kind:
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-12-work-items-portal-ui-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-12-work-items-portal-ui-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-12-work-items-portal-ui-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-13-work-items-portal-ui-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-13-work-items-portal-ui-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-13-work-items-portal-ui-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -41417,9 +42154,9 @@ export const Users = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> PortalUserinFilters</h2>
       <div class="badges">
-        <label for="c-error-13-work-items-portal-user-in-filters-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-13-work-items-portal-user-in-filters-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-13-work-items-portal-user-in-filters-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-14-work-items-portal-user-in-filters-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-14-work-items-portal-user-in-filters-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-14-work-items-portal-user-in-filters-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -41431,9 +42168,9 @@ export const Users = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-13-work-items-portal-user-in-filters-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-13-work-items-portal-user-in-filters-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-13-work-items-portal-user-in-filters-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-14-work-items-portal-user-in-filters-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-14-work-items-portal-user-in-filters-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-14-work-items-portal-user-in-filters-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -41714,9 +42451,9 @@ export const InCustomView: Story = { render: () =&gt; &lt;CustomView /&gt; };
     <div class="title">
       <h2><span class="status-dot dot-err"></span> RecordAuthentication</h2>
       <div class="badges">
-        <label for="c-error-14-work-items-record-authentication-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-14-work-items-record-authentication-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-14-work-items-record-authentication-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-error-15-work-items-record-authentication-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-15-work-items-record-authentication-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-15-work-items-record-authentication-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -41728,9 +42465,9 @@ export const InCustomView: Story = { render: () =&gt; &lt;CustomView /&gt; };
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-14-work-items-record-authentication-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-14-work-items-record-authentication-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-14-work-items-record-authentication-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-15-work-items-record-authentication-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-15-work-items-record-authentication-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-15-work-items-record-authentication-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -42692,9 +43429,9 @@ export const RecordConfiguration: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> RelatedListViews</h2>
       <div class="badges">
-        <label for="c-error-15-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-15-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-15-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-16-work-items-related-list-views-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-16-work-items-related-list-views-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-16-work-items-related-list-views-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -42706,9 +43443,9 @@ export const RecordConfiguration: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-15-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-15-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-15-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-16-work-items-related-list-views-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-16-work-items-related-list-views-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-16-work-items-related-list-views-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -43013,9 +43750,9 @@ export const ManageViews: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SBConnections</h2>
       <div class="badges">
-        <label for="c-error-16-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-16-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-16-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-error-17-work-items-sb-connections-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-17-work-items-sb-connections-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-17-work-items-sb-connections-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -43027,9 +43764,9 @@ export const ManageViews: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-16-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-16-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-16-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-17-work-items-sb-connections-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-17-work-items-sb-connections-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-17-work-items-sb-connections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -43353,9 +44090,9 @@ export const DiagramOnly: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> SendDashboardScheduler</h2>
       <div class="badges">
-        <label for="c-error-17-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-17-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-17-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-error-18-work-items-send-dashboard-scheduler-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-18-work-items-send-dashboard-scheduler-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-18-work-items-send-dashboard-scheduler-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -43367,9 +44104,9 @@ export const DiagramOnly: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-17-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-17-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-17-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-18-work-items-send-dashboard-scheduler-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-18-work-items-send-dashboard-scheduler-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-18-work-items-send-dashboard-scheduler-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -44557,14 +45294,197 @@ export const SendDashboardScheduler = {
   no-story-error
   no-doc-error"
   role="listitem"
+  aria-label="Sortvaluesforalllayouts">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sortvaluesforalllayouts</h2>
+      <div class="badges">
+        <label for="c-error-19-work-items-sort-values-for-all-layouts-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-19-work-items-sort-values-for-all-layouts-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-19-work-items-sort-values-for-all-layouts-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx">work-items-sort-values-for-all-layouts · ./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-19-work-items-sort-values-for-all-layouts-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-19-work-items-sort-values-for-all-layouts-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-19-work-items-sort-values-for-all-layouts-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+   8 | import &#39;./SortValuesForAllLayouts.css&#39;;
+   9 |
+&gt; 10 | const meta = {
+     | ^
+  11 |   title: &#39;Work Items/Sort values for all layouts&#39;,
+  12 |   parameters: { layout: &#39;fullscreen&#39;, docs: { source: { type: &#39;code&#39; }, description: { component: &#39;Reorder Salutation values across layouts, with Module Builder as context. Save commits the order locally; Cancel discards the draft. Drag a value row or focus a value and use the arrow keys.&#39; } } },
+  13 | } satisfies Meta;
+
+./src/design-system/patterns/SortValuesForAllLayouts.stories.tsx:
+import { useState } from &#39;react&#39;;
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
+import { Button } from &#39;../components/Button/Button&#39;;
+import { Modal } from &#39;../components/Modal/Modal&#39;;
+import { Dragger } from &#39;../components/Dragger/Dragger&#39;;
+import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
+import &#39;./SortValuesForAllLayouts.css&#39;;
+
+const meta = {
+  title: &#39;Work Items/Sort values for all layouts&#39;,
+  parameters: { layout: &#39;fullscreen&#39;, docs: { source: { type: &#39;code&#39; }, description: { component: &#39;Reorder Salutation values across layouts, with Module Builder as context. Save commits the order locally; Cancel discards the draft. Drag a value row or focus a value and use the arrow keys.&#39; } } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj&lt;typeof meta&gt;;
+
+const initialValues = [&#39;Dr.&#39;, &#39;Mr.&#39;, &#39;Mrs.&#39;, &#39;Ms.&#39;, &#39;Prof.&#39;, &#39;tes&#39;, &#39;test&#39;, &#39;testing&#39;];
+
+function SortValuesPage() {
+  const [values, setValues] = useState(initialValues);
+  const [draft, setDraft] = useState(initialValues);
+  const [open, setOpen] = useState(true);
+  const [notice, setNotice] = useState(&#39;&#39;);
+  const openSort = () =&gt; { setDraft([...values]); setNotice(&#39;&#39;); setOpen(true); };
+  const move = (value: string, direction: number) =&gt; {
+    setDraft(current =&gt; {
+      const index = current.indexOf(value);
+      const target = index + direction;
+      if (target &lt; 0 || target &gt;= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+  return &lt;div className=&quot;sort-layouts&quot;&gt;
+    &lt;div className=&quot;sort-layouts__builder&quot; inert={open}&gt;
+      &lt;LayoutEditorPage initialView=&quot;create&quot; /&gt;
+      &lt;div className=&quot;sort-layouts__actions&quot;&gt;
+        &lt;Button variant=&quot;default&quot; onClick={openSort}&gt;Sort values for all layouts&lt;/Button&gt;
+        &lt;span role=&quot;status&quot;&gt;{notice || `Salutation order: ${values.join(&#39;, &#39;)}`}&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;Modal isOpen={open} title={&#39;Sort values for all layouts - &quot;Salutation&quot;&#39;} width={460} className=&quot;sort-layouts__modal&quot; disableAutoFocus onClose={() =&gt; setOpen(false)} onSave={() =&gt; { setValues([...draft]); setOpen(false); setNotice(&#39;Salutation order saved for all layouts.&#39;); }}&gt;
+      &lt;div className=&quot;sort-layouts__sort-card&quot; aria-label=&quot;Salutation sorting&quot;&gt;
+        &lt;Dragger items={draft} onChange={setDraft} gripperOnHover dragPreviewClassName=&quot;sort-layouts__drag-preview&quot; renderItem={(value: string) =&gt; &lt;button type=&quot;button&quot; className=&quot;sort-layouts__value&quot; aria-label={`Reorder ${value}`} title=&quot;Drag the row or use Arrow Up and Arrow Down to reorder&quot; onKeyDown={event =&gt; {
+          if (event.key === &#39;ArrowUp&#39; || event.key === &#39;ArrowDown&#39;) { event.preventDefault(); move(value, event.key === &#39;ArrowUp&#39; ? -1 : 1); }
+        }}&gt;{value}&lt;/button&gt;} /&gt;
+      &lt;/div&gt;
+    &lt;/Modal&gt;
+  &lt;/div&gt;;
+}
+
+export const Default: Story = {
+  render: () =&gt; &lt;SortValuesPage /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Sort values for all layouts - &quot;Salutation&quot;&#39; });
+    const modal = within(dialog);
+    await expect(modal.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })).toHaveLength(8);
+    await waitFor(() =&gt; {
+      const title = modal.getByRole(&#39;heading&#39;, { name: &#39;Sort values for all layouts - &quot;Salutation&quot;&#39; });
+      const value = modal.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; });
+      expect(Math.abs(title.getBoundingClientRect().left - value.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    });
+    await userEvent.click(modal.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; }));
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await expect(modal.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Mr.&#39;);
+    await userEvent.click(modal.getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;dialog&#39;)).not.toBeInTheDocument());
+    await expect(page.getByRole(&#39;status&#39;)).toHaveTextContent(&#39;Salutation order: Dr., Mr.&#39;);
+    await expect(page.getByRole(&#39;button&#39;, { name: &#39;Layout: Standard. Switch layout&#39; })).toBeVisible();
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Sort values for all layouts&#39;, exact: true }));
+    const reopened = within(await page.findByRole(&#39;dialog&#39;));
+    await expect(reopened.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Dr.&#39;);
+    await userEvent.click(reopened.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; }));
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await userEvent.click(reopened.getByRole(&#39;button&#39;, { name: &#39;Save&#39;, exact: true }));
+    await waitFor(() =&gt; expect(page.queryByRole(&#39;dialog&#39;)).not.toBeInTheDocument());
+    await expect(page.getByRole(&#39;status&#39;)).toHaveTextContent(&#39;Salutation order saved for all layouts.&#39;);
+    await userEvent.click(page.getByRole(&#39;button&#39;, { name: &#39;Sort values for all layouts&#39;, exact: true }));
+    const saved = within(await page.findByRole(&#39;dialog&#39;));
+    await expect(saved.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Mr.&#39;);
+    const first = saved.getByRole(&#39;button&#39;, { name: &#39;Reorder Mr.&#39; });
+    const second = saved.getByRole(&#39;button&#39;, { name: &#39;Reorder Dr.&#39; });
+    const firstBox = first.getBoundingClientRect();
+    const secondBox = second.getBoundingClientRect();
+    const view = canvasElement.ownerDocument.defaultView!;
+    const pointer = { bubbles: true, button: 0, pointerId: 1, clientX: firstBox.left + firstBox.width / 2 };
+    first.dispatchEvent(new PointerEvent(&#39;pointerdown&#39;, { ...pointer, clientY: firstBox.top + firstBox.height / 2 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointermove&#39;, { ...pointer, clientY: secondBox.bottom - 1 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointermove&#39;, { ...pointer, clientY: secondBox.bottom - 1 }));
+    view.dispatchEvent(new PointerEvent(&#39;pointerup&#39;, pointer));
+    await waitFor(() =&gt; expect(saved.getAllByRole(&#39;button&#39;, { name: /^Reorder/ })[0]).toHaveTextContent(&#39;Dr.&#39;));
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Dragger, LayoutEditorPage, Modal } from "@chinnaiya-r-2310/design-system";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;SortValuesPage /&gt;;</code></pre>
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
   aria-label="TLSBanner">
   <div class="head">
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TLSBanner</h2>
       <div class="badges">
-        <label for="c-error-18-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-18-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-18-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-20-work-items-tls-banner-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-20-work-items-tls-banner-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-20-work-items-tls-banner-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -44576,9 +45496,9 @@ export const SendDashboardScheduler = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-18-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-18-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-18-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-20-work-items-tls-banner-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-20-work-items-tls-banner-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-20-work-items-tls-banner-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -44958,9 +45878,9 @@ export const BannerExcludesLeftPanel: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> TrialandUpgrade</h2>
       <div class="badges">
-        <label for="c-error-19-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-19-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-19-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-21-work-items-trial-and-upgrade-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-21-work-items-trial-and-upgrade-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-21-work-items-trial-and-upgrade-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -44972,9 +45892,9 @@ export const BannerExcludesLeftPanel: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-19-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-19-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-19-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-21-work-items-trial-and-upgrade-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-21-work-items-trial-and-upgrade-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-21-work-items-trial-and-upgrade-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -45036,6 +45956,59 @@ const topbandVariants = [
   { id: &#39;outline-leading&#39;, name: &#39;Outline with leading arrow&#39;, description: &#39;A leading upward arrow emphasizes the upgrade action without changing the trial status.&#39;, action: &#39;Upgrade&#39;, outlined: true, leadingArrow: true },
 ];
 
+function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
+  const { id, action } = treatment;
+  const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+  return (
+    &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
+      &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
+        &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
+        &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
+          {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
+          {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
+          {action}
+          {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
+        &lt;/Button&gt;
+      &lt;/div&gt;
+      &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
+      &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
+        &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
+          &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
+        &lt;/Button&gt;
+      &lt;/Tooltip&gt;
+    &lt;/div&gt;
+  );
+}
+
+export const AccentRailFullPage: Story = {
+  name: &#39;Accent rail — Full page&#39;,
+  parameters: {
+    docs: { description: { story: &#39;Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
+  },
+  render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;Welcome Particia Boyle&#39; })).toBeVisible();
+    await expect(canvas.getByRole(&#39;region&#39;, { name: &#39;My open activities&#39; })).toHaveTextContent(&#39;CA Lead Follow up&#39;);
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Close banner&#39; })).not.toBeInTheDocument();
+    await expect(canvas.getByText(&#39;Enterprise - Trial&#39;)).toBeVisible();
+    await expect(canvas.getByRole(&#39;img&#39;, { name: &#39;Trial account attention&#39; })).toBeVisible();
+    const upgrade = canvas.getByRole(&#39;button&#39;, { name: &#39;Upgrade subscription&#39; });
+    await expect(upgrade).toHaveAttribute(&#39;data-variant&#39;, &#39;link-primary&#39;);
+    await expect(upgrade.closest(&#39;[data-treatment]&#39;)).toHaveAttribute(&#39;data-treatment&#39;, &#39;inline&#39;);
+    await expect(upgrade).toHaveStyle({ textDecorationLine: &#39;underline&#39; });
+    const onboarding = canvas.getByRole(&#39;button&#39;, { name: &#39;CRM Onboarding&#39; });
+    const search = canvas.getByRole(&#39;button&#39;, { name: &#39;Open search&#39; });
+    await expect(Boolean(upgrade.compareDocumentPosition(onboarding) &amp; Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await expect(Boolean(onboarding.compareDocumentPosition(search) &amp; Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await userEvent.click(search);
+    await expect(within(document.body).getByPlaceholderText(&#39;Press # for specific search&#39;)).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await expect(within(document.body).queryByPlaceholderText(&#39;Press # for specific search&#39;)).not.toBeInTheDocument();
+    await expect(onboarding).toBeVisible();
+  },
+};
+
 export const TopbandVariations: Story = {
   parameters: {
     docs: { description: { story: &#39;Top-band-only comparisons. Upgrade and onboarding are visual entry points, not connected subscription flows. Search remains functional in each example.&#39; } },
@@ -45047,33 +46020,14 @@ export const TopbandVariations: Story = {
         &lt;p&gt;Topband variations · Enterprise - Trial&lt;/p&gt;
       &lt;/header&gt;
       {topbandVariants.map((treatment, index) =&gt; {
-        const { id, name, action } = treatment;
-        const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+        const { id, name } = treatment;
         return (
         &lt;section key={id} className=&quot;trial-upgrade__example&quot; aria-labelledby={`trial-topband-${id}`}&gt;
           &lt;header className=&quot;trial-upgrade__example-heading&quot;&gt;
             &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
           &lt;/header&gt;
           &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
-              &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
-                &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
-                  &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                  &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
-                    {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
-                    {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
-                    {action}
-                    {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
-                  &lt;/Button&gt;
-                &lt;/div&gt;
-                &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
-                &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
-                  &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                    &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
-                  &lt;/Button&gt;
-                &lt;/Tooltip&gt;
-              &lt;/div&gt;
-            } /&gt;
+            &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={renderTopbandTreatment(treatment)} /&gt;
           &lt;/div&gt;
         &lt;/section&gt;
         );
@@ -45178,6 +46132,15 @@ export const V1: Story = {
           
             <div class="note ok">
               <div class="row">
+                <span class="ex-name">Accent rail — Full page</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AccentRailFullPage = () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
                 <span class="ex-name">Topband Variations</span>
                 <span class="badge ok">story ok</span>
               </div>
@@ -45190,33 +46153,14 @@ export const V1: Story = {
       &lt;p&gt;Topband variations · Enterprise - Trial&lt;/p&gt;
     &lt;/header&gt;
     {topbandVariants.map((treatment, index) =&gt; {
-      const { id, name, action } = treatment;
-      const outlined = id === &#39;small-button&#39; || (&#39;outlined&#39; in treatment &amp;&amp; treatment.outlined);
+      const { id, name } = treatment;
       return (
       &lt;section key={id} className=&quot;trial-upgrade__example&quot; aria-labelledby={`trial-topband-${id}`}&gt;
         &lt;header className=&quot;trial-upgrade__example-heading&quot;&gt;
           &lt;h2 id={`trial-topband-${id}`}&gt;{index + 1}. {name}&lt;/h2&gt;
         &lt;/header&gt;
         &lt;div className=&quot;trial-upgrade__preview&quot; role=&quot;region&quot; aria-label={`${name} topband`} tabIndex={0}&gt;
-          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
-            &lt;div className=&quot;trial-upgrade__topband&quot; data-treatment={id}&gt;
-              &lt;div className=&quot;trial-upgrade__subscription&quot;&gt;
-                &lt;span className=&quot;trial-upgrade__edition&quot;&gt;Enterprise - Trial&lt;/span&gt;
-                &lt;Button variant={outlined ? &#39;outline-green&#39; : &#39;link-primary&#39;} size={outlined ? &#39;sm&#39; : &#39;md&#39;} className={outlined ? &#39;trial-upgrade__outline-action&#39; : &#39;trial-upgrade__text-action&#39;} aria-label=&quot;Upgrade subscription&quot;&gt;
-                  {id === &#39;directional&#39; &amp;&amp; &lt;span className=&quot;trial-upgrade__action-arrow&quot; aria-hidden=&quot;true&quot;&gt;↗&lt;/span&gt;}
-                  {&#39;leadingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt;↑ &lt;/span&gt;}
-                  {action}
-                  {&#39;trailingArrow&#39; in treatment &amp;&amp; &lt;span aria-hidden=&quot;true&quot;&gt; ↗&lt;/span&gt;}
-                &lt;/Button&gt;
-              &lt;/div&gt;
-              &lt;span className=&quot;trial-upgrade__divider&quot; aria-hidden=&quot;true&quot; /&gt;
-              &lt;Tooltip content=&quot;CRM Onboarding&quot; placement=&quot;top&quot; followCursor&gt;
-                &lt;Button variant=&quot;ghost-blue&quot; size=&quot;md&quot; className=&quot;trial-upgrade__entry&quot; aria-label=&quot;CRM Onboarding&quot;&gt;
-                  &lt;Icon name=&quot;CrmOnboarding&quot; /&gt;
-                &lt;/Button&gt;
-              &lt;/Tooltip&gt;
-            &lt;/div&gt;
-          } /&gt;
+          &lt;NextGenTopBand moduleLabel=&quot;Home&quot; showTerritory={false} userStatusIcon={profileStatus} beforeSearch={renderTopbandTreatment(treatment)} /&gt;
         &lt;/div&gt;
       &lt;/section&gt;
       );
@@ -45263,9 +46207,9 @@ export const V1: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> UsageLimitNotification</h2>
       <div class="badges">
-        <label for="c-error-20-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
-        <label for="c-error-20-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-20-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
+        <label for="c-error-22-work-items-usage-limit-notification-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-22-work-items-usage-limit-notification-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-22-work-items-usage-limit-notification-stories" class="badge err as-toggle">2/3 story errors</label>
         
         
       </div>
@@ -45277,9 +46221,9 @@ export const V1: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-20-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-20-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-20-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-22-work-items-usage-limit-notification-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-22-work-items-usage-limit-notification-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-22-work-items-usage-limit-notification-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
