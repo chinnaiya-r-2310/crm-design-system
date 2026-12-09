@@ -8,11 +8,11 @@ Four additional treatments build on the fourth example's small blue-outline butt
 
 The story checks all eight trial labels and upgrade actions, onboarding placement, search opening/closing, and the absence of homepage content. V1 and the original four treatments are unchanged.
 
-## Accent rail — Full page
+## V2
 
-A separate story shows treatment 2, Accent rail, in the complete CRM homepage with the TLS banner hidden. It reuses the same treatment markup as the topband comparison: a slim blue rail, Enterprise - Trial label, underlined Upgrade action, divider, and CRM Onboarding before Search. The original V1 and all eight topband comparisons remain unchanged.
+V2 replaces the Accent rail — Full page story. It shows the Enterprise - Trial label and underlined Upgrade action in the complete CRM homepage with the TLS banner hidden, without the blue vertical rail. The divider and CRM Onboarding before Search remain. The original V1 and all eight topband comparisons are unchanged.
 
-The story checks homepage content, the accent-rail treatment and link styling, profile status, onboarding placement, and search opening/closing. Upgrade and onboarding remain visual-only entry points.
+The story checks homepage content, the absence of the blue rail, link styling, profile status, onboarding placement, and search opening/closing. Upgrade and onboarding remain visual-only entry points.
 
 ## V1
 

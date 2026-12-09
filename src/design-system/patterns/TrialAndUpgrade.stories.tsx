@@ -63,12 +63,11 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
   );
 }
 
-export const AccentRailFullPage: Story = {
-  name: 'Accent rail — Full page',
+export const V2: Story = {
   parameters: {
-    docs: { description: { story: 'Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.' } },
+    docs: { description: { story: 'V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.' } },
   },
-  render: () => <TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} />,
+  render: () => <TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: 'inline-no-rail' })} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading', { name: 'Welcome Particia Boyle' })).toBeVisible();
@@ -78,7 +77,8 @@ export const AccentRailFullPage: Story = {
     await expect(canvas.getByRole('img', { name: 'Trial account attention' })).toBeVisible();
     const upgrade = canvas.getByRole('button', { name: 'Upgrade subscription' });
     await expect(upgrade).toHaveAttribute('data-variant', 'link-primary');
-    await expect(upgrade.closest('[data-treatment]')).toHaveAttribute('data-treatment', 'inline');
+    await expect(upgrade.closest('[data-treatment]')).toHaveAttribute('data-treatment', 'inline-no-rail');
+    await expect(canvas.getByText('Enterprise - Trial').parentElement).toHaveStyle({ borderInlineStartWidth: '0px' });
     await expect(upgrade).toHaveStyle({ textDecorationLine: 'underline' });
     const onboarding = canvas.getByRole('button', { name: 'CRM Onboarding' });
     const search = canvas.getByRole('button', { name: 'Open search' });
