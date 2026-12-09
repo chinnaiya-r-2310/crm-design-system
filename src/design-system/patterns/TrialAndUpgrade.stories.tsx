@@ -39,6 +39,59 @@ const topbandVariants = [
   { id: 'outline-leading', name: 'Outline with leading arrow', description: 'A leading upward arrow emphasizes the upgrade action without changing the trial status.', action: 'Upgrade', outlined: true, leadingArrow: true },
 ];
 
+function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
+  const { id, action } = treatment;
+  const outlined = id === 'small-button' || ('outlined' in treatment && treatment.outlined);
+  return (
+    <div className="trial-upgrade__topband" data-treatment={id}>
+      <div className="trial-upgrade__subscription">
+        <span className="trial-upgrade__edition">Enterprise - Trial</span>
+        <Button variant={outlined ? 'outline-green' : 'link-primary'} size={outlined ? 'sm' : 'md'} className={outlined ? 'trial-upgrade__outline-action' : 'trial-upgrade__text-action'} aria-label="Upgrade subscription">
+          {id === 'directional' && <span className="trial-upgrade__action-arrow" aria-hidden="true">↗</span>}
+          {'leadingArrow' in treatment && <span aria-hidden="true">↑ </span>}
+          {action}
+          {'trailingArrow' in treatment && <span aria-hidden="true"> ↗</span>}
+        </Button>
+      </div>
+      <span className="trial-upgrade__divider" aria-hidden="true" />
+      <Tooltip content="CRM Onboarding" placement="top" followCursor>
+        <Button variant="ghost-blue" size="md" className="trial-upgrade__entry" aria-label="CRM Onboarding">
+          <Icon name="CrmOnboarding" />
+        </Button>
+      </Tooltip>
+    </div>
+  );
+}
+
+export const AccentRailFullPage: Story = {
+  name: 'Accent rail — Full page',
+  parameters: {
+    docs: { description: { story: 'Treatment 2, Accent rail, in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.' } },
+  },
+  render: () => <TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment(topbandVariants[1])} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('heading', { name: 'Welcome Particia Boyle' })).toBeVisible();
+    await expect(canvas.getByRole('region', { name: 'My open activities' })).toHaveTextContent('CA Lead Follow up');
+    await expect(canvas.queryByRole('button', { name: 'Close banner' })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Enterprise - Trial')).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Trial account attention' })).toBeVisible();
+    const upgrade = canvas.getByRole('button', { name: 'Upgrade subscription' });
+    await expect(upgrade).toHaveAttribute('data-variant', 'link-primary');
+    await expect(upgrade.closest('[data-treatment]')).toHaveAttribute('data-treatment', 'inline');
+    await expect(upgrade).toHaveStyle({ textDecorationLine: 'underline' });
+    const onboarding = canvas.getByRole('button', { name: 'CRM Onboarding' });
+    const search = canvas.getByRole('button', { name: 'Open search' });
+    await expect(Boolean(upgrade.compareDocumentPosition(onboarding) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await expect(Boolean(onboarding.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    await userEvent.click(search);
+    await expect(within(document.body).getByPlaceholderText('Press # for specific search')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect(within(document.body).queryByPlaceholderText('Press # for specific search')).not.toBeInTheDocument();
+    await expect(onboarding).toBeVisible();
+  },
+};
+
 export const TopbandVariations: Story = {
   parameters: {
     docs: { description: { story: 'Top-band-only comparisons. Upgrade and onboarding are visual entry points, not connected subscription flows. Search remains functional in each example.' } },
@@ -50,33 +103,14 @@ export const TopbandVariations: Story = {
         <p>Topband variations · Enterprise - Trial</p>
       </header>
       {topbandVariants.map((treatment, index) => {
-        const { id, name, action } = treatment;
-        const outlined = id === 'small-button' || ('outlined' in treatment && treatment.outlined);
+        const { id, name } = treatment;
         return (
         <section key={id} className="trial-upgrade__example" aria-labelledby={`trial-topband-${id}`}>
           <header className="trial-upgrade__example-heading">
             <h2 id={`trial-topband-${id}`}>{index + 1}. {name}</h2>
           </header>
           <div className="trial-upgrade__preview" role="region" aria-label={`${name} topband`} tabIndex={0}>
-            <NextGenTopBand moduleLabel="Home" showTerritory={false} userStatusIcon={profileStatus} beforeSearch={
-              <div className="trial-upgrade__topband" data-treatment={id}>
-                <div className="trial-upgrade__subscription">
-                  <span className="trial-upgrade__edition">Enterprise - Trial</span>
-                  <Button variant={outlined ? 'outline-green' : 'link-primary'} size={outlined ? 'sm' : 'md'} className={outlined ? 'trial-upgrade__outline-action' : 'trial-upgrade__text-action'} aria-label="Upgrade subscription">
-                    {id === 'directional' && <span className="trial-upgrade__action-arrow" aria-hidden="true">↗</span>}
-                    {'leadingArrow' in treatment && <span aria-hidden="true">↑ </span>}
-                    {action}
-                    {'trailingArrow' in treatment && <span aria-hidden="true"> ↗</span>}
-                  </Button>
-                </div>
-                <span className="trial-upgrade__divider" aria-hidden="true" />
-                <Tooltip content="CRM Onboarding" placement="top" followCursor>
-                  <Button variant="ghost-blue" size="md" className="trial-upgrade__entry" aria-label="CRM Onboarding">
-                    <Icon name="CrmOnboarding" />
-                  </Button>
-                </Tooltip>
-              </div>
-            } />
+            <NextGenTopBand moduleLabel="Home" showTerritory={false} userStatusIcon={profileStatus} beforeSearch={renderTopbandTreatment(treatment)} />
           </div>
         </section>
         );

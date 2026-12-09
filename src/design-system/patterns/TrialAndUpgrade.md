@@ -8,6 +8,12 @@ Four additional treatments build on the fourth example's small blue-outline butt
 
 The story checks all eight trial labels and upgrade actions, onboarding placement, search opening/closing, and the absence of homepage content. V1 and the original four treatments are unchanged.
 
+## Accent rail — Full page
+
+A separate story shows treatment 2, Accent rail, in the complete CRM homepage with the TLS banner hidden. It reuses the same treatment markup as the topband comparison: a slim blue rail, Enterprise - Trial label, underlined Upgrade action, divider, and CRM Onboarding before Search. The original V1 and all eight topband comparisons remain unchanged.
+
+The story checks homepage content, the accent-rail treatment and link styling, profile status, onboarding placement, and search opening/closing. Upgrade and onboarding remain visual-only entry points.
+
 ## V1
 
 Reuses the Homepage screen from Design System → Patterns → CRM Screens, rendering the shared TLS homepage with its banner hidden. A rocket entry point sits immediately before Search in the top band, following the supplied reference's blue-tinted rounded treatment. The icon uses the existing `CrmRocketFlow` gallery asset, not the uploaded screenshot.
