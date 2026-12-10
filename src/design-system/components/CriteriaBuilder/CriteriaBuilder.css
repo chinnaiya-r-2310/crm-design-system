@@ -130,8 +130,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  /* Keep connectors visible across the yellow drop highlight. The active drag
-     overrides this layer so the gray placeholder still covers the line. */
+  /* The active drag lowers this rail so the gray placeholder covers the line. */
   z-index: 1;
   pointer-events: none;
 }
@@ -236,7 +235,8 @@
   /* Override Dragger's measured list width: the copy omits hidden actions. */
   width: max-content !important;
   padding: calc(var(--ds-line-height-base) * 0.3);
-  padding-left: 0;
+  padding-left: calc(12px + var(--ds-line-height-base) * 0.6);
+  margin-left: calc(-12px - var(--ds-line-height-base) * 0.6);
   margin-top: calc(var(--ds-line-height-base) * -0.3);
 }
 
@@ -261,9 +261,11 @@
   content: '';
   position: absolute;
   top: calc(var(--ds-line-height-base) * -0.3);
-  left: 0;
+  left: calc(-12px - var(--ds-line-height-base) * 0.6);
   width: var(--dragger-picked-width);
   height: var(--dragger-picked-height);
+  box-sizing: border-box;
+  border: 1px dashed var(--ds-text-link);
   background: var(--ds-bg-scale-bg4);
   border-radius: inherit;
 }

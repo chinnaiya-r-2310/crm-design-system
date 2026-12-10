@@ -88,6 +88,8 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     if (latest.current.items.length < 2 || event.button !== 0) return;
     const source = event.currentTarget;
     if (dragHandleOnly && !event.target.closest('.dragger-grip, [data-drag-handle]')) return;
+    // Picking a row cancels its previous drop feedback, even mid-fade.
+    setHighlighted(current => current === item ? null : current);
     const startY = horizontal ? event.clientX : event.clientY;
     const disarm = () => {
       window.removeEventListener('pointermove', arm);
@@ -113,7 +115,7 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     ghost.style.width = `${rect.width}px`;
     const clone = source.cloneNode(true);
     clone.removeAttribute('data-item');
-    clone.classList.remove('dragger-item--placeholder');
+    clone.classList.remove('dragger-item--placeholder', 'dragger-item--highlight');
     // The copy sits outside the list's scoped styles, so it takes the row's own box
     // (height, padding, gap) to match the slot it was picked from.
     const sourceStyle = getComputedStyle(source);

@@ -588,6 +588,9 @@ export const WithReorder: Story = {
     await expect(pickedBox.top - ghostBox.top).toBe(6);
     await expect(ghostBox.bottom - pickedBox.bottom).toBe(6);
     await expect(ghostBox.right - pickedBox.right).toBe(6);
+    const gripBox = ghostGrip.getBoundingClientRect();
+    await expect(gripBox.left - ghostBox.left).toBeCloseTo(6, 1);
+    await expect(gripBox.right).toBeLessThan(ghostBox.right);
     const pickedFields = ghost.querySelector('.criteria-builder-fields')!;
     await expect(pickedFields.getBoundingClientRect().right).toBeLessThanOrEqual(pickedBox.right);
     await expect(view.getComputedStyle(ghost.querySelector('.criteria-builder-actions')!).display).toBe('none');
@@ -595,7 +598,7 @@ export const WithReorder: Story = {
     await expect(ghostBox.right - pickedValue.getBoundingClientRect().right).toBe(6);
     const placeholder = list.querySelector('.dragger-item--placeholder')!;
     const slotStyle = view.getComputedStyle(placeholder, '::before');
-    await expect(parseFloat(slotStyle.left)).toBe(0);
+    await expect(parseFloat(slotStyle.left)).toBe(-24);
     await expect(parseFloat(slotStyle.width)).toBeCloseTo(ghostBox.width, 1);
     await expect(parseFloat(slotStyle.height)).toBeCloseTo(ghostBox.height, 1);
     const connectorLine = canvasElement.querySelector('.criteria-builder-reorder-rail .criteria-builder-circle-conn-line')!;
@@ -725,7 +728,24 @@ export const WithReorder: Story = {
     await expect(view.getComputedStyle(highlightedRow).backgroundColor).toBe('rgba(0, 0, 0, 0)');
     await expect(view.getComputedStyle(highlightedRow).boxShadow).toContain('rgba(0, 0, 0, 0)');
     await expect(connectorLine).toBeVisible();
-    highlightFade.play();
+    // Re-pick the row while its yellow feedback is still fading.
+    highlightFade.currentTime = 1400;
+    const repickHandle = canvas.getByRole('button', { name: 'Reorder criterion 1' });
+    const repickBox = repickHandle.getBoundingClientRect();
+    repickHandle.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: repickBox.x + 6, clientY: repickBox.y + 17,
+    }));
+    await waitFor(() => expect(highlightedRow).not.toHaveClass('dragger-item--highlight'));
+    view.dispatchEvent(new PointerEvent('pointermove', { clientY: repickBox.y + 25 }));
+    await waitFor(() => expect(canvasElement.querySelector('[data-dragging]')).not.toBeNull());
+    const repickedGhost = canvasElement.ownerDocument.querySelector('.dragger-ghost')!;
+    await expect(repickedGhost.querySelector('.dragger-item--highlight')).toBeNull();
+    await expect(repickedGhost.querySelector('.dragger-item')!.getAnimations().some(
+      animation => (animation as CSSAnimation).animationName === 'criteria-drop-highlight-fade',
+    )).toBe(false);
+    view.dispatchEvent(new PointerEvent('pointerup'));
+    await waitFor(() => expect(canvasElement.querySelector('[data-dragging]')).toBeNull());
+    await expect(list.querySelector('.dragger-item--highlight')).toBeNull();
     await expect(view.getComputedStyle(droppedNumber.firstElementChild!).animationName).toBe('none');
     await expect(root.getBoundingClientRect().height).toBe(initialHeight);
     canvas.getByRole('button', { name: 'Reorder criterion 1' }).focus();
