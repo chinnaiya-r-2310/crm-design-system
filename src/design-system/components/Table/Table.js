@@ -114,6 +114,7 @@ export function SetupTable({
   selectedIds = [],
   onSelectionChange,
   onRowAction,
+  getRowProps,
   striped = false,
   width,
   maxHeight,
@@ -296,6 +297,7 @@ export function SetupTable({
                   <tr
                     key={row.id}
                     className="table-body-row"
+                    {...getRowProps?.(row, i)}
                     data-selected={isSelected || undefined}
                     data-alt={(isAlt && !isSelected) || undefined}
                   >

@@ -69,6 +69,7 @@ export function Dragger({ items, onChange, gripperOnHover = false, renderItem, d
     if (!drag) return;
     window.removeEventListener('pointermove', drag.move);
     window.removeEventListener('pointerup', drag.up);
+    drag.source.style.setProperty('--dragger-drop-width', `${drag.ghost.getBoundingClientRect().width}px`);
     drag.ghost.remove();
     drag.source.style.removeProperty('--dragger-picked-width');
     drag.source.style.removeProperty('--dragger-picked-height');

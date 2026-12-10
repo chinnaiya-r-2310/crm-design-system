@@ -46,6 +46,8 @@
 .dragger-item--placeholder {
   background: var(--ds-bg-scale-bg4);
   border-radius: 8px;
+  outline: 1px dashed var(--ds-text-link);
+  outline-offset: -1px;
 }
 
 .dragger-item--placeholder > * {

@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NextGenTopBand } from '../components/NextGenTopBand/NextGenTopBand';
 import { NextGenLeftMenu } from '../components/NextGenLeftMenu/NextGenLeftMenu';
 import { Button } from '../components/Button/Button';
 import { Tabs } from '../components/Tabs/Tabs';
 import { SetupTable } from '../components/Table/Table';
+import { ManageColumns } from '../components/ManageColumns/ManageColumns';
+import { Modal } from '../components/Modal/Modal';
+import { Tooltip } from '../components/Tooltip/Tooltip';
+import { crmIconMap } from '../foundations/icons/CrmCatalog';
 import './CrmScreens.css';
 
 // Shared CRM record screen shell (Detail Page). Used by the CRM Screens and
@@ -34,6 +39,51 @@ const STAGE_HISTORY = [
     closingDate: '',
   },
 ];
+
+const CONTACTS = [
+  { id: 'contact-1', name: 'Amelia Brooks', title: 'Procurement Manager', email: 'amelia.brooks@example.com', phone: '+1 415 555 0101', department: 'Purchasing' },
+  { id: 'contact-2', name: 'Ravi Menon', title: 'Operations Director', email: 'ravi.menon@example.com', phone: '+1 415 555 0102', department: 'Operations' },
+  { id: 'contact-3', name: 'Sofia Martinez', title: 'Finance Manager', email: 'sofia.martinez@example.com', phone: '+1 415 555 0103', department: 'Finance' },
+  { id: 'contact-4', name: 'Ethan Williams', title: 'Sales Director', email: 'ethan.williams@example.com', phone: '+1 415 555 0104', department: 'Sales' },
+  { id: 'contact-5', name: 'Priya Nair', title: 'Account Manager', email: 'priya.nair@example.com', phone: '+1 415 555 0105', department: 'Client Services' },
+].map((contact, index) => ({
+  ...contact,
+  accountName: 'HM Watches',
+  contactOwner: ['Patricia Boyle', 'Chinnaiya Raja Velayutham'][index % 2],
+  mobile: `+1 628 555 010${index + 1}`,
+  leadSource: ['Trade Show', 'Referral', 'Web Research', 'Partner', 'Website'][index],
+  mailingCity: ['San Francisco', 'San Jose', 'Oakland', 'Sacramento', 'San Diego'][index],
+  mailingCountry: 'United States',
+  createdBy: 'Patricia Boyle',
+  createdTime: `${10 + index} Oct, 2026 09:30 AM`,
+  modifiedTime: `${20 + index} Oct, 2026 02:15 PM`,
+}));
+const CONTACT_COLUMNS = [
+  { key: 'name', label: 'Contact Name', required: true },
+  { key: 'title', label: 'Title' },
+  { key: 'email', label: 'Email' },
+  { key: 'phone', label: 'Phone' },
+  { key: 'department', label: 'Department' },
+  { key: 'accountName', label: 'Account Name' },
+  { key: 'contactOwner', label: 'Contact Owner' },
+  { key: 'mobile', label: 'Mobile' },
+  { key: 'leadSource', label: 'Lead Source' },
+  { key: 'mailingCity', label: 'Mailing City' },
+  { key: 'mailingCountry', label: 'Mailing Country' },
+  { key: 'createdBy', label: 'Created By' },
+  { key: 'createdTime', label: 'Created Time' },
+  { key: 'modifiedTime', label: 'Modified Time' },
+];
+// Detail-page column management uses the table-and-dropdown icon.
+export const ColumnAddIcon = (props) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <path d="M5.06787 2.88892V13.4445" stroke="var(--ds-text-label)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M14.3801 6H0.995483" stroke="var(--ds-text-label)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M15 8.07692V2.59231C15 2.25385 14.7544 2 14.4269 2H1.5731C1.24561 2 1 2.25385 1 2.59231V13.4923C1 13.8308 1.24561 14 1.49123 14H7.18713" stroke="var(--ds-text-label)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M14.7929 11H9.20711C8.76165 11 8.53857 11.5386 8.85355 11.8536L11.6464 14.6464C11.8417 14.8417 12.1583 14.8417 12.3536 14.6464L15.1464 11.8536C15.4614 11.5386 15.2383 11 14.7929 11Z" fill="var(--ds-text-label)" />
+  </svg>
+);
+const ExpandIcon = crmIconMap.CrmExpand;
 
 const RELATED_LISTS = [
   { id: 'notes', label: 'Notes' },
@@ -136,11 +186,92 @@ function StageHistoryCard() {
   );
 }
 
-export function DetailPage({ historySection, variant = 'default', lastUpdateText }) {
+// Share collision handling between the Contacts and Stage column popovers.
+export function useColumnPanelPosition(open, triggerRef, panelRef) {
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const panel = panelRef.current;
+    const trigger = triggerRef.current;
+    if (!panel || !trigger) return undefined;
+    const viewport = window.visualViewport;
+    const update = () => {
+      const margin = 8;
+      const leftEdge = (viewport?.offsetLeft ?? 0) + margin;
+      const topEdge = (viewport?.offsetTop ?? 0) + margin;
+      const rightEdge = leftEdge + (viewport?.width ?? window.innerWidth) - margin * 2;
+      const bottomEdge = topEdge + (viewport?.height ?? window.innerHeight) - margin * 2;
+      panel.style.maxWidth = `${Math.max(0, rightEdge - leftEdge)}px`;
+      panel.style.maxHeight = `${Math.max(0, bottomEdge - topEdge)}px`;
+      const anchor = trigger.getBoundingClientRect();
+      const naturalHeight = panel.getBoundingClientRect().height;
+      const spaceBelow = Math.max(0, bottomEdge - anchor.bottom - margin);
+      const spaceAbove = Math.max(0, anchor.top - margin - topEdge);
+      const openBelow = naturalHeight <= spaceBelow || spaceBelow >= spaceAbove;
+      // Keep the trigger visible when focus moves into a tall panel.
+      panel.style.maxHeight = `${openBelow ? spaceBelow : spaceAbove}px`;
+      const { width, height } = panel.getBoundingClientRect();
+      const preferredTop = openBelow ? anchor.bottom + margin : anchor.top - margin - height;
+      panel.style.top = `${Math.max(topEdge, Math.min(preferredTop, bottomEdge - height))}px`;
+      panel.style.left = `${Math.max(leftEdge, Math.min(anchor.right - width, rightEdge - width))}px`;
+      panel.style.right = 'auto';
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(panel);
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+      viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
+    };
+  }, [open, triggerRef, panelRef]);
+}
+
+export function DetailPage({ historySection, variant = 'default', lastUpdateText, showContacts = false }) {
   const [activeView, setActiveView] = useState('overview');
   const [emailTab, setEmailTab] = useState('mails');
   const [relatedOpen, setRelatedOpen] = useState(true);
   const [selectedList, setSelectedList] = useState('stage-history');
+
+  const [contactColumns, setContactColumns] = useState(['name', 'title', 'email', 'phone', 'department']);
+  const [contactDraft, setContactDraft] = useState(contactColumns);
+  const [manageContacts, setManageContacts] = useState(null);
+  const contactSettingsRef = useRef(null);
+  const contactPanelRef = useRef(null);
+  useColumnPanelPosition(!!manageContacts, contactSettingsRef, contactPanelRef);
+
+  useEffect(() => {
+    if (!manageContacts) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    contactPanelRef.current?.querySelector('input[type="search"]')?.focus({ preventScroll: true });
+    const onDown = event => {
+      if (!contactPanelRef.current?.contains(event.target) && !contactSettingsRef.current?.contains(event.target)) {
+        setManageContacts(null);
+      }
+    };
+    const onKey = event => { if (event.key === 'Escape') setManageContacts(null); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+      contactSettingsRef.current?.focus({ preventScroll: true });
+    };
+  }, [manageContacts]);
+  const [expandedContacts, setExpandedContacts] = useState(false);
+  const displayedContactColumns = contactColumns.map(key => CONTACT_COLUMNS.find(column => column.key === key));
+  const relatedLists = showContacts
+    ? RELATED_LISTS.flatMap(item => item.id === 'stage-history'
+      ? [{ id: 'contacts', label: 'Contacts', count: CONTACTS.length }, { ...item, label: 'Field History - Stage', count: 2 }]
+      : [item])
+    : RELATED_LISTS;
 
   const isFieldHistory = variant === 'fieldHistory';
   const lastUpdate = lastUpdateText ?? (isFieldHistory ? '1 day(s) ago' : DEAL.lastUpdate);
@@ -187,7 +318,7 @@ export function DetailPage({ historySection, variant = 'default', lastUpdateText
           <aside className="crm-screens__related" aria-label="Related lists">
             <h2 className="crm-screens__related-title">Related List</h2>
             <ul className="crm-screens__related-list">
-              {RELATED_LISTS.map(item => (
+              {relatedLists.map(item => (
                 <li key={item.id}>
                   <button
                     type="button"
@@ -232,6 +363,54 @@ export function DetailPage({ historySection, variant = 'default', lastUpdateText
             </div>
 
             <div className="crm-screens__cards">
+              {showContacts && (
+                <RecordCard title="Contacts" actions={
+                  <>
+                    <Tooltip content="Manage Column" placement="top" followCursor variant="black" disabled={!!manageContacts}>
+                      <button ref={contactSettingsRef} type="button" className="crm-screens__header-icon" aria-label="Manage Contacts columns"
+                        aria-haspopup="dialog" aria-expanded={!!manageContacts}
+                        onClick={() => {
+                          const rect = contactSettingsRef.current.getBoundingClientRect();
+                          setContactDraft(contactColumns);
+                          setManageContacts({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
+                        }}>
+                        <ColumnAddIcon width={16} height={16} aria-hidden="true" />
+                      </button>
+                    </Tooltip>
+                    <Tooltip content="Expand" placement="top" followCursor>
+                      <button type="button" className="crm-screens__header-icon crm-screens__header-icon--expand"
+                        aria-label="Expand Contacts" aria-haspopup="dialog" aria-expanded={expandedContacts}
+                        onClick={() => setExpandedContacts(true)}>
+                        <ExpandIcon width={14} height={14} aria-hidden="true" />
+                      </button>
+                    </Tooltip>
+                  </>
+                }>
+                  <div className="crm-screens__fh-table">
+                    <SetupTable columns={displayedContactColumns} rows={CONTACTS} />
+                  </div>
+                  <Modal isOpen={expandedContacts} title="Contacts" className="fht-expanded-slider"
+                    width="min(90vw, calc(100vw - 48px))" showFooter={false} showClose
+                    onClose={() => setExpandedContacts(false)}>
+                    <div className="crm-screens__fh-table">
+                      <SetupTable columns={displayedContactColumns} rows={CONTACTS} />
+                    </div>
+                  </Modal>
+                  {manageContacts && createPortal(
+                    <>
+                      <div className="fht-settings-backdrop" aria-hidden="true" />
+                      <div ref={contactPanelRef} className="fht-settings-panel" role="dialog"
+                        aria-label="Manage Contacts columns" style={{ top: manageContacts.top, right: manageContacts.right }}>
+                        <ManageColumns variant="modal" fields={CONTACT_COLUMNS} selected={contactDraft}
+                          onChange={selected => setContactDraft(selected.includes('name') ? selected : ['name', ...selected])}
+                          saveLabel="Done"
+                          onSave={() => { setContactColumns(contactDraft); setManageContacts(null); }}
+                          onCancel={() => setManageContacts(null)} />
+                      </div>
+                    </>, document.body,
+                  )}
+                </RecordCard>
+              )}
               {historySection ?? <StageHistoryCard />}
 
               <RecordCard title="Products" actions={<Button variant="outline-blue" size={buttonSize}>Add Products</Button>}>

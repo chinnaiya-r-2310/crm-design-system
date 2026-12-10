@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within, waitFor } from 'storybook/test';
+import { expect, fireEvent, userEvent, within, waitFor } from 'storybook/test';
 import { DetailPage } from './CrmScreens.page';
 import { Modal } from '../components/Modal/Modal';
 import { Tabs } from '../components/Tabs/Tabs';
 import { Input } from '../components/Input/Input';
-import { SetupTable } from '../components/Table/Table';
+import { FormTable } from '../components/FormTable/FormTable';
 import { Dropdown } from '../components/Dropdown/Dropdown';
 import { Button } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
@@ -44,6 +44,19 @@ export const ManageViews: Story = {
     const [query, setQuery] = useState('');
     const [items, setItems] = useState(views);
     const [action, setAction] = useState<ViewAction | null>(null);
+    const [announcement, setAnnouncement] = useState('');
+    const reorder = (sourceId: string, targetId: string) => {
+      const source = items.find(item => item.id === sourceId);
+      const target = items.find(item => item.id === targetId);
+      if (!source || !target || source.activity !== target.activity || sourceId === targetId) return;
+      const ordered = items.filter(item => item.activity === source.activity);
+      const from = ordered.findIndex(item => item.id === sourceId);
+      const to = ordered.findIndex(item => item.id === targetId);
+      ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+      let index = 0;
+      setItems(current => current.map(item => item.activity === source.activity ? ordered[index++] : item));
+      setAnnouncement(`${source.name} moved to position ${to + 1}`);
+    };
     const shown = items.filter(item => item.activity === activity && item.name.toLowerCase().includes(query.trim().toLowerCase()));
     const beginAction = (kind: ViewAction['kind'], view?: View) => {
       if (kind === 'delete') setAction({ kind, view });
@@ -56,7 +69,7 @@ export const ManageViews: Story = {
     return <>
       <DetailPage />
       <div className="related-views__launcher"><Button variant="default" onClick={() => setOpen(true)}>Manage Views</Button></div>
-      <Modal isOpen={open} title="Manage View - Closed Activities" titleAs="h1" className="related-views" width="min(1120px, calc(100vw - 48px))" showFooter={false} showClose closeLabel="Close Manage Views" closeOnEscape={false} onClose={() => {}}>
+      <Modal isOpen={open} title="Manage Views - Closed Activities" titleAs="h1" className="related-views" width="min(1120px, calc(100vw - 48px))" showFooter={false} showClose closeLabel="Close Manage Views" closeOnEscape={false} onClose={() => {}}>
         <Tabs tabs={tabs} activeTab={activity} variant="primary" onChange={(value: Activity) => { setActivity(value); setQuery(''); }} />
         <section className="related-views__listing" aria-label={`${activity} views`}>
           <div className="related-views__toolbar">
@@ -64,8 +77,21 @@ export const ManageViews: Story = {
             <Button variant="outline-blue" onClick={() => beginAction('create')}>Create View</Button>
           </div>
           <div className="related-views__table">
-            <SetupTable resizable={false} emptyMessage="No views found" rows={shown} columns={[
-              { key: 'name', label: 'View Name', width: 310, render: (value: string, row: View) => <div className="related-views__name">
+            <span className="related-views__announcement" role="status">{announcement}</span>
+            <FormTable ariaLabel={`${activity} views`} rows={shown}
+              headers={['View Name', 'Used Layouts', 'Created By', 'Last Modified']}
+              canReorder={shown.length > 1} onMove={reorder}
+              renderGrip={(row: View) => <button type="button" className="related-views__grip" disabled={shown.length < 2}
+                aria-label={`Reorder ${row.name}`} title="Drag to reorder, or use Arrow Up and Arrow Down"
+                onKeyDown={event => {
+                  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                  event.preventDefault();
+                  const index = shown.findIndex(item => item.id === row.id);
+                  const target = shown[index + (event.key === 'ArrowUp' ? -1 : 1)];
+                  if (target) reorder(row.id, target.id);
+                }}><Icon name="CrmMaskDrag" size={12} /></button>}
+              renderCells={(row: View) => [
+              { key: 'name', render: (value: string, row: View) => <div className="related-views__name">
                 <Dropdown width="auto" triggerIcon={<Icon name="More" />} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: 'edit', label: 'Edit' }, { value: 'clone', label: 'Clone' }, { value: 'delete', label: 'Delete' }]} panelClassName="related-views__row-menu" panelStyle={{ width: 'max-content', minWidth: 140 }} onChange={(kind: ViewAction['kind']) => beginAction(kind, row)} />
                 <span>{value}</span>
               </div> },
@@ -87,7 +113,8 @@ export const ManageViews: Story = {
               { key: 'modified', label: 'Last Modified', width: 165, render: (value: string, row: View) => <Tooltip variant="white" placement="top" followCursor content={<span><strong>Last Modified</strong><br />{row.owner} on {value || 'Dec 1, 2026'} at 10:30 AM</span>}>
                 <span className="related-views__creator" tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || 'Dec 1, 2026'} at 10:30 AM`}><img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || 'user_01.jpg'}`} alt="" />{value || 'Dec 1, 2026'}</span>
               </Tooltip> },
-            ]} />
+            ].map(column => column.render(row[column.key as keyof View], row))} />
+            {shown.length === 0 && <div className="related-views__empty">No views found</div>}
           </div>
         </section>
       </Modal>
@@ -96,14 +123,45 @@ export const ManageViews: Story = {
   },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole('dialog', { name: 'Manage View - Closed Activities' });
+    const dialog = await page.findByRole('dialog', { name: 'Manage Views - Closed Activities' });
     const panel = within(dialog);
-    await expect(panel.getByRole('heading', { level: 1, name: 'Manage View - Closed Activities' })).toBeInTheDocument();
+    await expect(panel.getByRole('heading', { level: 1, name: 'Manage Views - Closed Activities' })).toBeInTheDocument();
     await waitFor(() => expect(panel.getByText('All Closed Tasks')).toBeVisible());
     await expect(panel.queryByText('All Status')).not.toBeInTheDocument();
     await expect(panel.queryByRole('switch')).not.toBeInTheDocument();
     await expect(panel.getByRole('columnheader', { name: 'Created By' })).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Create View' })).toHaveAttribute('data-variant', 'outline-blue');
+    // Match the 40px header and data rows in Usage Limit's Add External Apps table.
+    const rowHeight = Number.parseFloat(getComputedStyle(dialog).getPropertyValue('--ds-line-height-base')) * 2;
+    for (const row of dialog.querySelectorAll('.related-views__table tr')) {
+      await expect(row.getBoundingClientRect().height).toBe(rowHeight);
+    }
+    const order = () => Array.from(dialog.querySelectorAll('tbody tr')).map(row => row.querySelector('.related-views__name > span')?.textContent);
+    const grip = panel.getByRole('button', { name: 'Reorder Closed Customs Documentation' });
+    const dragToRow = async (targetName: string, before: boolean) => {
+      const start = grip.getBoundingClientRect();
+      const target = panel.getByText(targetName, { exact: true }).closest('tr')!;
+      const targetTop = target.closest('table')!.getBoundingClientRect().top + target.offsetTop;
+      await fireEvent.pointerDown(grip, { button: 0, clientX: start.x + start.width / 2, clientY: start.y + start.height / 2 });
+      await fireEvent.pointerMove(window, { clientX: start.x + start.width / 2, clientY: before ? targetTop - 8 : targetTop + target.offsetHeight + 8 });
+      await expect(canvasElement.ownerDocument.querySelector('.ft-drag-ghost')).toBeInTheDocument();
+      await fireEvent.pointerUp(window);
+      await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.ft-drag-ghost')).not.toBeInTheDocument());
+    };
+    await dragToRow('All Closed Tasks', true);
+    await expect(order()).toEqual(['Closed Customs Documentation', 'All Closed Tasks', 'Completed Delivery Follow-ups']);
+    await dragToRow('Completed Delivery Follow-ups', false);
+    await expect(order()).toEqual(['All Closed Tasks', 'Completed Delivery Follow-ups', 'Closed Customs Documentation']);
+    grip.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(order()).toEqual(['All Closed Tasks', 'Closed Customs Documentation', 'Completed Delivery Follow-ups']);
+    await expect(grip).toHaveFocus();
+    await userEvent.click(panel.getByRole('tab', { name: 'Meetings' }));
+    await userEvent.click(panel.getByRole('tab', { name: 'Tasks' }));
+    await expect(order()).toEqual(['All Closed Tasks', 'Closed Customs Documentation', 'Completed Delivery Follow-ups']);
+    panel.getByRole('button', { name: 'Reorder Closed Customs Documentation' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(order()).toEqual(['All Closed Tasks', 'Completed Delivery Follow-ups', 'Closed Customs Documentation']);
     const creator = panel.getByLabelText('Created by Ananya Sharma, Dec 1, 2026 at 9:00 AM');
     const deliveryRow = panel.getByText('Completed Delivery Follow-ups').closest('tr')!;
     await expect(within(deliveryRow).getByText('Standard, Enterprise Sales')).toBeVisible();
@@ -126,10 +184,13 @@ export const ManageViews: Story = {
     await expect(panel.getByText('All Closed Meetings')).toBeVisible();
     await userEvent.click(panel.getByRole('tab', { name: 'Tasks' }));
     const systemRow = panel.getByText('All Closed Tasks').closest('tr')!;
-    await expect(within(systemRow).getAllByRole('cell')[2]).toHaveTextContent('-');
+    await expect(within(systemRow).getAllByRole('cell')[3]).toHaveTextContent('-');
     const more = panel.getByRole('button', { name: 'More options for Completed Delivery Follow-ups' });
     const moreBounds = more.getBoundingClientRect();
     await expect(moreBounds.width).toBe(moreBounds.height);
+    const iconBounds = more.querySelector('svg')!.getBoundingClientRect();
+    await expect(Math.abs(iconBounds.x + iconBounds.width / 2 - moreBounds.x - moreBounds.width / 2)).toBeLessThan(1);
+    await expect(Math.abs(iconBounds.y + iconBounds.height / 2 - moreBounds.y - moreBounds.height / 2)).toBeLessThan(1);
     for (const option of ['Edit', 'Clone']) {
       await userEvent.click(more);
       const item = await page.findByRole('option', { name: option, exact: true });

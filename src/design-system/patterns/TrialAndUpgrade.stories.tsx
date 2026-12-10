@@ -13,10 +13,12 @@ const profileStatus = <img className="trial-upgrade__profile-badge" src={trialPr
 const meta = {
   title: 'Work Items/Trial and Upgrade',
   decorators: [
-    (Story) => (
+    (Story, context) => (
       <>
         <Story />
-        <div className="trial-upgrade__watermark" aria-hidden="true">Visual Not Approved</div>
+        {context.parameters.showWatermark !== false && (
+          <div className="trial-upgrade__watermark" aria-hidden="true">Visual Not Approved</div>
+        )}
       </>
     ),
   ],
@@ -65,6 +67,7 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
 
 export const V2: Story = {
   parameters: {
+    showWatermark: false,
     docs: { description: { story: 'V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.' } },
   },
   render: () => <TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: 'inline-no-rail' })} />,

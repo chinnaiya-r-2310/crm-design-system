@@ -172,7 +172,13 @@
   cursor: grab;
 }
 .cmr__column:hover, .cmr__column:focus-within { background: var(--ds-text-icon-bg-hover); }
-.cmr__column--dragging { opacity: 0.5; cursor: grabbing; }
+.cmr__column.cmr__column--dragging {
+  background: var(--ds-bg-scale-bg4);
+  outline: 1px dashed var(--ds-text-link);
+  outline-offset: -1px;
+  cursor: grabbing;
+}
+.cmr__column--dragging > * { visibility: hidden; }
 /* Grip lives in the padding area at the row's start and only shows on hover / keyboard focus. */
 .cmr__column-grip {
   position: absolute;

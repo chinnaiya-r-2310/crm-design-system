@@ -144,6 +144,12 @@
   will-change: transform;
 }
 
+/* Outline the whole slot, not individual cells, without changing row geometry. */
+.ft-table tbody tr[data-placeholder] {
+  outline: 1px dashed var(--ds-text-link);
+  outline-offset: -1px;
+}
+
 .ft-table tbody tr[data-placeholder] > td {
   background: var(--ds-bg-scale-bg4);
 }

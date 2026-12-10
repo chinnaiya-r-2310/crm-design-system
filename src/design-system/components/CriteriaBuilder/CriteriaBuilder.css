@@ -255,6 +255,8 @@
 .criteria-builder-reorder-layout .dragger-item--placeholder {
   position: relative;
   background: transparent;
+  /* The padded pseudo-element below owns this slot's dashed outline. */
+  outline: none;
 }
 
 .criteria-builder-reorder-layout .dragger-item--placeholder::before {
@@ -279,9 +281,23 @@
   z-index: 1;
 }
 
-/* Fade the entire drop highlight together, including its extended edges.
-   Match Dragger's two-second feedback lifetime without animating row content. */
+/* Match the picked surface without resizing the row or its controls. */
 .criteria-builder-reorder-layout .dragger-item--highlight {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+.criteria-builder-reorder-layout .dragger-item--highlight::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: calc(-12px - var(--ds-line-height-base) * 0.6);
+  width: var(--dragger-drop-width);
+  border-radius: inherit;
   --criteria-drop-feedback-duration: 2s;
   animation: criteria-drop-highlight-fade var(--criteria-drop-feedback-duration) ease-out both;
   box-shadow:
@@ -305,8 +321,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .criteria-builder-reorder-layout .dragger-item--highlight {
+  .criteria-builder-reorder-layout .dragger-item--highlight::after {
     animation: none;
+    background: var(--ds-icon-bg-orange-yellow);
   }
 }
 

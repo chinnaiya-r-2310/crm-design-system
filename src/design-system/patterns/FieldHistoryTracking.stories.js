@@ -12,7 +12,7 @@ import { Dragger } from '../components/Dragger/Dragger';
 import { MessageInfo } from '../components/MessageInfo/MessageInfo';
 import { MessageBox } from '../components/MessageBox/MessageBox';
 import { SetupTable } from '../components/Table/Table';
-import { DetailPage, RecordCard } from './CrmScreens.page';
+import { ColumnAddIcon, DetailPage, RecordCard, useColumnPanelPosition } from './CrmScreens.page';
 import { LayoutEditorPage } from './CrmScreens.layoutEditor';
 import { SortingHat } from '../components/SortingHat/SortingHat';
 import { Info as InfoIcon, Lock as LockIcon } from '../foundations/icons/Icons';
@@ -20,15 +20,6 @@ import { crmIconMap } from '../foundations/icons/CrmCatalog';
 import { Tooltip } from '../components/Tooltip/Tooltip';
 import '../components/Tags/Tags.css';
 
-// Detail-page column management uses the table-and-dropdown icon.
-const ColumnAddIcon = (props) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <path d="M5.06787 2.88892V13.4445" stroke="#313949" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M14.3801 6H0.995483" stroke="#313949" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M15 8.07692V2.59231C15 2.25385 14.7544 2 14.4269 2H1.5731C1.24561 2 1 2.25385 1 2.59231V13.4923C1 13.8308 1.24561 14 1.49123 14H7.18713" stroke="#313949" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M14.7929 11H9.20711C8.76165 11 8.53857 11.5386 8.85355 11.8536L11.6464 14.6464C11.8417 14.8417 12.1583 14.8417 12.3536 14.6464L15.1464 11.8536C15.4614 11.5386 15.2383 11 14.7929 11Z" fill="#313949" />
-  </svg>
-);
 const ExpandIcon = crmIconMap.CrmExpand;
 const FilterIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="26.200 598.600 16.500 17.000" fill="currentColor" aria-hidden="true" {...props}>
@@ -47,6 +38,7 @@ const SortIcon = (props) => (
 
 export default {
   title: 'Work Items/Field History Tracking',
+  excludeStories: ['FieldHistorySection'],
   parameters: {
     layout: 'centered',
     docs: {
@@ -754,7 +746,7 @@ const SETTINGS_FIELDS = [
 // Additional snapshot fields are available without crowding the default table.
 
 // plainFirstColumn: the first column shows the stage transition as plain text, without capsules.
-function FieldHistorySection({ plainFirstColumn = false }) {
+export function FieldHistorySection({ plainFirstColumn = false, rowLimit }) {
   const [applied, setApplied] = useState(DEFAULT_COLUMN_KEYS); // columns shown in the table
   const [draft, setDraft] = useState(DEFAULT_COLUMN_KEYS); // selection while the panel is open
   const [panel, setPanel] = useState(null); // { top, right } when the settings panel is open
@@ -768,6 +760,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
   const settingsRef = useRef(null);
   const panelRef = useRef(null);
   const filtersRef = useRef(null);
+  useColumnPanelPosition(!!panel, settingsRef, panelRef);
 
   useEffect(() => {
     if (expanded && filtersOpen) {
@@ -994,7 +987,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
       </Modal>
       {visibleRows.length > 0 ? (
         <div className="crm-screens__fh-table">
-          <SetupTable columns={columns} rows={visibleRows} />
+          <SetupTable columns={columns} rows={rowLimit ? visibleRows.slice(-rowLimit) : visibleRows} />
         </div>
       ) : (
         <div className="crm-screens__empty" role="status">No records found</div>

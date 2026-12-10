@@ -707,26 +707,29 @@ export const WithReorder: Story = {
     const highlightedRow = list.querySelector('.dragger-item--highlight')!;
     await expect(highlightedRow).not.toBeNull();
     // After drop, connectors paint above the yellow feedback, unlike the gray
-    // placeholder during dragging. Keep the existing highlight geometry.
+    // placeholder during dragging. Match the picked surface width and offset.
     await expect(view.getComputedStyle(rail).zIndex).toBe('1');
     await expect(view.getComputedStyle(list).zIndex).toBe('auto');
     await expect(connectorLine).toBeVisible();
-    const highlightShadows = view.getComputedStyle(highlightedRow).boxShadow;
+    const highlightStyle = () => view.getComputedStyle(highlightedRow, '::after');
+    await expect(parseFloat(highlightStyle().width)).toBeCloseTo(ghostBox.width, 1);
+    await expect(highlightedRow.getBoundingClientRect().left + parseFloat(highlightStyle().left)).toBeCloseTo(ghostBox.left, 1);
+    const highlightShadows = highlightStyle().boxShadow;
     await expect(highlightShadows).toContain('0px -10px 0px 0px');
     await expect(highlightShadows).toContain('0px 10px 0px 0px');
-    const highlightFade = highlightedRow.getAnimations().find(
+    const highlightFade = highlightedRow.getAnimations({ subtree: true }).find(
       animation => (animation as CSSAnimation).animationName === 'criteria-drop-highlight-fade',
     )!;
     await expect(highlightFade).toBeDefined();
-    await expect(view.getComputedStyle(highlightedRow).animationTimingFunction).toBe('ease-out');
+    await expect(highlightStyle().animationTimingFunction).toBe('ease-out');
     highlightFade.pause();
     highlightFade.currentTime = 800;
-    const initialHighlight = view.getComputedStyle(highlightedRow).backgroundColor;
+    const initialHighlight = highlightStyle().backgroundColor;
     highlightFade.currentTime = 1400;
-    await expect(view.getComputedStyle(highlightedRow).backgroundColor).not.toBe(initialHighlight);
+    await expect(highlightStyle().backgroundColor).not.toBe(initialHighlight);
     highlightFade.currentTime = 2000;
-    await expect(view.getComputedStyle(highlightedRow).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-    await expect(view.getComputedStyle(highlightedRow).boxShadow).toContain('rgba(0, 0, 0, 0)');
+    await expect(highlightStyle().backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(highlightStyle().boxShadow).toContain('rgba(0, 0, 0, 0)');
     await expect(connectorLine).toBeVisible();
     // Re-pick the row while its yellow feedback is still fading.
     highlightFade.currentTime = 1400;

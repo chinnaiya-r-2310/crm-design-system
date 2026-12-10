@@ -405,7 +405,7 @@
 
 /* Keep the active action highlighted while its popover is open. */
 .crm-screens__header-icon:hover,
-.crm-screens__header-icon[aria-label="Manage Column"][aria-expanded="true"] {
+.crm-screens__header-icon[aria-haspopup="dialog"][aria-expanded="true"] {
   background: var(--ds-bg-expand-action, #E8EAF5);
 }
 
@@ -781,10 +781,38 @@
   box-shadow: 0 4px 18px 0 rgba(49, 57, 73, 0.3);
 }
 
+/* Keep search and actions visible; only the fields scroll in short viewports. */
+.fht-settings-panel {
+  display: flex;
+  max-height: calc(100dvh - var(--ds-spacing-4, 16px));
+}
+
+.fht-settings-panel > .mc {
+  min-width: 0;
+  max-width: 100%;
+  max-height: inherit;
+}
+
+.fht-settings-panel .mc-search,
+.fht-settings-panel .mc-footer {
+  flex-shrink: 0;
+}
+
+.fht-settings-panel .mc-apply-layouts {
+  border-top-color: var(--ds-border-lightest);
+}
+
 /* Settings panel: let the scroll area start a little further left so the drag grips are not clipped. */
 .fht-settings-panel .mc-list {
+  min-height: 0;
+  flex-shrink: 1;
+  overscroll-behavior: contain;
   margin-left: -16px;
   padding-left: 16px;
+}
+
+.fht-settings-panel .mc-row {
+  flex-shrink: 0;
 }
 
 /* Settings panel: unselected columns line up with the selected ones (no extra indent). */

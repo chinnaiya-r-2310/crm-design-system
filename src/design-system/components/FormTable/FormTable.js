@@ -26,6 +26,7 @@ export function FormTable({
   rows = [],
   renderCells,
   renderActions,
+  renderGrip,
   canReorder = false,
   onMove,
   gapAfter = [],
@@ -182,9 +183,9 @@ export function FormTable({
                 className="ft-cell--grip"
                 onPointerDown={event => handlePointerDown(event, row, rowIndex)}
               >
-                <span className={`ft-grip${canReorder ? '' : ' ft-grip--hidden'}`} aria-hidden="true">
+                {renderGrip ? renderGrip(row, rowIndex) : <span className={`ft-grip${canReorder ? '' : ' ft-grip--hidden'}`} aria-hidden="true">
                   <Icon name="CrmMaskDrag" size={12} />
-                </span>
+                </span>}
               </td>
               {cells.map((cell, cellIndex) => (
                 <td key={cellIndex} className="ft-cell--input" style={{ paddingRight: gapAfter[cellIndex] ?? 0 }}>
