@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>10.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -4491,18 +4491,19 @@ export const EmptyState: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-   8 | // ─────────────────────────────────────────────────────────────────────────────
-   9 |
-&gt; 10 | export default {
+   9 | // ─────────────────────────────────────────────────────────────────────────────
+  10 |
+&gt; 11 | export default {
      | ^
-  11 |   title: &#39;Design System/Patterns/CRM Screens&#39;,
-  12 |   parameters: {
-  13 |     layout: &#39;fullscreen&#39;,
+  12 |   title: &#39;Design System/Patterns/CRM Screens&#39;,
+  13 |   parameters: {
+  14 |     layout: &#39;fullscreen&#39;,
 
 ./src/design-system/patterns/CrmScreens.stories.js:
-import { expect, within } from &#39;storybook/test&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
 import { TlsBanner } from &#39;./TlsBanner.stories&#39;;
 import { DetailPage } from &#39;./CrmScreens.page&#39;;
+import { FieldHistorySection } from &#39;./FieldHistoryTracking.stories&#39;;
 import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -4547,7 +4548,89 @@ export const HomepageVariant = {
 
 export const DetailPageVariant = {
   name: &#39;Detail Page&#39;,
-  render: () =&gt; &lt;DetailPage /&gt;,
+  render: () =&gt; (
+    &lt;DetailPage variant=&quot;fieldHistory&quot; showContacts historySection={&lt;FieldHistorySection plainFirstColumn rowLimit={2} /&gt;} /&gt;
+  ),
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;HM Watches - $ 2,43,556.00&#39; })).toBeVisible();
+    const history = within(canvas.getByRole(&#39;region&#39;, { name: &#39;Field History - Stage&#39; }));
+    await expect(history.getByRole(&#39;columnheader&#39;, { name: /Deal Stage.*Moved To/ })).toBeVisible();
+    await expect(history.getAllByRole(&#39;row&#39;)).toHaveLength(3);
+    await expect(canvas.getByRole(&#39;region&#39;, { name: &#39;Field History - Stage&#39; })).toHaveTextContent(&#39;Needs Analysis&#39;);
+    await expect(history.queryByText(&#39;Closed Won&#39;, { exact: false })).not.toBeInTheDocument();
+    const contacts = within(canvas.getByRole(&#39;region&#39;, { name: &#39;Contacts&#39;, exact: true }));
+    await expect(contacts.getAllByRole(&#39;row&#39;)).toHaveLength(6);
+    await expect(contacts.getByRole(&#39;columnheader&#39;, { name: &#39;Email&#39; })).toBeVisible();
+    await userEvent.click(contacts.getByRole(&#39;button&#39;, { name: &#39;Manage Contacts columns&#39; }));
+    const contactColumns = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage Contacts columns&#39; });
+    const manageContactsButton = contacts.getByRole(&#39;button&#39;, { name: &#39;Manage Contacts columns&#39; });
+    await expect(manageContactsButton).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
+    await userEvent.unhover(manageContactsButton);
+    await expect(getComputedStyle(manageContactsButton).backgroundColor).not.toBe(&#39;rgba(0, 0, 0, 0)&#39;);
+    const expectInsideViewport = panel =&gt; {
+      const rect = panel.getBoundingClientRect();
+      const view = canvasElement.ownerDocument.defaultView;
+      expect(rect.left).toBeGreaterThanOrEqual(8);
+      expect(rect.top).toBeGreaterThanOrEqual(8);
+      expect(rect.right).toBeLessThanOrEqual(view.innerWidth - 8);
+      expect(rect.bottom).toBeLessThanOrEqual(view.innerHeight - 8);
+    };
+    await waitFor(() =&gt; expectInsideViewport(contactColumns));
+    const expectTriggerUncovered = (panel, trigger) =&gt; {
+      const panelRect = panel.getBoundingClientRect();
+      const triggerRect = trigger.getBoundingClientRect();
+      expect(panelRect.bottom &lt;= triggerRect.top || panelRect.top &gt;= triggerRect.bottom).toBe(true);
+      const separator = panel.querySelector(&#39;.mc-apply-layouts&#39;);
+      const tokenColor = canvasElement.ownerDocument.createElement(&#39;span&#39;);
+      tokenColor.style.color = &#39;var(--ds-border-lightest)&#39;;
+      panel.appendChild(tokenColor);
+      expect(getComputedStyle(separator).borderTopColor).toBe(getComputedStyle(tokenColor).color);
+      tokenColor.remove();
+    };
+    await userEvent.click(within(contactColumns).getByRole(&#39;searchbox&#39;));
+    await expect(within(contactColumns).getByRole(&#39;searchbox&#39;)).toHaveFocus();
+    await waitFor(() =&gt; expectTriggerUncovered(contactColumns, manageContactsButton));
+    await expect(within(contactColumns).getAllByRole(&#39;checkbox&#39;).length).toBeGreaterThan(10);
+    await expect(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Account Name&#39;, exact: true })).not.toBeChecked();
+    await userEvent.type(within(contactColumns).getByRole(&#39;searchbox&#39;), &#39;Account Name&#39;);
+    await userEvent.click(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Account Name&#39;, exact: true }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;button&#39;, { name: &#39;Clear search&#39; }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Phone&#39;, exact: true }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
+    await waitFor(() =&gt; expect(contactColumns).not.toBeInTheDocument());
+    await expect(contacts.queryByRole(&#39;columnheader&#39;, { name: &#39;Phone&#39; })).not.toBeInTheDocument();
+    await expect(manageContactsButton).toHaveAttribute(&#39;aria-expanded&#39;, &#39;false&#39;);
+    await expect(getComputedStyle(manageContactsButton).backgroundColor).toBe(&#39;rgba(0, 0, 0, 0)&#39;);
+    await expect(contacts.getByRole(&#39;columnheader&#39;, { name: &#39;Account Name&#39; })).toBeVisible();
+    await expect(contacts.getAllByRole(&#39;cell&#39;, { name: &#39;HM Watches&#39;, exact: true })).toHaveLength(5);
+    await userEvent.click(contacts.getByRole(&#39;button&#39;, { name: &#39;Expand Contacts&#39; }));
+    const expandedContacts = await page.findByRole(&#39;dialog&#39;, { name: &#39;Contacts&#39;, exact: true });
+    await expect(within(expandedContacts).getAllByRole(&#39;row&#39;)).toHaveLength(6);
+    await expect(within(expandedContacts).queryByRole(&#39;columnheader&#39;, { name: &#39;Phone&#39; })).not.toBeInTheDocument();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await waitFor(() =&gt; expect(expandedContacts).not.toBeInTheDocument());
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Try New UI&#39; })).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector(&#39;.crm-screens__transition&#39;)).toBeNull();
+
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39;, exact: true }));
+    const columns = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage columns&#39; });
+    await expect(columns).toBeVisible();
+    await waitFor(() =&gt; expectInsideViewport(columns));
+    await userEvent.click(within(columns).getByRole(&#39;searchbox&#39;));
+    await expect(within(columns).getByRole(&#39;searchbox&#39;)).toHaveFocus();
+    await waitFor(() =&gt; expectTriggerUncovered(columns, history.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39;, exact: true })));
+    await userEvent.click(within(columns).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(columns).not.toBeInTheDocument());
+
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Expand Field History&#39; }));
+    const expanded = await page.findByRole(&#39;dialog&#39;, { name: &#39;Field History - Stage&#39; });
+    await expect(within(expanded).getByRole(&#39;button&#39;, { name: &#39;Filter&#39;, exact: true })).toBeVisible();
+    await expect(within(expanded).getByRole(&#39;button&#39;, { name: &#39;Sort&#39;, exact: true })).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await waitFor(() =&gt; expect(expanded).not.toBeInTheDocument());
+  },
 };
 
 export const LayoutEditorVariant = {
@@ -4585,7 +4668,7 @@ export const LayoutEditorVariant = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DetailPage, LayoutEditorPage, TlsBanner } from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { DetailPage, FieldHistorySection, LayoutEditorPage, TlsBanner } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -4605,7 +4688,9 @@ export const LayoutEditorVariant = {
               </div>
               
               
-              <pre><code>const DetailPageVariant = () =&gt; &lt;DetailPage /&gt;;</code></pre>
+              <pre><code>const DetailPageVariant = () =&gt; (
+  &lt;DetailPage variant=&quot;fieldHistory&quot; showContacts historySection={&lt;FieldHistorySection plainFirstColumn rowLimit={2} /&gt;} /&gt;
+);</code></pre>
             </div>
             <div class="note ok">
               <div class="row">
@@ -7727,13 +7812,13 @@ Small size: 27px tall with 13px text, for compact toolbars and section headers.<
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  46 | // ─────────────────────────────────────────────────────────────────────────────
-  47 |
-&gt; 48 | export default {
+  37 | // ─────────────────────────────────────────────────────────────────────────────
+  38 |
+&gt; 39 | export default {
      | ^
-  49 |   title: &#39;Work Items/Field History Tracking&#39;,
-  50 |   parameters: {
-  51 |     layout: &#39;centered&#39;,
+  40 |   title: &#39;Work Items/Field History Tracking&#39;,
+  41 |   excludeStories: [&#39;FieldHistorySection&#39;],
+  42 |   parameters: {
 
 ./src/design-system/patterns/FieldHistoryTracking.stories.js:
 import { useEffect, useRef, useState } from &#39;react&#39;;
@@ -7750,7 +7835,7 @@ import { Dragger } from &#39;../components/Dragger/Dragger&#39;;
 import { MessageInfo } from &#39;../components/MessageInfo/MessageInfo&#39;;
 import { MessageBox } from &#39;../components/MessageBox/MessageBox&#39;;
 import { SetupTable } from &#39;../components/Table/Table&#39;;
-import { DetailPage, RecordCard } from &#39;./CrmScreens.page&#39;;
+import { ColumnAddIcon, DetailPage, RecordCard, useColumnPanelPosition } from &#39;./CrmScreens.page&#39;;
 import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 import { SortingHat } from &#39;../components/SortingHat/SortingHat&#39;;
 import { Info as InfoIcon, Lock as LockIcon } from &#39;../foundations/icons/Icons&#39;;
@@ -7758,15 +7843,6 @@ import { crmIconMap } from &#39;../foundations/icons/CrmCatalog&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
 import &#39;../components/Tags/Tags.css&#39;;
 
-// Detail-page column management uses the table-and-dropdown icon.
-const ColumnAddIcon = (props) =&gt; (
-  &lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; {...props}&gt;
-    &lt;path d=&quot;M5.06787 2.88892V13.4445&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M14.3801 6H0.995483&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M15 8.07692V2.59231C15 2.25385 14.7544 2 14.4269 2H1.5731C1.24561 2 1 2.25385 1 2.59231V13.4923C1 13.8308 1.24561 14 1.49123 14H7.18713&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M14.7929 11H9.20711C8.76165 11 8.53857 11.5386 8.85355 11.8536L11.6464 14.6464C11.8417 14.8417 12.1583 14.8417 12.3536 14.6464L15.1464 11.8536C15.4614 11.5386 15.2383 11 14.7929 11Z&quot; fill=&quot;#313949&quot; /&gt;
-  &lt;/svg&gt;
-);
 const ExpandIcon = crmIconMap.CrmExpand;
 const FilterIcon = (props) =&gt; (
   &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;26.200 598.600 16.500 17.000&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot; {...props}&gt;
@@ -7785,6 +7861,7 @@ const SortIcon = (props) =&gt; (
 
 export default {
   title: &#39;Work Items/Field History Tracking&#39;,
+  excludeStories: [&#39;FieldHistorySection&#39;],
   parameters: {
     layout: &#39;centered&#39;,
     docs: {
@@ -8492,7 +8569,7 @@ const SETTINGS_FIELDS = [
 // Additional snapshot fields are available without crowding the default table.
 
 // plainFirstColumn: the first column shows the stage transition as plain text, without capsules.
-function FieldHistorySection({ plainFirstColumn = false }) {
+export function FieldHistorySection({ plainFirstColumn = false, rowLimit }) {
   const [applied, setApplied] = useState(DEFAULT_COLUMN_KEYS); // columns shown in the table
   const [draft, setDraft] = useState(DEFAULT_COLUMN_KEYS); // selection while the panel is open
   const [panel, setPanel] = useState(null); // { top, right } when the settings panel is open
@@ -8506,6 +8583,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
   const settingsRef = useRef(null);
   const panelRef = useRef(null);
   const filtersRef = useRef(null);
+  useColumnPanelPosition(!!panel, settingsRef, panelRef);
 
   useEffect(() =&gt; {
     if (expanded &amp;&amp; filtersOpen) {
@@ -8732,7 +8810,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
       &lt;/Modal&gt;
       {visibleRows.length &gt; 0 ? (
         &lt;div className=&quot;crm-screens__fh-table&quot;&gt;
-          &lt;SetupTable columns={columns} rows={visibleRows} /&gt;
+          &lt;SetupTable columns={columns} rows={rowLimit ? visibleRows.slice(-rowLimit) : visibleRows} /&gt;
         &lt;/div&gt;
       ) : (
         &lt;div className=&quot;crm-screens__empty&quot; role=&quot;status&quot;&gt;No records found&lt;/div&gt;
@@ -8887,6 +8965,7 @@ export const LimitReached = {
                 <pre><code>import {
     Button,
     Checkbox,
+    ColumnAddIcon,
     DetailPage,
     Dragger,
     Dropdown,
@@ -21331,12 +21410,12 @@ export const RecordConfiguration: Story = {
 ./src/design-system/patterns/RelatedListViews.stories.tsx:
 import { useState } from &#39;react&#39;;
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
-import { expect, userEvent, within, waitFor } from &#39;storybook/test&#39;;
+import { expect, fireEvent, userEvent, within, waitFor } from &#39;storybook/test&#39;;
 import { DetailPage } from &#39;./CrmScreens.page&#39;;
 import { Modal } from &#39;../components/Modal/Modal&#39;;
 import { Tabs } from &#39;../components/Tabs/Tabs&#39;;
 import { Input } from &#39;../components/Input/Input&#39;;
-import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { FormTable } from &#39;../components/FormTable/FormTable&#39;;
 import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
 import { Button } from &#39;../components/Button/Button&#39;;
 import { Icon } from &#39;../components/Icon/Icon&#39;;
@@ -21375,6 +21454,19 @@ export const ManageViews: Story = {
     const [query, setQuery] = useState(&#39;&#39;);
     const [items, setItems] = useState(views);
     const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+    const [announcement, setAnnouncement] = useState(&#39;&#39;);
+    const reorder = (sourceId: string, targetId: string) =&gt; {
+      const source = items.find(item =&gt; item.id === sourceId);
+      const target = items.find(item =&gt; item.id === targetId);
+      if (!source || !target || source.activity !== target.activity || sourceId === targetId) return;
+      const ordered = items.filter(item =&gt; item.activity === source.activity);
+      const from = ordered.findIndex(item =&gt; item.id === sourceId);
+      const to = ordered.findIndex(item =&gt; item.id === targetId);
+      ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+      let index = 0;
+      setItems(current =&gt; current.map(item =&gt; item.activity === source.activity ? ordered[index++] : item));
+      setAnnouncement(`${source.name} moved to position ${to + 1}`);
+    };
     const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
     const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
       if (kind === &#39;delete&#39;) setAction({ kind, view });
@@ -21387,7 +21479,7 @@ export const ManageViews: Story = {
     return &lt;&gt;
       &lt;DetailPage /&gt;
       &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage Views - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
         &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
         &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
           &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -21395,8 +21487,21 @@ export const ManageViews: Story = {
             &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
           &lt;/div&gt;
           &lt;div className=&quot;related-views__table&quot;&gt;
-            &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
-              { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+            &lt;span className=&quot;related-views__announcement&quot; role=&quot;status&quot;&gt;{announcement}&lt;/span&gt;
+            &lt;FormTable ariaLabel={`${activity} views`} rows={shown}
+              headers={[&#39;View Name&#39;, &#39;Used Layouts&#39;, &#39;Created By&#39;, &#39;Last Modified&#39;]}
+              canReorder={shown.length &gt; 1} onMove={reorder}
+              renderGrip={(row: View) =&gt; &lt;button type=&quot;button&quot; className=&quot;related-views__grip&quot; disabled={shown.length &lt; 2}
+                aria-label={`Reorder ${row.name}`} title=&quot;Drag to reorder, or use Arrow Up and Arrow Down&quot;
+                onKeyDown={event =&gt; {
+                  if (event.key !== &#39;ArrowUp&#39; &amp;&amp; event.key !== &#39;ArrowDown&#39;) return;
+                  event.preventDefault();
+                  const index = shown.findIndex(item =&gt; item.id === row.id);
+                  const target = shown[index + (event.key === &#39;ArrowUp&#39; ? -1 : 1)];
+                  if (target) reorder(row.id, target.id);
+                }}&gt;&lt;Icon name=&quot;CrmMaskDrag&quot; size={12} /&gt;&lt;/button&gt;}
+              renderCells={(row: View) =&gt; [
+              { key: &#39;name&#39;, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
                 &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
                 &lt;span&gt;{value}&lt;/span&gt;
               &lt;/div&gt; },
@@ -21418,7 +21523,8 @@ export const ManageViews: Story = {
               { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
                 &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
               &lt;/Tooltip&gt; },
-            ]} /&gt;
+            ].map(column =&gt; column.render(row[column.key as keyof View], row))} /&gt;
+            {shown.length === 0 &amp;&amp; &lt;div className=&quot;related-views__empty&quot;&gt;No views found&lt;/div&gt;}
           &lt;/div&gt;
         &lt;/section&gt;
       &lt;/Modal&gt;
@@ -21427,14 +21533,45 @@ export const ManageViews: Story = {
   },
   play: async ({ canvasElement }) =&gt; {
     const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage Views - Closed Activities&#39; });
     const panel = within(dialog);
-    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage View - Closed Activities&#39; })).toBeInTheDocument();
+    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage Views - Closed Activities&#39; })).toBeInTheDocument();
     await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
     await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
     await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
     await expect(panel.getByRole(&#39;columnheader&#39;, { name: &#39;Created By&#39; })).toBeVisible();
     await expect(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    // Match the 40px header and data rows in Usage Limit&#39;s Add External Apps table.
+    const rowHeight = Number.parseFloat(getComputedStyle(dialog).getPropertyValue(&#39;--ds-line-height-base&#39;)) * 2;
+    for (const row of dialog.querySelectorAll(&#39;.related-views__table tr&#39;)) {
+      await expect(row.getBoundingClientRect().height).toBe(rowHeight);
+    }
+    const order = () =&gt; Array.from(dialog.querySelectorAll(&#39;tbody tr&#39;)).map(row =&gt; row.querySelector(&#39;.related-views__name &gt; span&#39;)?.textContent);
+    const grip = panel.getByRole(&#39;button&#39;, { name: &#39;Reorder Closed Customs Documentation&#39; });
+    const dragToRow = async (targetName: string, before: boolean) =&gt; {
+      const start = grip.getBoundingClientRect();
+      const target = panel.getByText(targetName, { exact: true }).closest(&#39;tr&#39;)!;
+      const targetTop = target.closest(&#39;table&#39;)!.getBoundingClientRect().top + target.offsetTop;
+      await fireEvent.pointerDown(grip, { button: 0, clientX: start.x + start.width / 2, clientY: start.y + start.height / 2 });
+      await fireEvent.pointerMove(window, { clientX: start.x + start.width / 2, clientY: before ? targetTop - 8 : targetTop + target.offsetHeight + 8 });
+      await expect(canvasElement.ownerDocument.querySelector(&#39;.ft-drag-ghost&#39;)).toBeInTheDocument();
+      await fireEvent.pointerUp(window);
+      await waitFor(() =&gt; expect(canvasElement.ownerDocument.querySelector(&#39;.ft-drag-ghost&#39;)).not.toBeInTheDocument());
+    };
+    await dragToRow(&#39;All Closed Tasks&#39;, true);
+    await expect(order()).toEqual([&#39;Closed Customs Documentation&#39;, &#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    await dragToRow(&#39;Completed Delivery Follow-ups&#39;, false);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;, &#39;Closed Customs Documentation&#39;]);
+    grip.focus();
+    await userEvent.keyboard(&#39;{ArrowUp}&#39;);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Closed Customs Documentation&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    await expect(grip).toHaveFocus();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Meetings&#39; }));
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Closed Customs Documentation&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    panel.getByRole(&#39;button&#39;, { name: &#39;Reorder Closed Customs Documentation&#39; }).focus();
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;, &#39;Closed Customs Documentation&#39;]);
     const creator = panel.getByLabelText(&#39;Created by Ananya Sharma, Dec 1, 2026 at 9:00 AM&#39;);
     const deliveryRow = panel.getByText(&#39;Completed Delivery Follow-ups&#39;).closest(&#39;tr&#39;)!;
     await expect(within(deliveryRow).getByText(&#39;Standard, Enterprise Sales&#39;)).toBeVisible();
@@ -21457,10 +21594,13 @@ export const ManageViews: Story = {
     await expect(panel.getByText(&#39;All Closed Meetings&#39;)).toBeVisible();
     await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
     const systemRow = panel.getByText(&#39;All Closed Tasks&#39;).closest(&#39;tr&#39;)!;
-    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[2]).toHaveTextContent(&#39;-&#39;);
+    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[3]).toHaveTextContent(&#39;-&#39;);
     const more = panel.getByRole(&#39;button&#39;, { name: &#39;More options for Completed Delivery Follow-ups&#39; });
     const moreBounds = more.getBoundingClientRect();
     await expect(moreBounds.width).toBe(moreBounds.height);
+    const iconBounds = more.querySelector(&#39;svg&#39;)!.getBoundingClientRect();
+    await expect(Math.abs(iconBounds.x + iconBounds.width / 2 - moreBounds.x - moreBounds.width / 2)).toBeLessThan(1);
+    await expect(Math.abs(iconBounds.y + iconBounds.height / 2 - moreBounds.y - moreBounds.height / 2)).toBeLessThan(1);
     for (const option of [&#39;Edit&#39;, &#39;Clone&#39;]) {
       await userEvent.click(more);
       const item = await page.findByRole(&#39;option&#39;, { name: option, exact: true });
@@ -21518,17 +21658,7 @@ export const ManageViews: Story = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-    Button,
-    DetailPage,
-    Dropdown,
-    Icon,
-    Input,
-    Modal,
-    SetupTable,
-    Tabs,
-    Tooltip,
-} from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { Button, DetailPage, Dropdown, FormTable, Icon, Input, Modal, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -21545,6 +21675,19 @@ export const ManageViews: Story = {
   const [query, setQuery] = useState(&#39;&#39;);
   const [items, setItems] = useState(views);
   const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+  const [announcement, setAnnouncement] = useState(&#39;&#39;);
+  const reorder = (sourceId: string, targetId: string) =&gt; {
+    const source = items.find(item =&gt; item.id === sourceId);
+    const target = items.find(item =&gt; item.id === targetId);
+    if (!source || !target || source.activity !== target.activity || sourceId === targetId) return;
+    const ordered = items.filter(item =&gt; item.activity === source.activity);
+    const from = ordered.findIndex(item =&gt; item.id === sourceId);
+    const to = ordered.findIndex(item =&gt; item.id === targetId);
+    ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+    let index = 0;
+    setItems(current =&gt; current.map(item =&gt; item.activity === source.activity ? ordered[index++] : item));
+    setAnnouncement(`${source.name} moved to position ${to + 1}`);
+  };
   const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
   const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
     if (kind === &#39;delete&#39;) setAction({ kind, view });
@@ -21557,7 +21700,7 @@ export const ManageViews: Story = {
   return &lt;&gt;
     &lt;DetailPage /&gt;
     &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage Views - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
       &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
       &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
         &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -21565,8 +21708,21 @@ export const ManageViews: Story = {
           &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
         &lt;/div&gt;
         &lt;div className=&quot;related-views__table&quot;&gt;
-          &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
-            { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+          &lt;span className=&quot;related-views__announcement&quot; role=&quot;status&quot;&gt;{announcement}&lt;/span&gt;
+          &lt;FormTable ariaLabel={`${activity} views`} rows={shown}
+            headers={[&#39;View Name&#39;, &#39;Used Layouts&#39;, &#39;Created By&#39;, &#39;Last Modified&#39;]}
+            canReorder={shown.length &gt; 1} onMove={reorder}
+            renderGrip={(row: View) =&gt; &lt;button type=&quot;button&quot; className=&quot;related-views__grip&quot; disabled={shown.length &lt; 2}
+              aria-label={`Reorder ${row.name}`} title=&quot;Drag to reorder, or use Arrow Up and Arrow Down&quot;
+              onKeyDown={event =&gt; {
+                if (event.key !== &#39;ArrowUp&#39; &amp;&amp; event.key !== &#39;ArrowDown&#39;) return;
+                event.preventDefault();
+                const index = shown.findIndex(item =&gt; item.id === row.id);
+                const target = shown[index + (event.key === &#39;ArrowUp&#39; ? -1 : 1)];
+                if (target) reorder(row.id, target.id);
+              }}&gt;&lt;Icon name=&quot;CrmMaskDrag&quot; size={12} /&gt;&lt;/button&gt;}
+            renderCells={(row: View) =&gt; [
+            { key: &#39;name&#39;, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
               &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
               &lt;span&gt;{value}&lt;/span&gt;
             &lt;/div&gt; },
@@ -21588,7 +21744,8 @@ export const ManageViews: Story = {
             { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
               &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
             &lt;/Tooltip&gt; },
-          ]} /&gt;
+          ].map(column =&gt; column.render(row[column.key as keyof View], row))} /&gt;
+          {shown.length === 0 &amp;&amp; &lt;div className=&quot;related-views__empty&quot;&gt;No views found&lt;/div&gt;}
         &lt;/div&gt;
       &lt;/section&gt;
     &lt;/Modal&gt;
@@ -26014,7 +26171,7 @@ variant?: any = &#39;black&#39;</code></pre>
      | ^
   14 |   title: &#39;Work Items/Trial and Upgrade&#39;,
   15 |   decorators: [
-  16 |     (Story) =&gt; (
+  16 |     (Story, context) =&gt; (
 
 ./src/design-system/patterns/TrialAndUpgrade.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
@@ -26032,10 +26189,12 @@ const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot;
 const meta = {
   title: &#39;Work Items/Trial and Upgrade&#39;,
   decorators: [
-    (Story) =&gt; (
+    (Story, context) =&gt; (
       &lt;&gt;
         &lt;Story /&gt;
-        &lt;div className=&quot;trial-upgrade__watermark&quot; aria-hidden=&quot;true&quot;&gt;Visual Not Approved&lt;/div&gt;
+        {context.parameters.showWatermark !== false &amp;&amp; (
+          &lt;div className=&quot;trial-upgrade__watermark&quot; aria-hidden=&quot;true&quot;&gt;Visual Not Approved&lt;/div&gt;
+        )}
       &lt;/&gt;
     ),
   ],
@@ -26084,6 +26243,7 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
 
 export const V2: Story = {
   parameters: {
+    showWatermark: false,
     docs: { description: { story: &#39;V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
   },
   render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;,
@@ -32067,18 +32227,19 @@ export const EmptyState: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-   8 | // ─────────────────────────────────────────────────────────────────────────────
-   9 |
-&gt; 10 | export default {
+   9 | // ─────────────────────────────────────────────────────────────────────────────
+  10 |
+&gt; 11 | export default {
      | ^
-  11 |   title: &#39;Design System/Patterns/CRM Screens&#39;,
-  12 |   parameters: {
-  13 |     layout: &#39;fullscreen&#39;,
+  12 |   title: &#39;Design System/Patterns/CRM Screens&#39;,
+  13 |   parameters: {
+  14 |     layout: &#39;fullscreen&#39;,
 
 ./src/design-system/patterns/CrmScreens.stories.js:
-import { expect, within } from &#39;storybook/test&#39;;
+import { expect, userEvent, waitFor, within } from &#39;storybook/test&#39;;
 import { TlsBanner } from &#39;./TlsBanner.stories&#39;;
 import { DetailPage } from &#39;./CrmScreens.page&#39;;
+import { FieldHistorySection } from &#39;./FieldHistoryTracking.stories&#39;;
 import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -32123,7 +32284,89 @@ export const HomepageVariant = {
 
 export const DetailPageVariant = {
   name: &#39;Detail Page&#39;,
-  render: () =&gt; &lt;DetailPage /&gt;,
+  render: () =&gt; (
+    &lt;DetailPage variant=&quot;fieldHistory&quot; showContacts historySection={&lt;FieldHistorySection plainFirstColumn rowLimit={2} /&gt;} /&gt;
+  ),
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(canvas.getByRole(&#39;heading&#39;, { name: &#39;HM Watches - $ 2,43,556.00&#39; })).toBeVisible();
+    const history = within(canvas.getByRole(&#39;region&#39;, { name: &#39;Field History - Stage&#39; }));
+    await expect(history.getByRole(&#39;columnheader&#39;, { name: /Deal Stage.*Moved To/ })).toBeVisible();
+    await expect(history.getAllByRole(&#39;row&#39;)).toHaveLength(3);
+    await expect(canvas.getByRole(&#39;region&#39;, { name: &#39;Field History - Stage&#39; })).toHaveTextContent(&#39;Needs Analysis&#39;);
+    await expect(history.queryByText(&#39;Closed Won&#39;, { exact: false })).not.toBeInTheDocument();
+    const contacts = within(canvas.getByRole(&#39;region&#39;, { name: &#39;Contacts&#39;, exact: true }));
+    await expect(contacts.getAllByRole(&#39;row&#39;)).toHaveLength(6);
+    await expect(contacts.getByRole(&#39;columnheader&#39;, { name: &#39;Email&#39; })).toBeVisible();
+    await userEvent.click(contacts.getByRole(&#39;button&#39;, { name: &#39;Manage Contacts columns&#39; }));
+    const contactColumns = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage Contacts columns&#39; });
+    const manageContactsButton = contacts.getByRole(&#39;button&#39;, { name: &#39;Manage Contacts columns&#39; });
+    await expect(manageContactsButton).toHaveAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
+    await userEvent.unhover(manageContactsButton);
+    await expect(getComputedStyle(manageContactsButton).backgroundColor).not.toBe(&#39;rgba(0, 0, 0, 0)&#39;);
+    const expectInsideViewport = panel =&gt; {
+      const rect = panel.getBoundingClientRect();
+      const view = canvasElement.ownerDocument.defaultView;
+      expect(rect.left).toBeGreaterThanOrEqual(8);
+      expect(rect.top).toBeGreaterThanOrEqual(8);
+      expect(rect.right).toBeLessThanOrEqual(view.innerWidth - 8);
+      expect(rect.bottom).toBeLessThanOrEqual(view.innerHeight - 8);
+    };
+    await waitFor(() =&gt; expectInsideViewport(contactColumns));
+    const expectTriggerUncovered = (panel, trigger) =&gt; {
+      const panelRect = panel.getBoundingClientRect();
+      const triggerRect = trigger.getBoundingClientRect();
+      expect(panelRect.bottom &lt;= triggerRect.top || panelRect.top &gt;= triggerRect.bottom).toBe(true);
+      const separator = panel.querySelector(&#39;.mc-apply-layouts&#39;);
+      const tokenColor = canvasElement.ownerDocument.createElement(&#39;span&#39;);
+      tokenColor.style.color = &#39;var(--ds-border-lightest)&#39;;
+      panel.appendChild(tokenColor);
+      expect(getComputedStyle(separator).borderTopColor).toBe(getComputedStyle(tokenColor).color);
+      tokenColor.remove();
+    };
+    await userEvent.click(within(contactColumns).getByRole(&#39;searchbox&#39;));
+    await expect(within(contactColumns).getByRole(&#39;searchbox&#39;)).toHaveFocus();
+    await waitFor(() =&gt; expectTriggerUncovered(contactColumns, manageContactsButton));
+    await expect(within(contactColumns).getAllByRole(&#39;checkbox&#39;).length).toBeGreaterThan(10);
+    await expect(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Account Name&#39;, exact: true })).not.toBeChecked();
+    await userEvent.type(within(contactColumns).getByRole(&#39;searchbox&#39;), &#39;Account Name&#39;);
+    await userEvent.click(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Account Name&#39;, exact: true }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;button&#39;, { name: &#39;Clear search&#39; }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;checkbox&#39;, { name: &#39;Phone&#39;, exact: true }));
+    await userEvent.click(within(contactColumns).getByRole(&#39;button&#39;, { name: &#39;Done&#39;, exact: true }));
+    await waitFor(() =&gt; expect(contactColumns).not.toBeInTheDocument());
+    await expect(contacts.queryByRole(&#39;columnheader&#39;, { name: &#39;Phone&#39; })).not.toBeInTheDocument();
+    await expect(manageContactsButton).toHaveAttribute(&#39;aria-expanded&#39;, &#39;false&#39;);
+    await expect(getComputedStyle(manageContactsButton).backgroundColor).toBe(&#39;rgba(0, 0, 0, 0)&#39;);
+    await expect(contacts.getByRole(&#39;columnheader&#39;, { name: &#39;Account Name&#39; })).toBeVisible();
+    await expect(contacts.getAllByRole(&#39;cell&#39;, { name: &#39;HM Watches&#39;, exact: true })).toHaveLength(5);
+    await userEvent.click(contacts.getByRole(&#39;button&#39;, { name: &#39;Expand Contacts&#39; }));
+    const expandedContacts = await page.findByRole(&#39;dialog&#39;, { name: &#39;Contacts&#39;, exact: true });
+    await expect(within(expandedContacts).getAllByRole(&#39;row&#39;)).toHaveLength(6);
+    await expect(within(expandedContacts).queryByRole(&#39;columnheader&#39;, { name: &#39;Phone&#39; })).not.toBeInTheDocument();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await waitFor(() =&gt; expect(expandedContacts).not.toBeInTheDocument());
+    await expect(canvas.queryByRole(&#39;button&#39;, { name: &#39;Try New UI&#39; })).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector(&#39;.crm-screens__transition&#39;)).toBeNull();
+
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39;, exact: true }));
+    const columns = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage columns&#39; });
+    await expect(columns).toBeVisible();
+    await waitFor(() =&gt; expectInsideViewport(columns));
+    await userEvent.click(within(columns).getByRole(&#39;searchbox&#39;));
+    await expect(within(columns).getByRole(&#39;searchbox&#39;)).toHaveFocus();
+    await waitFor(() =&gt; expectTriggerUncovered(columns, history.getByRole(&#39;button&#39;, { name: &#39;Manage Column&#39;, exact: true })));
+    await userEvent.click(within(columns).getByRole(&#39;button&#39;, { name: &#39;Cancel&#39;, exact: true }));
+    await waitFor(() =&gt; expect(columns).not.toBeInTheDocument());
+
+    await userEvent.click(history.getByRole(&#39;button&#39;, { name: &#39;Expand Field History&#39; }));
+    const expanded = await page.findByRole(&#39;dialog&#39;, { name: &#39;Field History - Stage&#39; });
+    await expect(within(expanded).getByRole(&#39;button&#39;, { name: &#39;Filter&#39;, exact: true })).toBeVisible();
+    await expect(within(expanded).getByRole(&#39;button&#39;, { name: &#39;Sort&#39;, exact: true })).toBeVisible();
+    await userEvent.keyboard(&#39;{Escape}&#39;);
+    await waitFor(() =&gt; expect(expanded).not.toBeInTheDocument());
+  },
 };
 
 export const LayoutEditorVariant = {
@@ -32161,7 +32404,7 @@ export const LayoutEditorVariant = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DetailPage, LayoutEditorPage, TlsBanner } from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { DetailPage, FieldHistorySection, LayoutEditorPage, TlsBanner } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -32181,7 +32424,9 @@ export const LayoutEditorVariant = {
               </div>
               
               
-              <pre><code>const DetailPageVariant = () =&gt; &lt;DetailPage /&gt;;</code></pre>
+              <pre><code>const DetailPageVariant = () =&gt; (
+  &lt;DetailPage variant=&quot;fieldHistory&quot; showContacts historySection={&lt;FieldHistorySection plainFirstColumn rowLimit={2} /&gt;} /&gt;
+);</code></pre>
             </div>
             <div class="note ok">
               <div class="row">
@@ -34268,13 +34513,13 @@ export const Phase1: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-  46 | // ─────────────────────────────────────────────────────────────────────────────
-  47 |
-&gt; 48 | export default {
+  37 | // ─────────────────────────────────────────────────────────────────────────────
+  38 |
+&gt; 39 | export default {
      | ^
-  49 |   title: &#39;Work Items/Field History Tracking&#39;,
-  50 |   parameters: {
-  51 |     layout: &#39;centered&#39;,
+  40 |   title: &#39;Work Items/Field History Tracking&#39;,
+  41 |   excludeStories: [&#39;FieldHistorySection&#39;],
+  42 |   parameters: {
 
 ./src/design-system/patterns/FieldHistoryTracking.stories.js:
 import { useEffect, useRef, useState } from &#39;react&#39;;
@@ -34291,7 +34536,7 @@ import { Dragger } from &#39;../components/Dragger/Dragger&#39;;
 import { MessageInfo } from &#39;../components/MessageInfo/MessageInfo&#39;;
 import { MessageBox } from &#39;../components/MessageBox/MessageBox&#39;;
 import { SetupTable } from &#39;../components/Table/Table&#39;;
-import { DetailPage, RecordCard } from &#39;./CrmScreens.page&#39;;
+import { ColumnAddIcon, DetailPage, RecordCard, useColumnPanelPosition } from &#39;./CrmScreens.page&#39;;
 import { LayoutEditorPage } from &#39;./CrmScreens.layoutEditor&#39;;
 import { SortingHat } from &#39;../components/SortingHat/SortingHat&#39;;
 import { Info as InfoIcon, Lock as LockIcon } from &#39;../foundations/icons/Icons&#39;;
@@ -34299,15 +34544,6 @@ import { crmIconMap } from &#39;../foundations/icons/CrmCatalog&#39;;
 import { Tooltip } from &#39;../components/Tooltip/Tooltip&#39;;
 import &#39;../components/Tags/Tags.css&#39;;
 
-// Detail-page column management uses the table-and-dropdown icon.
-const ColumnAddIcon = (props) =&gt; (
-  &lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; {...props}&gt;
-    &lt;path d=&quot;M5.06787 2.88892V13.4445&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M14.3801 6H0.995483&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M15 8.07692V2.59231C15 2.25385 14.7544 2 14.4269 2H1.5731C1.24561 2 1 2.25385 1 2.59231V13.4923C1 13.8308 1.24561 14 1.49123 14H7.18713&quot; stroke=&quot;#313949&quot; strokeWidth=&quot;1.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; /&gt;
-    &lt;path d=&quot;M14.7929 11H9.20711C8.76165 11 8.53857 11.5386 8.85355 11.8536L11.6464 14.6464C11.8417 14.8417 12.1583 14.8417 12.3536 14.6464L15.1464 11.8536C15.4614 11.5386 15.2383 11 14.7929 11Z&quot; fill=&quot;#313949&quot; /&gt;
-  &lt;/svg&gt;
-);
 const ExpandIcon = crmIconMap.CrmExpand;
 const FilterIcon = (props) =&gt; (
   &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;26.200 598.600 16.500 17.000&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot; {...props}&gt;
@@ -34326,6 +34562,7 @@ const SortIcon = (props) =&gt; (
 
 export default {
   title: &#39;Work Items/Field History Tracking&#39;,
+  excludeStories: [&#39;FieldHistorySection&#39;],
   parameters: {
     layout: &#39;centered&#39;,
     docs: {
@@ -35033,7 +35270,7 @@ const SETTINGS_FIELDS = [
 // Additional snapshot fields are available without crowding the default table.
 
 // plainFirstColumn: the first column shows the stage transition as plain text, without capsules.
-function FieldHistorySection({ plainFirstColumn = false }) {
+export function FieldHistorySection({ plainFirstColumn = false, rowLimit }) {
   const [applied, setApplied] = useState(DEFAULT_COLUMN_KEYS); // columns shown in the table
   const [draft, setDraft] = useState(DEFAULT_COLUMN_KEYS); // selection while the panel is open
   const [panel, setPanel] = useState(null); // { top, right } when the settings panel is open
@@ -35047,6 +35284,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
   const settingsRef = useRef(null);
   const panelRef = useRef(null);
   const filtersRef = useRef(null);
+  useColumnPanelPosition(!!panel, settingsRef, panelRef);
 
   useEffect(() =&gt; {
     if (expanded &amp;&amp; filtersOpen) {
@@ -35273,7 +35511,7 @@ function FieldHistorySection({ plainFirstColumn = false }) {
       &lt;/Modal&gt;
       {visibleRows.length &gt; 0 ? (
         &lt;div className=&quot;crm-screens__fh-table&quot;&gt;
-          &lt;SetupTable columns={columns} rows={visibleRows} /&gt;
+          &lt;SetupTable columns={columns} rows={rowLimit ? visibleRows.slice(-rowLimit) : visibleRows} /&gt;
         &lt;/div&gt;
       ) : (
         &lt;div className=&quot;crm-screens__empty&quot; role=&quot;status&quot;&gt;No records found&lt;/div&gt;
@@ -35428,6 +35666,7 @@ export const LimitReached = {
                 <pre><code>import {
     Button,
     Checkbox,
+    ColumnAddIcon,
     DetailPage,
     Dragger,
     Dropdown,
@@ -43468,12 +43707,12 @@ export const RecordConfiguration: Story = {
 ./src/design-system/patterns/RelatedListViews.stories.tsx:
 import { useState } from &#39;react&#39;;
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
-import { expect, userEvent, within, waitFor } from &#39;storybook/test&#39;;
+import { expect, fireEvent, userEvent, within, waitFor } from &#39;storybook/test&#39;;
 import { DetailPage } from &#39;./CrmScreens.page&#39;;
 import { Modal } from &#39;../components/Modal/Modal&#39;;
 import { Tabs } from &#39;../components/Tabs/Tabs&#39;;
 import { Input } from &#39;../components/Input/Input&#39;;
-import { SetupTable } from &#39;../components/Table/Table&#39;;
+import { FormTable } from &#39;../components/FormTable/FormTable&#39;;
 import { Dropdown } from &#39;../components/Dropdown/Dropdown&#39;;
 import { Button } from &#39;../components/Button/Button&#39;;
 import { Icon } from &#39;../components/Icon/Icon&#39;;
@@ -43512,6 +43751,19 @@ export const ManageViews: Story = {
     const [query, setQuery] = useState(&#39;&#39;);
     const [items, setItems] = useState(views);
     const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+    const [announcement, setAnnouncement] = useState(&#39;&#39;);
+    const reorder = (sourceId: string, targetId: string) =&gt; {
+      const source = items.find(item =&gt; item.id === sourceId);
+      const target = items.find(item =&gt; item.id === targetId);
+      if (!source || !target || source.activity !== target.activity || sourceId === targetId) return;
+      const ordered = items.filter(item =&gt; item.activity === source.activity);
+      const from = ordered.findIndex(item =&gt; item.id === sourceId);
+      const to = ordered.findIndex(item =&gt; item.id === targetId);
+      ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+      let index = 0;
+      setItems(current =&gt; current.map(item =&gt; item.activity === source.activity ? ordered[index++] : item));
+      setAnnouncement(`${source.name} moved to position ${to + 1}`);
+    };
     const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
     const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
       if (kind === &#39;delete&#39;) setAction({ kind, view });
@@ -43524,7 +43776,7 @@ export const ManageViews: Story = {
     return &lt;&gt;
       &lt;DetailPage /&gt;
       &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-      &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+      &lt;Modal isOpen={open} title=&quot;Manage Views - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
         &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
         &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
           &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -43532,8 +43784,21 @@ export const ManageViews: Story = {
             &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
           &lt;/div&gt;
           &lt;div className=&quot;related-views__table&quot;&gt;
-            &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
-              { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+            &lt;span className=&quot;related-views__announcement&quot; role=&quot;status&quot;&gt;{announcement}&lt;/span&gt;
+            &lt;FormTable ariaLabel={`${activity} views`} rows={shown}
+              headers={[&#39;View Name&#39;, &#39;Used Layouts&#39;, &#39;Created By&#39;, &#39;Last Modified&#39;]}
+              canReorder={shown.length &gt; 1} onMove={reorder}
+              renderGrip={(row: View) =&gt; &lt;button type=&quot;button&quot; className=&quot;related-views__grip&quot; disabled={shown.length &lt; 2}
+                aria-label={`Reorder ${row.name}`} title=&quot;Drag to reorder, or use Arrow Up and Arrow Down&quot;
+                onKeyDown={event =&gt; {
+                  if (event.key !== &#39;ArrowUp&#39; &amp;&amp; event.key !== &#39;ArrowDown&#39;) return;
+                  event.preventDefault();
+                  const index = shown.findIndex(item =&gt; item.id === row.id);
+                  const target = shown[index + (event.key === &#39;ArrowUp&#39; ? -1 : 1)];
+                  if (target) reorder(row.id, target.id);
+                }}&gt;&lt;Icon name=&quot;CrmMaskDrag&quot; size={12} /&gt;&lt;/button&gt;}
+              renderCells={(row: View) =&gt; [
+              { key: &#39;name&#39;, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
                 &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
                 &lt;span&gt;{value}&lt;/span&gt;
               &lt;/div&gt; },
@@ -43555,7 +43820,8 @@ export const ManageViews: Story = {
               { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
                 &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
               &lt;/Tooltip&gt; },
-            ]} /&gt;
+            ].map(column =&gt; column.render(row[column.key as keyof View], row))} /&gt;
+            {shown.length === 0 &amp;&amp; &lt;div className=&quot;related-views__empty&quot;&gt;No views found&lt;/div&gt;}
           &lt;/div&gt;
         &lt;/section&gt;
       &lt;/Modal&gt;
@@ -43564,14 +43830,45 @@ export const ManageViews: Story = {
   },
   play: async ({ canvasElement }) =&gt; {
     const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage View - Closed Activities&#39; });
+    const dialog = await page.findByRole(&#39;dialog&#39;, { name: &#39;Manage Views - Closed Activities&#39; });
     const panel = within(dialog);
-    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage View - Closed Activities&#39; })).toBeInTheDocument();
+    await expect(panel.getByRole(&#39;heading&#39;, { level: 1, name: &#39;Manage Views - Closed Activities&#39; })).toBeInTheDocument();
     await waitFor(() =&gt; expect(panel.getByText(&#39;All Closed Tasks&#39;)).toBeVisible());
     await expect(panel.queryByText(&#39;All Status&#39;)).not.toBeInTheDocument();
     await expect(panel.queryByRole(&#39;switch&#39;)).not.toBeInTheDocument();
     await expect(panel.getByRole(&#39;columnheader&#39;, { name: &#39;Created By&#39; })).toBeVisible();
     await expect(panel.getByRole(&#39;button&#39;, { name: &#39;Create View&#39; })).toHaveAttribute(&#39;data-variant&#39;, &#39;outline-blue&#39;);
+    // Match the 40px header and data rows in Usage Limit&#39;s Add External Apps table.
+    const rowHeight = Number.parseFloat(getComputedStyle(dialog).getPropertyValue(&#39;--ds-line-height-base&#39;)) * 2;
+    for (const row of dialog.querySelectorAll(&#39;.related-views__table tr&#39;)) {
+      await expect(row.getBoundingClientRect().height).toBe(rowHeight);
+    }
+    const order = () =&gt; Array.from(dialog.querySelectorAll(&#39;tbody tr&#39;)).map(row =&gt; row.querySelector(&#39;.related-views__name &gt; span&#39;)?.textContent);
+    const grip = panel.getByRole(&#39;button&#39;, { name: &#39;Reorder Closed Customs Documentation&#39; });
+    const dragToRow = async (targetName: string, before: boolean) =&gt; {
+      const start = grip.getBoundingClientRect();
+      const target = panel.getByText(targetName, { exact: true }).closest(&#39;tr&#39;)!;
+      const targetTop = target.closest(&#39;table&#39;)!.getBoundingClientRect().top + target.offsetTop;
+      await fireEvent.pointerDown(grip, { button: 0, clientX: start.x + start.width / 2, clientY: start.y + start.height / 2 });
+      await fireEvent.pointerMove(window, { clientX: start.x + start.width / 2, clientY: before ? targetTop - 8 : targetTop + target.offsetHeight + 8 });
+      await expect(canvasElement.ownerDocument.querySelector(&#39;.ft-drag-ghost&#39;)).toBeInTheDocument();
+      await fireEvent.pointerUp(window);
+      await waitFor(() =&gt; expect(canvasElement.ownerDocument.querySelector(&#39;.ft-drag-ghost&#39;)).not.toBeInTheDocument());
+    };
+    await dragToRow(&#39;All Closed Tasks&#39;, true);
+    await expect(order()).toEqual([&#39;Closed Customs Documentation&#39;, &#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    await dragToRow(&#39;Completed Delivery Follow-ups&#39;, false);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;, &#39;Closed Customs Documentation&#39;]);
+    grip.focus();
+    await userEvent.keyboard(&#39;{ArrowUp}&#39;);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Closed Customs Documentation&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    await expect(grip).toHaveFocus();
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Meetings&#39; }));
+    await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Closed Customs Documentation&#39;, &#39;Completed Delivery Follow-ups&#39;]);
+    panel.getByRole(&#39;button&#39;, { name: &#39;Reorder Closed Customs Documentation&#39; }).focus();
+    await userEvent.keyboard(&#39;{ArrowDown}&#39;);
+    await expect(order()).toEqual([&#39;All Closed Tasks&#39;, &#39;Completed Delivery Follow-ups&#39;, &#39;Closed Customs Documentation&#39;]);
     const creator = panel.getByLabelText(&#39;Created by Ananya Sharma, Dec 1, 2026 at 9:00 AM&#39;);
     const deliveryRow = panel.getByText(&#39;Completed Delivery Follow-ups&#39;).closest(&#39;tr&#39;)!;
     await expect(within(deliveryRow).getByText(&#39;Standard, Enterprise Sales&#39;)).toBeVisible();
@@ -43594,10 +43891,13 @@ export const ManageViews: Story = {
     await expect(panel.getByText(&#39;All Closed Meetings&#39;)).toBeVisible();
     await userEvent.click(panel.getByRole(&#39;tab&#39;, { name: &#39;Tasks&#39; }));
     const systemRow = panel.getByText(&#39;All Closed Tasks&#39;).closest(&#39;tr&#39;)!;
-    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[2]).toHaveTextContent(&#39;-&#39;);
+    await expect(within(systemRow).getAllByRole(&#39;cell&#39;)[3]).toHaveTextContent(&#39;-&#39;);
     const more = panel.getByRole(&#39;button&#39;, { name: &#39;More options for Completed Delivery Follow-ups&#39; });
     const moreBounds = more.getBoundingClientRect();
     await expect(moreBounds.width).toBe(moreBounds.height);
+    const iconBounds = more.querySelector(&#39;svg&#39;)!.getBoundingClientRect();
+    await expect(Math.abs(iconBounds.x + iconBounds.width / 2 - moreBounds.x - moreBounds.width / 2)).toBeLessThan(1);
+    await expect(Math.abs(iconBounds.y + iconBounds.height / 2 - moreBounds.y - moreBounds.height / 2)).toBeLessThan(1);
     for (const option of [&#39;Edit&#39;, &#39;Clone&#39;]) {
       await userEvent.click(more);
       const item = await page.findByRole(&#39;option&#39;, { name: option, exact: true });
@@ -43655,17 +43955,7 @@ export const ManageViews: Story = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-    Button,
-    DetailPage,
-    Dropdown,
-    Icon,
-    Input,
-    Modal,
-    SetupTable,
-    Tabs,
-    Tooltip,
-} from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { Button, DetailPage, Dropdown, FormTable, Icon, Input, Modal, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -43682,6 +43972,19 @@ export const ManageViews: Story = {
   const [query, setQuery] = useState(&#39;&#39;);
   const [items, setItems] = useState(views);
   const [action, setAction] = useState&lt;ViewAction | null&gt;(null);
+  const [announcement, setAnnouncement] = useState(&#39;&#39;);
+  const reorder = (sourceId: string, targetId: string) =&gt; {
+    const source = items.find(item =&gt; item.id === sourceId);
+    const target = items.find(item =&gt; item.id === targetId);
+    if (!source || !target || source.activity !== target.activity || sourceId === targetId) return;
+    const ordered = items.filter(item =&gt; item.activity === source.activity);
+    const from = ordered.findIndex(item =&gt; item.id === sourceId);
+    const to = ordered.findIndex(item =&gt; item.id === targetId);
+    ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+    let index = 0;
+    setItems(current =&gt; current.map(item =&gt; item.activity === source.activity ? ordered[index++] : item));
+    setAnnouncement(`${source.name} moved to position ${to + 1}`);
+  };
   const shown = items.filter(item =&gt; item.activity === activity &amp;&amp; item.name.toLowerCase().includes(query.trim().toLowerCase()));
   const beginAction = (kind: ViewAction[&#39;kind&#39;], view?: View) =&gt; {
     if (kind === &#39;delete&#39;) setAction({ kind, view });
@@ -43694,7 +43997,7 @@ export const ManageViews: Story = {
   return &lt;&gt;
     &lt;DetailPage /&gt;
     &lt;div className=&quot;related-views__launcher&quot;&gt;&lt;Button variant=&quot;default&quot; onClick={() =&gt; setOpen(true)}&gt;Manage Views&lt;/Button&gt;&lt;/div&gt;
-    &lt;Modal isOpen={open} title=&quot;Manage View - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
+    &lt;Modal isOpen={open} title=&quot;Manage Views - Closed Activities&quot; titleAs=&quot;h1&quot; className=&quot;related-views&quot; width=&quot;min(1120px, calc(100vw - 48px))&quot; showFooter={false} showClose closeLabel=&quot;Close Manage Views&quot; closeOnEscape={false} onClose={() =&gt; {}}&gt;
       &lt;Tabs tabs={tabs} activeTab={activity} variant=&quot;primary&quot; onChange={(value: Activity) =&gt; { setActivity(value); setQuery(&#39;&#39;); }} /&gt;
       &lt;section className=&quot;related-views__listing&quot; aria-label={`${activity} views`}&gt;
         &lt;div className=&quot;related-views__toolbar&quot;&gt;
@@ -43702,8 +44005,21 @@ export const ManageViews: Story = {
           &lt;Button variant=&quot;outline-blue&quot; onClick={() =&gt; beginAction(&#39;create&#39;)}&gt;Create View&lt;/Button&gt;
         &lt;/div&gt;
         &lt;div className=&quot;related-views__table&quot;&gt;
-          &lt;SetupTable resizable={false} emptyMessage=&quot;No views found&quot; rows={shown} columns={[
-            { key: &#39;name&#39;, label: &#39;View Name&#39;, width: 310, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
+          &lt;span className=&quot;related-views__announcement&quot; role=&quot;status&quot;&gt;{announcement}&lt;/span&gt;
+          &lt;FormTable ariaLabel={`${activity} views`} rows={shown}
+            headers={[&#39;View Name&#39;, &#39;Used Layouts&#39;, &#39;Created By&#39;, &#39;Last Modified&#39;]}
+            canReorder={shown.length &gt; 1} onMove={reorder}
+            renderGrip={(row: View) =&gt; &lt;button type=&quot;button&quot; className=&quot;related-views__grip&quot; disabled={shown.length &lt; 2}
+              aria-label={`Reorder ${row.name}`} title=&quot;Drag to reorder, or use Arrow Up and Arrow Down&quot;
+              onKeyDown={event =&gt; {
+                if (event.key !== &#39;ArrowUp&#39; &amp;&amp; event.key !== &#39;ArrowDown&#39;) return;
+                event.preventDefault();
+                const index = shown.findIndex(item =&gt; item.id === row.id);
+                const target = shown[index + (event.key === &#39;ArrowUp&#39; ? -1 : 1)];
+                if (target) reorder(row.id, target.id);
+              }}&gt;&lt;Icon name=&quot;CrmMaskDrag&quot; size={12} /&gt;&lt;/button&gt;}
+            renderCells={(row: View) =&gt; [
+            { key: &#39;name&#39;, render: (value: string, row: View) =&gt; &lt;div className=&quot;related-views__name&quot;&gt;
               &lt;Dropdown width=&quot;auto&quot; triggerIcon={&lt;Icon name=&quot;More&quot; /&gt;} triggerAriaLabel={`More options for ${row.name}`} showSelectionIndicator={false} options={[{ value: &#39;edit&#39;, label: &#39;Edit&#39; }, { value: &#39;clone&#39;, label: &#39;Clone&#39; }, { value: &#39;delete&#39;, label: &#39;Delete&#39; }]} panelClassName=&quot;related-views__row-menu&quot; panelStyle={{ width: &#39;max-content&#39;, minWidth: 140 }} onChange={(kind: ViewAction[&#39;kind&#39;]) =&gt; beginAction(kind, row)} /&gt;
               &lt;span&gt;{value}&lt;/span&gt;
             &lt;/div&gt; },
@@ -43725,7 +44041,8 @@ export const ManageViews: Story = {
             { key: &#39;modified&#39;, label: &#39;Last Modified&#39;, width: 165, render: (value: string, row: View) =&gt; &lt;Tooltip variant=&quot;white&quot; placement=&quot;top&quot; followCursor content={&lt;span&gt;&lt;strong&gt;Last Modified&lt;/strong&gt;&lt;br /&gt;{row.owner} on {value || &#39;Dec 1, 2026&#39;} at 10:30 AM&lt;/span&gt;}&gt;
               &lt;span className=&quot;related-views__creator&quot; tabIndex={0} aria-label={`Last modified by ${row.owner}, ${value || &#39;Dec 1, 2026&#39;} at 10:30 AM`}&gt;&lt;img src={`${import.meta.env.BASE_URL}images/avatars/${row.photo || &#39;user_01.jpg&#39;}`} alt=&quot;&quot; /&gt;{value || &#39;Dec 1, 2026&#39;}&lt;/span&gt;
             &lt;/Tooltip&gt; },
-          ]} /&gt;
+          ].map(column =&gt; column.render(row[column.key as keyof View], row))} /&gt;
+          {shown.length === 0 &amp;&amp; &lt;div className=&quot;related-views__empty&quot;&gt;No views found&lt;/div&gt;}
         &lt;/div&gt;
       &lt;/section&gt;
     &lt;/Modal&gt;
@@ -45912,7 +46229,7 @@ export const BannerExcludesLeftPanel: Story = {
      | ^
   14 |   title: &#39;Work Items/Trial and Upgrade&#39;,
   15 |   decorators: [
-  16 |     (Story) =&gt; (
+  16 |     (Story, context) =&gt; (
 
 ./src/design-system/patterns/TrialAndUpgrade.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;;
@@ -45930,10 +46247,12 @@ const profileStatus = &lt;img className=&quot;trial-upgrade__profile-badge&quot;
 const meta = {
   title: &#39;Work Items/Trial and Upgrade&#39;,
   decorators: [
-    (Story) =&gt; (
+    (Story, context) =&gt; (
       &lt;&gt;
         &lt;Story /&gt;
-        &lt;div className=&quot;trial-upgrade__watermark&quot; aria-hidden=&quot;true&quot;&gt;Visual Not Approved&lt;/div&gt;
+        {context.parameters.showWatermark !== false &amp;&amp; (
+          &lt;div className=&quot;trial-upgrade__watermark&quot; aria-hidden=&quot;true&quot;&gt;Visual Not Approved&lt;/div&gt;
+        )}
       &lt;/&gt;
     ),
   ],
@@ -45982,6 +46301,7 @@ function renderTopbandTreatment(treatment: (typeof topbandVariants)[number]) {
 
 export const V2: Story = {
   parameters: {
+    showWatermark: false,
     docs: { description: { story: &#39;V2 shows the inline trial label and underlined upgrade action without a blue rail in the complete CRM homepage. Upgrade and onboarding are visual entry points only; search remains functional.&#39; } },
   },
   render: () =&gt; &lt;TlsBanner showBanner={false} topBandUserStatusIcon={profileStatus} topBandBeforeSearch={renderTopbandTreatment({ ...topbandVariants[1], id: &#39;inline-no-rail&#39; })} /&gt;,
