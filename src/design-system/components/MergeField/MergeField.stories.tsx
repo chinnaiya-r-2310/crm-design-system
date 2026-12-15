@@ -207,6 +207,21 @@ const meta: Meta<typeof MergeField> = {
 export default meta;
 type Story = StoryObj<typeof MergeField>;
 
+async function expectStablePopupWhileTyping(field: HTMLElement) {
+  const popup = document.querySelector<HTMLElement>('.mergefield-popup')!;
+  await expect(popup).toBeVisible();
+  const anchor = popup.getBoundingClientRect();
+  // Long enough to wrap in multiline fields or scroll a single-line field.
+  const query = 'recordname'.repeat(8);
+  await userEvent.type(field, query, { skipClick: true });
+  await expect(within(popup).getByText('No results found')).toBeVisible();
+  expect(popup.getBoundingClientRect().left).toBeCloseTo(anchor.left, 1);
+  expect(popup.getBoundingClientRect().top).toBeCloseTo(anchor.top, 1);
+  await userEvent.keyboard('{Backspace}'.repeat(query.length));
+  expect(popup.getBoundingClientRect().left).toBeCloseTo(anchor.left, 1);
+  expect(popup.getBoundingClientRect().top).toBeCloseTo(anchor.top, 1);
+}
+
 // ── Sample prompts for the Default page ─────────────────────────────────────
 // `#token` values match CRM_FIELDS `value`s, so the field turns each one into a chip.
 // Singleline: email subjects with merge tags
@@ -670,7 +685,9 @@ export const MultilineAddingTag: Story = {
     const canvas = within(canvasElement);
     const field = canvas.getByRole('textbox');
     await userEvent.click(field);
-    await userEvent.type(field, '#recordname', { skipClick: true });
+    await userEvent.type(field, '#', { skipClick: true });
+    await expectStablePopupWhileTyping(field);
+    await userEvent.type(field, 'recordname', { skipClick: true });
     await waitFor(() => document.querySelector('.mergefield-popup-option[data-active]'));
     await userEvent.keyboard('{Enter}');
     await userEvent.type(field, ' added to #queu', { skipClick: true });
@@ -786,6 +803,7 @@ export const SinglelineAddingTag: Story = {
     const field = canvas.getByRole('textbox');
     await userEvent.click(field);
     await userEvent.type(field, '#', { skipClick: true });
+    await expectStablePopupWhileTyping(field);
 
     const page = within(canvasElement.ownerDocument.body);
     for (const [label, expectedField] of [

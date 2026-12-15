@@ -534,8 +534,12 @@ function EditableField({ inputId, helperId, placeholder, minHeight, autoGrow, me
     if (!match) { closePopup(); return; }
     const prev = matchRef.current;
     matchRef.current = { type: 'insert', ...match };
-    const rect = getCaretRect(rootRef.current);
-    setPos({ top: rect.bottom, left: rect.left });
+    // Keep the popup anchored while filtering the same # trigger, even when
+    // typing wraps onto another line or scrolls the editable surface.
+    if (!open || prev?.type !== 'insert' || prev.node !== match.node || prev.start !== match.start) {
+      const rect = getCaretRect(rootRef.current);
+      setPos({ top: rect.bottom, left: rect.left });
+    }
     setMode('insert');
     setQuery(match.query);
     // Only restart the highlight when the typed query changes. This runs on every

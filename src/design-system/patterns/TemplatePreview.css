@@ -114,6 +114,10 @@
 }
 
 .tp-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2, 8px);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -128,8 +132,13 @@
 }
 
 .tp-section-trigger {
-  display: block;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-space-6, 24px);
+  height: var(--ds-space-6, 24px);
+  border-radius: 50%;
   padding: 0;
   border: 0;
   background: transparent;
@@ -137,6 +146,22 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.tp-section-preview-icon {
+  flex-shrink: 0;
+  color: var(--ds-text-label);
+  visibility: hidden;
+}
+
+.tp-section[data-preview-visible]:not(:has(fieldset:disabled)):hover .tp-section-preview-icon,
+.tp-section[data-preview-visible]:not(:has(fieldset:disabled)):has(.tp-section-trigger:focus-visible) .tp-section-preview-icon {
+  visibility: visible;
+}
+
+.tp-section-trigger:hover,
+.tp-section-trigger:focus-visible {
+  background: var(--ds-bg-scale-bg4);
 }
 
 .tp-section-trigger:focus-visible {
@@ -188,8 +213,7 @@
 
 .tp-card[data-wide-surface] { background: var(--ds-bg-common-white); }
 
-.tp-section .tp-card:not([data-selected]):hover,
-.tp-section .tp-card:not([data-selected]):focus-within {
+.tp-section .tp-card:not([data-selected]):not(:disabled):not(fieldset:disabled .tp-card):hover {
   border-color: var(--ds-border-strong);
 }
 
@@ -216,15 +240,30 @@
 }
 
 button.tp-card { text-align: start; }
+.tp-merge-field-tooltip { display: block; min-width: 0; }
+.tp-merge-field-cards { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.tp-merge-field-cards:disabled { cursor: not-allowed; }
+.tp-merge-field-cards:disabled .tp-card { pointer-events: none; }
+.tp-merge-field-cards:disabled .radio-root { opacity: 1; }
+
 .tp-table-secondary {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-4, 16px);
-  padding-inline-start: var(--ds-space-5, 20px);
+}
+.tp-table-secondary .tp-disabled-card-tooltip {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  cursor: not-allowed;
 }
 .tp-table-secondary .tp-card:disabled {
+  pointer-events: none;
   cursor: not-allowed;
-  opacity: var(--ds-disabled-opacity, 0.5);
+  opacity: 1;
+  color: var(--ds-text-base);
+  -webkit-text-fill-color: currentColor;
   border-color: var(--tp-card-border);
 }
 .tp-table-secondary .tp-card:disabled .tp-success-badge { visibility: hidden; }
@@ -291,6 +330,18 @@ button.tp-card { text-align: start; }
   background: var(--tp-success-bg);
   border: 2px solid var(--tp-success-border);
   cursor: pointer;
+}
+
+.tp-section .tp-card:disabled,
+.tp-merge-field-cards:disabled .tp-card {
+  padding: var(--tp-card-inset);
+  background: var(--formBackgroundDisabled);
+  border: var(--ds-border-width-1, 1px) solid var(--formBorderDisabled);
+}
+
+.tp-card:disabled .tp-card-head,
+.tp-merge-field-cards:disabled .tp-card > * {
+  opacity: 0.65;
 }
 
 .tp-card .radio-label-text {
