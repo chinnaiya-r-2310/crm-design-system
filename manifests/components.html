@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.3s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -25639,7 +25639,9 @@ function Section({ title, subtitle, target, children }) {
   return (
     &lt;section className=&quot;tp-section&quot; data-target={target}&gt;
       &lt;h3 className=&quot;tp-section-title&quot;&gt;
-        {title} &lt;span className=&quot;tp-section-subtitle&quot;&gt;- {subtitle}&lt;/span&gt;
+        &lt;button type=&quot;button&quot; className=&quot;tp-section-trigger&quot;&gt;
+          {title} &lt;span className=&quot;tp-section-subtitle&quot;&gt;- {subtitle}&lt;/span&gt;
+        &lt;/button&gt;
       &lt;/h3&gt;
       {children}
     &lt;/section&gt;
@@ -25694,7 +25696,8 @@ function PreviewFrame({ left, right, surface, isOpen, onClose }) {
   };
   const highlightCard = (event) =&gt; setHighlighted(cardTarget(event));
   const revealCard = (event) =&gt; {
-    const name = cardTarget(event);
+    const heading = event.target.closest(&#39;.tp-section-trigger&#39;);
+    const name = heading ? heading.closest(&#39;.tp-section&#39;)?.dataset.target : cardTarget(event);
     if (!name) return;
     setHighlighted(null);
     const targets = panelsRef.current?.querySelectorAll(`.tp-right .tp-target[data-target=&quot;${name}&quot;]`);
@@ -26083,6 +26086,19 @@ export const DesignedTemplatePreview = {
     for (const device of [&#39;Desktop&#39;, &#39;Mobile&#39;]) {
       await userEvent.click(page.getByRole(&#39;tab&#39;, { name: device, exact: true }));
       await waitFor(() =&gt; expect(dialog.querySelector(&#39;.tp-device-panel&#39;).getAnimations({ subtree: true }).some((animation) =&gt; animation.playState === &#39;running&#39;)).toBe(false));
+      // Section navigation uses the same reveal feedback without selecting cards.
+      const selectedCards = [...dialog.querySelectorAll(&#39;.tp-card[data-selected]&#39;)];
+      for (const section of dialog.querySelectorAll(&#39;.tp-section&#39;)) {
+        const heading = section.querySelector(&#39;.tp-section-trigger&#39;);
+        const destination = dialog.querySelector(`.tp-right .tp-target[data-target=&quot;${section.dataset.target}&quot;]`);
+        await userEvent.click(heading);
+        await expect(destination.getAnimations().some((animation) =&gt; animation.effect.getTiming().duration === 4000)).toBe(true);
+      }
+      const attachmentHeading = dialog.querySelector(&#39;.tp-section[data-target=&quot;attachments&quot;] .tp-section-trigger&#39;);
+      attachmentHeading.focus();
+      await userEvent.keyboard(&#39;{Enter}&#39;);
+      await expect(document.activeElement).toBe(attachmentHeading);
+      await expect([...dialog.querySelectorAll(&#39;.tp-card[data-selected]&#39;)]).toEqual(selectedCards);
       const attachmentCard = dialog.querySelector(&#39;.tp-section[data-target=&quot;attachments&quot;] .tp-card[data-selected]&#39;);
       await userEvent.hover(attachmentCard);
       await expect(getComputedStyle(dialog.querySelector(&#39;.tp-target[data-target=&quot;attachments&quot;]&#39;)).outlineStyle).toBe(&#39;solid&#39;);
@@ -47148,7 +47164,9 @@ function Section({ title, subtitle, target, children }) {
   return (
     &lt;section className=&quot;tp-section&quot; data-target={target}&gt;
       &lt;h3 className=&quot;tp-section-title&quot;&gt;
-        {title} &lt;span className=&quot;tp-section-subtitle&quot;&gt;- {subtitle}&lt;/span&gt;
+        &lt;button type=&quot;button&quot; className=&quot;tp-section-trigger&quot;&gt;
+          {title} &lt;span className=&quot;tp-section-subtitle&quot;&gt;- {subtitle}&lt;/span&gt;
+        &lt;/button&gt;
       &lt;/h3&gt;
       {children}
     &lt;/section&gt;
@@ -47203,7 +47221,8 @@ function PreviewFrame({ left, right, surface, isOpen, onClose }) {
   };
   const highlightCard = (event) =&gt; setHighlighted(cardTarget(event));
   const revealCard = (event) =&gt; {
-    const name = cardTarget(event);
+    const heading = event.target.closest(&#39;.tp-section-trigger&#39;);
+    const name = heading ? heading.closest(&#39;.tp-section&#39;)?.dataset.target : cardTarget(event);
     if (!name) return;
     setHighlighted(null);
     const targets = panelsRef.current?.querySelectorAll(`.tp-right .tp-target[data-target=&quot;${name}&quot;]`);
@@ -47592,6 +47611,19 @@ export const DesignedTemplatePreview = {
     for (const device of [&#39;Desktop&#39;, &#39;Mobile&#39;]) {
       await userEvent.click(page.getByRole(&#39;tab&#39;, { name: device, exact: true }));
       await waitFor(() =&gt; expect(dialog.querySelector(&#39;.tp-device-panel&#39;).getAnimations({ subtree: true }).some((animation) =&gt; animation.playState === &#39;running&#39;)).toBe(false));
+      // Section navigation uses the same reveal feedback without selecting cards.
+      const selectedCards = [...dialog.querySelectorAll(&#39;.tp-card[data-selected]&#39;)];
+      for (const section of dialog.querySelectorAll(&#39;.tp-section&#39;)) {
+        const heading = section.querySelector(&#39;.tp-section-trigger&#39;);
+        const destination = dialog.querySelector(`.tp-right .tp-target[data-target=&quot;${section.dataset.target}&quot;]`);
+        await userEvent.click(heading);
+        await expect(destination.getAnimations().some((animation) =&gt; animation.effect.getTiming().duration === 4000)).toBe(true);
+      }
+      const attachmentHeading = dialog.querySelector(&#39;.tp-section[data-target=&quot;attachments&quot;] .tp-section-trigger&#39;);
+      attachmentHeading.focus();
+      await userEvent.keyboard(&#39;{Enter}&#39;);
+      await expect(document.activeElement).toBe(attachmentHeading);
+      await expect([...dialog.querySelectorAll(&#39;.tp-card[data-selected]&#39;)]).toEqual(selectedCards);
       const attachmentCard = dialog.querySelector(&#39;.tp-section[data-target=&quot;attachments&quot;] .tp-card[data-selected]&#39;);
       await userEvent.hover(attachmentCard);
       await expect(getComputedStyle(dialog.querySelector(&#39;.tp-target[data-target=&quot;attachments&quot;]&#39;)).outlineStyle).toBe(&#39;solid&#39;);
