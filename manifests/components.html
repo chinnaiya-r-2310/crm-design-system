@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -25651,7 +25651,27 @@ function Section({ title, subtitle, target, children }) {
             aria-label={`Show ${title} - ${subtitle} in preview`}
             onClick={(event) =&gt; { if (event.detail &gt; 0) event.currentTarget.blur(); }}
           &gt;
-            &lt;Icon name=&quot;RtExpand&quot; size={16} className=&quot;tp-section-preview-icon&quot; /&gt;
+            &lt;svg
+              xmlns=&quot;http://www.w3.org/2000/svg&quot;
+              width=&quot;16&quot;
+              height=&quot;16&quot;
+              viewBox=&quot;0 0 24 24&quot;
+              fill=&quot;none&quot;
+              stroke=&quot;currentColor&quot;
+              strokeWidth=&quot;1.5&quot;
+              strokeLinecap=&quot;round&quot;
+              strokeLinejoin=&quot;round&quot;
+              className=&quot;tp-section-preview-icon&quot;
+              aria-hidden=&quot;true&quot;
+              focusable=&quot;false&quot;
+            &gt;
+              &lt;path d=&quot;M3 7V5a2 2 0 0 1 2-2h2&quot; /&gt;
+              &lt;path d=&quot;M17 3h2a2 2 0 0 1 2 2v2&quot; /&gt;
+              &lt;path d=&quot;M21 17v2a2 2 0 0 1-2 2h-2&quot; /&gt;
+              &lt;path d=&quot;M7 21H5a2 2 0 0 1-2-2v-2&quot; /&gt;
+              &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot; /&gt;
+              &lt;path d=&quot;m16 16-1.9-1.9&quot; /&gt;
+            &lt;/svg&gt;
           &lt;/button&gt;
         &lt;/Tooltip&gt;
       &lt;/h3&gt;
@@ -25869,14 +25889,6 @@ function DesignedTemplate(props) {
   };
   const left = (
     &lt;&gt;
-      &lt;MergeFieldSection
-        name=&quot;last-name&quot;
-        parentUnavailable={!componentSelected}
-        subtitle=&quot;Last Name (${leads.lastname})&quot;
-        boxed
-        showField=&quot;Last Name (${leads.lastname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
       &lt;Section title=&quot;Components&quot; subtitle=&quot;Text Component 1&quot; target=&quot;component&quot;&gt;
         &lt;div className=&quot;tp-cards&quot; data-wide&gt;
           &lt;div
@@ -25902,6 +25914,14 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;last-name&quot;
+        parentUnavailable={!componentSelected}
+        subtitle=&quot;Last Name (${leads.lastname})&quot;
+        boxed
+        showField=&quot;Last Name (${leads.lastname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;MergeFieldSection
         name=&quot;company-name&quot;
         subtitle=&quot;Company Name (${leads.companyname})&quot;
@@ -26031,6 +26051,10 @@ export const DesignedTemplatePreview = {
     await expect(getComputedStyle(close).borderRadius).toBe(&#39;50%&#39;);
     await expect(dialog.querySelector(&#39;.tp-preview-table .table-report&#39;)).toBeInTheDocument();
     const sections = dialog.querySelector(&#39;.tp-sections&#39;);
+    const componentSection = sections.querySelector(&#39;.tp-section[data-target=&quot;component&quot;]&#39;);
+    await expect(sections.querySelector(&#39;.tp-section&#39;)).toBe(componentSection);
+    await expect(componentSection.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;last-name&#39;);
+    await expect(componentSection.nextElementSibling.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;company-name&#39;);
     const sectionHeading = sections.querySelector(&#39;.tp-section-title&#39;);
     for (const heading of sections.querySelectorAll(&#39;.tp-section-title, .tp-section-subtitle&#39;)) {
       await expect(getComputedStyle(heading).fontFamily).toBe(getComputedStyle(heading).getPropertyValue(&#39;--crm-font-semibold&#39;).trim());
@@ -26176,6 +26200,11 @@ export const DesignedTemplatePreview = {
     const selectedCard = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card[data-selected]&#39;);
     const card = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card:not([data-selected])&#39;);
     const target = dialog.querySelector(&#39;.tp-target[data-target=&quot;last-name&quot;]&#39;);
+    for (const condition of dialog.querySelectorAll(&#39;.tp-card:has(.radio-circle)&#39;)) {
+      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(
+        condition.hasAttribute(&#39;data-selected&#39;) ? &#39;visible&#39; : &#39;hidden&#39;,
+      );
+    }
     const selectedBorder = getComputedStyle(selectedCard).borderColor;
     const selectedBackground = getComputedStyle(selectedCard).backgroundColor;
     await userEvent.hover(selectedCard);
@@ -26244,6 +26273,12 @@ export const DesignedTemplatePreview = {
         await expect(destination.getAnimations()).toHaveLength(0);
         await expect(getComputedStyle(headingText).cursor).not.toBe(&#39;pointer&#39;);
         await expect(previewIcon).toHaveAttribute(&#39;aria-hidden&#39;, &#39;true&#39;);
+        await expect(previewIcon.getBoundingClientRect().width).toBe(16);
+        await expect(previewIcon.getBoundingClientRect().height).toBe(16);
+        for (const shape of previewIcon.children) {
+          await expect(getComputedStyle(shape).strokeWidth).toBe(&#39;1.5px&#39;);
+          await expect(getComputedStyle(shape).vectorEffect).toBe(&#39;non-scaling-stroke&#39;);
+        }
         destination.scrollIntoView({ block: &#39;center&#39;, behavior: &#39;instant&#39; });
         await waitFor(() =&gt; expect(section).toHaveAttribute(&#39;data-preview-visible&#39;));
         heading.focus();
@@ -26443,7 +26478,7 @@ function EmailContent({ mobile = false, componentSelected, tableSelection }) {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Button, Icon, Modal, Radio, SetupTable, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { Button, Modal, Radio, SetupTable, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
@@ -47341,7 +47376,27 @@ function Section({ title, subtitle, target, children }) {
             aria-label={`Show ${title} - ${subtitle} in preview`}
             onClick={(event) =&gt; { if (event.detail &gt; 0) event.currentTarget.blur(); }}
           &gt;
-            &lt;Icon name=&quot;RtExpand&quot; size={16} className=&quot;tp-section-preview-icon&quot; /&gt;
+            &lt;svg
+              xmlns=&quot;http://www.w3.org/2000/svg&quot;
+              width=&quot;16&quot;
+              height=&quot;16&quot;
+              viewBox=&quot;0 0 24 24&quot;
+              fill=&quot;none&quot;
+              stroke=&quot;currentColor&quot;
+              strokeWidth=&quot;1.5&quot;
+              strokeLinecap=&quot;round&quot;
+              strokeLinejoin=&quot;round&quot;
+              className=&quot;tp-section-preview-icon&quot;
+              aria-hidden=&quot;true&quot;
+              focusable=&quot;false&quot;
+            &gt;
+              &lt;path d=&quot;M3 7V5a2 2 0 0 1 2-2h2&quot; /&gt;
+              &lt;path d=&quot;M17 3h2a2 2 0 0 1 2 2v2&quot; /&gt;
+              &lt;path d=&quot;M21 17v2a2 2 0 0 1-2 2h-2&quot; /&gt;
+              &lt;path d=&quot;M7 21H5a2 2 0 0 1-2-2v-2&quot; /&gt;
+              &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot; /&gt;
+              &lt;path d=&quot;m16 16-1.9-1.9&quot; /&gt;
+            &lt;/svg&gt;
           &lt;/button&gt;
         &lt;/Tooltip&gt;
       &lt;/h3&gt;
@@ -47559,14 +47614,6 @@ function DesignedTemplate(props) {
   };
   const left = (
     &lt;&gt;
-      &lt;MergeFieldSection
-        name=&quot;last-name&quot;
-        parentUnavailable={!componentSelected}
-        subtitle=&quot;Last Name (${leads.lastname})&quot;
-        boxed
-        showField=&quot;Last Name (${leads.lastname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
       &lt;Section title=&quot;Components&quot; subtitle=&quot;Text Component 1&quot; target=&quot;component&quot;&gt;
         &lt;div className=&quot;tp-cards&quot; data-wide&gt;
           &lt;div
@@ -47592,6 +47639,14 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;last-name&quot;
+        parentUnavailable={!componentSelected}
+        subtitle=&quot;Last Name (${leads.lastname})&quot;
+        boxed
+        showField=&quot;Last Name (${leads.lastname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;MergeFieldSection
         name=&quot;company-name&quot;
         subtitle=&quot;Company Name (${leads.companyname})&quot;
@@ -47721,6 +47776,10 @@ export const DesignedTemplatePreview = {
     await expect(getComputedStyle(close).borderRadius).toBe(&#39;50%&#39;);
     await expect(dialog.querySelector(&#39;.tp-preview-table .table-report&#39;)).toBeInTheDocument();
     const sections = dialog.querySelector(&#39;.tp-sections&#39;);
+    const componentSection = sections.querySelector(&#39;.tp-section[data-target=&quot;component&quot;]&#39;);
+    await expect(sections.querySelector(&#39;.tp-section&#39;)).toBe(componentSection);
+    await expect(componentSection.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;last-name&#39;);
+    await expect(componentSection.nextElementSibling.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;company-name&#39;);
     const sectionHeading = sections.querySelector(&#39;.tp-section-title&#39;);
     for (const heading of sections.querySelectorAll(&#39;.tp-section-title, .tp-section-subtitle&#39;)) {
       await expect(getComputedStyle(heading).fontFamily).toBe(getComputedStyle(heading).getPropertyValue(&#39;--crm-font-semibold&#39;).trim());
@@ -47866,6 +47925,11 @@ export const DesignedTemplatePreview = {
     const selectedCard = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card[data-selected]&#39;);
     const card = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card:not([data-selected])&#39;);
     const target = dialog.querySelector(&#39;.tp-target[data-target=&quot;last-name&quot;]&#39;);
+    for (const condition of dialog.querySelectorAll(&#39;.tp-card:has(.radio-circle)&#39;)) {
+      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(
+        condition.hasAttribute(&#39;data-selected&#39;) ? &#39;visible&#39; : &#39;hidden&#39;,
+      );
+    }
     const selectedBorder = getComputedStyle(selectedCard).borderColor;
     const selectedBackground = getComputedStyle(selectedCard).backgroundColor;
     await userEvent.hover(selectedCard);
@@ -47934,6 +47998,12 @@ export const DesignedTemplatePreview = {
         await expect(destination.getAnimations()).toHaveLength(0);
         await expect(getComputedStyle(headingText).cursor).not.toBe(&#39;pointer&#39;);
         await expect(previewIcon).toHaveAttribute(&#39;aria-hidden&#39;, &#39;true&#39;);
+        await expect(previewIcon.getBoundingClientRect().width).toBe(16);
+        await expect(previewIcon.getBoundingClientRect().height).toBe(16);
+        for (const shape of previewIcon.children) {
+          await expect(getComputedStyle(shape).strokeWidth).toBe(&#39;1.5px&#39;);
+          await expect(getComputedStyle(shape).vectorEffect).toBe(&#39;non-scaling-stroke&#39;);
+        }
         destination.scrollIntoView({ block: &#39;center&#39;, behavior: &#39;instant&#39; });
         await waitFor(() =&gt; expect(section).toHaveAttribute(&#39;data-preview-visible&#39;));
         heading.focus();
@@ -48133,7 +48203,7 @@ function EmailContent({ mobile = false, componentSelected, tableSelection }) {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Button, Icon, Modal, Radio, SetupTable, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
+                <pre><code>import { Button, Modal, Radio, SetupTable, Tabs, Tooltip } from "@chinnaiya-r-2310/design-system";</code></pre>
               </div>
           
           
