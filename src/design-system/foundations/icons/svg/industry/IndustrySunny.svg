@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustrySunny-title IndustrySunny-description">
+  <title id="IndustrySunny-title">Sunny</title>
+  <desc id="IndustrySunny-description">Hospitality: Sunny icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustrySunny&quot;,&quot;name&quot;:&quot;Sunny&quot;,&quot;category&quot;:&quot;Hospitality&quot;,&quot;keywords&quot;:[&quot;sunny&quot;,&quot;hospitality&quot;,&quot;sun&quot;,&quot;weather&quot;,&quot;daylight&quot;]}</metadata>
+  <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+</svg>

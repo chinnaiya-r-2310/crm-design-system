@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryLoadingDock-title IndustryLoadingDock-description">
+  <title id="IndustryLoadingDock-title">Loading dock</title>
+  <desc id="IndustryLoadingDock-description">Logistics: Loading dock icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryLoadingDock&quot;,&quot;name&quot;:&quot;Loading dock&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;loading dock&quot;,&quot;logistics&quot;,&quot;warehouse&quot;,&quot;loading&quot;,&quot;delivery bay&quot;]}</metadata>
+  <path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>
+</svg>

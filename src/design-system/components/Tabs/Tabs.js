@@ -24,14 +24,23 @@ export function Tabs({
     // getBoundingClientRect gives positions relative to the viewport.
     // Subtracting the container's left border gives position from the padding edge,
     // which is what CSS `left` expects for position:absolute children.
-    const containerRect = container.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const borderLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0;
+    const measure = () => {
+      const containerRect = container.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const borderLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0;
 
-    setIndicator({
-      left: elRect.left - containerRect.left - borderLeft + container.scrollLeft,
-      width: elRect.width,
-    });
+      setIndicator({
+        left: elRect.left - containerRect.left - borderLeft + container.scrollLeft,
+        width: elRect.width,
+      });
+    };
+    measure();
+    // Web-font loading and responsive resizing can change both the label width
+    // and its position after the first render.
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    tabRefs.current.forEach(tab => { if (tab) observer.observe(tab); });
+    return () => observer.disconnect();
   }, [activeTab, tabs]);
 
   useEffect(() => { setAnimated(true); }, []);

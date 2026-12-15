@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryTracking-title IndustryTracking-description">
+  <title id="IndustryTracking-title">Tracking</title>
+  <desc id="IndustryTracking-description">Logistics: Tracking icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryTracking&quot;,&quot;name&quot;:&quot;Tracking&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;tracking&quot;,&quot;logistics&quot;,&quot;location pin&quot;,&quot;shipment&quot;,&quot;status&quot;]}</metadata>
+  <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0"/><path d="M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197"/><circle cx="12" cy="8" r="2"/>
+</svg>

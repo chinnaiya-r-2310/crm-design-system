@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryBasket-title IndustryBasket-description">
+  <title id="IndustryBasket-title">Basket</title>
+  <desc id="IndustryBasket-description">Retail: Basket icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryBasket&quot;,&quot;name&quot;:&quot;Basket&quot;,&quot;category&quot;:&quot;Retail&quot;,&quot;keywords&quot;:[&quot;basket&quot;,&quot;retail&quot;,&quot;shopping&quot;,&quot;groceries&quot;,&quot;container&quot;]}</metadata>
+  <path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>
+</svg>

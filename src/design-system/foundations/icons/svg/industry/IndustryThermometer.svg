@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryThermometer-title IndustryThermometer-description">
+  <title id="IndustryThermometer-title">Thermometer</title>
+  <desc id="IndustryThermometer-description">Healthcare: Thermometer icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryThermometer&quot;,&quot;name&quot;:&quot;Thermometer&quot;,&quot;category&quot;:&quot;Healthcare&quot;,&quot;keywords&quot;:[&quot;thermometer&quot;,&quot;healthcare&quot;,&quot;temperature&quot;,&quot;fever&quot;,&quot;measurement&quot;]}</metadata>
+  <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+</svg>

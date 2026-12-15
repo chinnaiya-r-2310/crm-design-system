@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryBar-title IndustryBar-description">
+  <title id="IndustryBar-title">Bar</title>
+  <desc id="IndustryBar-description">Hospitality: Bar icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryBar&quot;,&quot;name&quot;:&quot;Bar&quot;,&quot;category&quot;:&quot;Hospitality&quot;,&quot;keywords&quot;:[&quot;bar&quot;,&quot;hospitality&quot;,&quot;cocktail&quot;,&quot;drink&quot;,&quot;glass&quot;]}</metadata>
+  <path d="M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z"/><path d="M12 12v10"/><path d="M7 22h10"/>
+</svg>

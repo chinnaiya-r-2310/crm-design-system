@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryLadder-title IndustryLadder-description">
+  <title id="IndustryLadder-title">Ladder</title>
+  <desc id="IndustryLadder-description">Construction: Ladder icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryLadder&quot;,&quot;name&quot;:&quot;Ladder&quot;,&quot;category&quot;:&quot;Construction&quot;,&quot;keywords&quot;:[&quot;ladder&quot;,&quot;construction&quot;,&quot;steps&quot;,&quot;climbing&quot;,&quot;access&quot;]}</metadata>
+  <rect width="14" height="6" x="5" y="15" rx="2"/><rect width="10" height="6" x="7" y="3" rx="2"/><path d="M2 21h20"/><path d="M2 3h20"/>
+</svg>

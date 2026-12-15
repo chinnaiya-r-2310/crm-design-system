@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryPower-title IndustryPower-description">
+  <title id="IndustryPower-title">Power</title>
+  <desc id="IndustryPower-description">Manufacturing: Power icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryPower&quot;,&quot;name&quot;:&quot;Power&quot;,&quot;category&quot;:&quot;Manufacturing&quot;,&quot;keywords&quot;:[&quot;power&quot;,&quot;manufacturing&quot;,&quot;electricity&quot;,&quot;plug&quot;,&quot;energy&quot;]}</metadata>
+  <path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>
+</svg>

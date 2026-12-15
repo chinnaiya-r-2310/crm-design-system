@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryFlooring-title IndustryFlooring-description">
+  <title id="IndustryFlooring-title">Flooring</title>
+  <desc id="IndustryFlooring-description">Construction: Flooring icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryFlooring&quot;,&quot;name&quot;:&quot;Flooring&quot;,&quot;category&quot;:&quot;Construction&quot;,&quot;keywords&quot;:[&quot;flooring&quot;,&quot;construction&quot;,&quot;tiles&quot;,&quot;surface&quot;,&quot;interior&quot;]}</metadata>
+  <path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/>
+</svg>

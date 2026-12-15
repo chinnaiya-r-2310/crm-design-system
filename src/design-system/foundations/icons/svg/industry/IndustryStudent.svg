@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryStudent-title IndustryStudent-description">
+  <title id="IndustryStudent-title">Student</title>
+  <desc id="IndustryStudent-description">Education: Student icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryStudent&quot;,&quot;name&quot;:&quot;Student&quot;,&quot;category&quot;:&quot;Education&quot;,&quot;keywords&quot;:[&quot;student&quot;,&quot;education&quot;,&quot;learner&quot;,&quot;pupil&quot;,&quot;person&quot;]}</metadata>
+  <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+</svg>

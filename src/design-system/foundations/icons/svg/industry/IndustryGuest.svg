@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryGuest-title IndustryGuest-description">
+  <title id="IndustryGuest-title">Guest</title>
+  <desc id="IndustryGuest-description">Hospitality: Guest icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryGuest&quot;,&quot;name&quot;:&quot;Guest&quot;,&quot;category&quot;:&quot;Hospitality&quot;,&quot;keywords&quot;:[&quot;guest&quot;,&quot;hospitality&quot;,&quot;visitor&quot;,&quot;person&quot;,&quot;customer&quot;]}</metadata>
+  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+</svg>

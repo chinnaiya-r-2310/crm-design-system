@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryInterestRate-title IndustryInterestRate-description">
+  <title id="IndustryInterestRate-title">Interest rate</title>
+  <desc id="IndustryInterestRate-description">Finance: Interest rate icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryInterestRate&quot;,&quot;name&quot;:&quot;Interest rate&quot;,&quot;category&quot;:&quot;Finance&quot;,&quot;keywords&quot;:[&quot;interest rate&quot;,&quot;finance&quot;,&quot;percentage&quot;,&quot;return&quot;,&quot;borrowing&quot;]}</metadata>
+  <line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+</svg>

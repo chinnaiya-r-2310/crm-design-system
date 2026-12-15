@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryThisSideUp-title IndustryThisSideUp-description">
+  <title id="IndustryThisSideUp-title">This side up</title>
+  <desc id="IndustryThisSideUp-description">Logistics: This side up icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryThisSideUp&quot;,&quot;name&quot;:&quot;This side up&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;this side up&quot;,&quot;logistics&quot;,&quot;up arrows&quot;,&quot;package orientation&quot;,&quot;handling&quot;]}</metadata>
+  <path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h10"/><path d="M11 16h7"/><path d="M11 20h4"/>
+</svg>

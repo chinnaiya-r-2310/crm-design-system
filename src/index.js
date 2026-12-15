@@ -2,6 +2,8 @@
 import './design-system/foundations/design-tokens.css';
 import './design-system/foundations/interaction.css';
 
+export { applyCrmTheme, crmThemes, crmModes } from './design-system/foundations/reference-theme';
+
 // ── Components ────────────────────────────────────────────────────────────────
 
 export { Breadcrumb } from './design-system/components/Breadcrumb';

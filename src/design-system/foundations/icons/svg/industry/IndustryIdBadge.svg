@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryIdBadge-title IndustryIdBadge-description">
+  <title id="IndustryIdBadge-title">Id badge</title>
+  <desc id="IndustryIdBadge-description">Legal: Id badge icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryIdBadge&quot;,&quot;name&quot;:&quot;Id badge&quot;,&quot;category&quot;:&quot;Legal&quot;,&quot;keywords&quot;:[&quot;id badge&quot;,&quot;legal&quot;,&quot;identification&quot;,&quot;credential&quot;,&quot;person&quot;]}</metadata>
+  <path d="M16 2v2"/><path d="M7 21v-2a2 2 0 012-2h6a2 2 0 012 2v2"/><path d="M8 2v2"/><circle cx="12" cy="10" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/>
+</svg>

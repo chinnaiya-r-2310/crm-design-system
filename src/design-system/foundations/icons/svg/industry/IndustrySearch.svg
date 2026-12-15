@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustrySearch-title IndustrySearch-description">
+  <title id="IndustrySearch-title">Search</title>
+  <desc id="IndustrySearch-description">Technology: Search icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustrySearch&quot;,&quot;name&quot;:&quot;Search&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;keywords&quot;:[&quot;search&quot;,&quot;technology&quot;,&quot;magnifier&quot;,&quot;find&quot;,&quot;lookup&quot;]}</metadata>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryStairs-title IndustryStairs-description">
+  <title id="IndustryStairs-title">Stairs</title>
+  <desc id="IndustryStairs-description">Real Estate: Stairs icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryStairs&quot;,&quot;name&quot;:&quot;Stairs&quot;,&quot;category&quot;:&quot;Real Estate&quot;,&quot;keywords&quot;:[&quot;stairs&quot;,&quot;real estate&quot;,&quot;steps&quot;,&quot;staircase&quot;,&quot;levels&quot;]}</metadata>
+  <path d="M5 21v-6"/><path d="M12 21V9"/><path d="M19 21V3"/>
+</svg>

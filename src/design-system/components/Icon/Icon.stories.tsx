@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import { MessageBox } from '../MessageBox/MessageBox';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Input } from '../Input/Input';
 import { Icon } from './Icon';
 import './IconGallery.css';
 import { iconMap } from './iconMap';
 import { crmIconMetadata } from '../../foundations/icons/CrmCatalog';
+import { industryIconMetadata } from '../../foundations/icons/industryIcons';
 import { Tooltip } from '../Tooltip/Tooltip';
 import type { IconName } from './iconMap';
 import {
@@ -224,7 +225,7 @@ export const Gallery: Story = {
     const pageSize = 120;
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const filteredIcons = galleryIcons.filter((name) => {
-      const keywords = crmIconMetadata[name]?.keywords ?? '';
+      const keywords = industryIconMetadata[name]?.keywords ?? crmIconMetadata[name]?.keywords ?? '';
       return terms.every(term => `${name} ${keywords}`.toLowerCase().includes(term));
     });
     const shownIcons = filteredIcons.slice(page * pageSize, (page + 1) * pageSize);
@@ -266,7 +267,9 @@ export const Gallery: Story = {
           const dimensions = crmIconMetadata[name];
           const scale = dimensions ? Math.min(1, 64 / Math.max(dimensions.width, dimensions.height)) : 1;
           return (
-          <Tooltip key={name} content={name} variant="black" wrapperStyle={{ display: 'block', minWidth: 0 }}>
+          <Tooltip key={name} content={industryIconMetadata[name]
+            ? `${name} · Keywords: ${industryIconMetadata[name].keywords}`
+            : name} variant="black" placement="top" followCursor wrapperStyle={{ display: 'block', minWidth: 0 }}>
           <div
             className="icon-gallery-tile"
             tabIndex={0}
@@ -368,6 +371,15 @@ export const GallerySearch: Story = {
     await userEvent.type(search, 'Email');
     await expect(canvas.getByLabelText('Email', { exact: true })).toHaveTextContent('');
     await userEvent.clear(search);
+    await userEvent.type(search, 'auscultation');
+    const industryTile = canvas.getByLabelText('IndustryStethoscope', { exact: true });
+    await expect(industryTile).toHaveTextContent('');
+    await userEvent.hover(industryTile);
+    const industryTooltip = await within(canvasElement.ownerDocument.body).findByRole('tooltip');
+    await expect(industryTooltip).toHaveTextContent('Keywords:');
+    await expect(industryTooltip).toHaveTextContent('auscultation');
+    await userEvent.click(search);
+    await userEvent.clear(search);
     await expect(canvas.getByRole('status')).toHaveTextContent(`${galleryIcons.length} of ${galleryIcons.length} icons`);
   },
 };
@@ -391,7 +403,7 @@ export const GalleryCopy: Story = {
       copyButton.focus();
       await userEvent.click(copyButton);
       await expect(copied).toBe('Mobile');
-      await expect(canvas.getByText('Copied', { exact: true })).toBeVisible();
+      await waitFor(() => expect(canvas.getByText('Copied', { exact: true })).toBeVisible());
       await expect(copyButton.innerHTML).toBe(copyArtwork);
       await userEvent.click(canvas.getByRole('button', { name: 'Dismiss', exact: true }));
       await expect(canvas.queryByText('Copied', { exact: true })).not.toBeInTheDocument();
@@ -401,7 +413,7 @@ export const GalleryCopy: Story = {
       });
       copyButton.focus();
       await userEvent.click(copyButton);
-      await expect(canvas.getByText('Could not copy Mobile. Please copy the ID below manually.')).toBeVisible();
+      await waitFor(() => expect(canvas.getByText('Could not copy Mobile. Please copy the ID below manually.')).toBeVisible());
     } finally {
       if (clipboardDescriptor) Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
       else Reflect.deleteProperty(navigator, 'clipboard');

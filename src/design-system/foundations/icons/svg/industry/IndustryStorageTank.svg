@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryStorageTank-title IndustryStorageTank-description">
+  <title id="IndustryStorageTank-title">Storage tank</title>
+  <desc id="IndustryStorageTank-description">Manufacturing: Storage tank icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryStorageTank&quot;,&quot;name&quot;:&quot;Storage tank&quot;,&quot;category&quot;:&quot;Manufacturing&quot;,&quot;keywords&quot;:[&quot;storage tank&quot;,&quot;manufacturing&quot;,&quot;reservoir&quot;,&quot;cylinder&quot;,&quot;liquid&quot;]}</metadata>
+  <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>
+</svg>

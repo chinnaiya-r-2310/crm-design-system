@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryExchange-title IndustryExchange-description">
+  <title id="IndustryExchange-title">Exchange</title>
+  <desc id="IndustryExchange-description">Finance: Exchange icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryExchange&quot;,&quot;name&quot;:&quot;Exchange&quot;,&quot;category&quot;:&quot;Finance&quot;,&quot;keywords&quot;:[&quot;exchange&quot;,&quot;finance&quot;,&quot;currency swap&quot;,&quot;transfer&quot;,&quot;conversion&quot;]}</metadata>
+  <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+</svg>

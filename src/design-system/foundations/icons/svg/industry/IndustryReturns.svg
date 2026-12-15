@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryReturns-title IndustryReturns-description">
+  <title id="IndustryReturns-title">Returns</title>
+  <desc id="IndustryReturns-description">Retail: Returns icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryReturns&quot;,&quot;name&quot;:&quot;Returns&quot;,&quot;category&quot;:&quot;Retail&quot;,&quot;keywords&quot;:[&quot;returns&quot;,&quot;retail&quot;,&quot;reverse logistics&quot;,&quot;package&quot;,&quot;send back&quot;]}</metadata>
+  <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+</svg>

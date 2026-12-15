@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryRawMaterial-title IndustryRawMaterial-description">
+  <title id="IndustryRawMaterial-title">Raw material</title>
+  <desc id="IndustryRawMaterial-description">Manufacturing: Raw material icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryRawMaterial&quot;,&quot;name&quot;:&quot;Raw material&quot;,&quot;category&quot;:&quot;Manufacturing&quot;,&quot;keywords&quot;:[&quot;raw material&quot;,&quot;manufacturing&quot;,&quot;supplies&quot;,&quot;resources&quot;,&quot;production input&quot;]}</metadata>
+  <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+</svg>

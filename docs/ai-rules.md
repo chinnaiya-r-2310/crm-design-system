@@ -32,6 +32,20 @@ Timeline
 
 ---
 
+## Color source of truth and naming
+
+The approved CRM foundation at https://ui-comp-prompt-pfxhmmoq.onslate.in/#/foundation is authoritative for color names, variant names, states, and final resolved code values. Use the checked-in `src/design-system/foundations/tokens/reference-colors.json` snapshot and its exact CSS variable spelling/case (including upstream historical spellings). Prefer semantic reference variables such as `--baseColor`, `--labelColor`, `--formBorder`, and `--dropdownItemSelected`; do not invent new `--ds-*` color names or map roles solely by matching hex values. Existing `--ds-*` names remain compatibility aliases.
+
+For new colors, reuse the reference variable and component → variant → state → property terminology. If the reference has no matching role, seek approval before introducing a new semantic name; do not guess an upstream mapping. Preserve separate default/dark/RTL scopes. Resolved code values take precedence over differing Figma swatches. Refresh with `node scripts/sync-reference-colors.mjs --refresh`, review the diff, and verify with `node scripts/sync-reference-colors.mjs --check` and `node --test scripts/sync-reference-colors.test.mjs`. See `docs/color-token-reference.md`.
+
+---
+
+## Foundation source of truth
+
+Apply the same approved reference to typography, component variables, theme architecture, borders and base classes. Preserve its exact variable/class spelling, variant/state names and resolved code values. Use `tokens/reference-foundations.json` and `docs/foundation-reference.md`. Regenerate with `node scripts/sync-reference-foundations.mjs`; verify with `--check` and its Node tests. Keep `data-theme` and `data-mode` separate, never flatten dark/RTL/contextual overrides into the default theme, and never invent missing theme values. Typography uses the reference's historical family names (the `semibold` variable is the Medium face). 11px is restricted to field errors. Legacy utility classes require a `data-crm-utilities` opt-in container; preserve source rem units without changing the host root font size. Request approval for roles missing from the source.
+
+---
+
 ## Rule 4
 
 Never hardcode

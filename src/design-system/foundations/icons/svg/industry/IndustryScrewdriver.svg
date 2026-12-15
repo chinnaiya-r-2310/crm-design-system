@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryScrewdriver-title IndustryScrewdriver-description">
+  <title id="IndustryScrewdriver-title">Screwdriver</title>
+  <desc id="IndustryScrewdriver-description">Construction: Screwdriver icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryScrewdriver&quot;,&quot;name&quot;:&quot;Screwdriver&quot;,&quot;category&quot;:&quot;Construction&quot;,&quot;keywords&quot;:[&quot;screwdriver&quot;,&quot;construction&quot;,&quot;tool&quot;,&quot;fastener&quot;,&quot;repair&quot;]}</metadata>
+  <path d="M3 2v1c0 1 2 1 2 2S3 6 3 7s2 1 2 2-2 1-2 2 2 1 2 2"/><path d="M18 6h.01"/><path d="M6 18h.01"/><path d="M20.83 8.83a4 4 0 0 0-5.66-5.66l-12 12a4 4 0 1 0 5.66 5.66Z"/><path d="M18 11.66V22a4 4 0 0 0 4-4V6"/>
+</svg>

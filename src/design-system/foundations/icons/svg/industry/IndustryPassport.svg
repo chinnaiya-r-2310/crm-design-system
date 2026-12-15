@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryPassport-title IndustryPassport-description">
+  <title id="IndustryPassport-title">Passport</title>
+  <desc id="IndustryPassport-description">Hospitality: Passport icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryPassport&quot;,&quot;name&quot;:&quot;Passport&quot;,&quot;category&quot;:&quot;Hospitality&quot;,&quot;keywords&quot;:[&quot;passport&quot;,&quot;hospitality&quot;,&quot;travel document&quot;,&quot;identity&quot;,&quot;international&quot;]}</metadata>
+  <path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/>
+</svg>

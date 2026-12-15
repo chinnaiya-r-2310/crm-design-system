@@ -1,8 +1,16 @@
 import type { Preview } from '@storybook/react-vite'
 import '../src/design-system/foundations/design-tokens.css'
 import '../src/design-system/foundations/interaction.css'
+import { crmThemes, crmModes } from '../src/design-system/foundations/reference-theme'
+import { ReferenceThemePreview } from './ReferenceThemePreview'
 
 const preview: Preview = {
+  initialGlobals: { crmTheme: 'default', crmMode: 'default' },
+  globalTypes: {
+    crmTheme: { description: 'CRM reference theme', toolbar: { title: 'CRM Theme', icon: 'paintbrush', dynamicTitle: true, items: crmThemes.map(theme => ({ value: theme.id, title: theme.name })) } },
+    crmMode: { description: 'CRM reference mode', toolbar: { title: 'CRM Mode', icon: 'circlehollow', dynamicTitle: true, items: crmModes.map(mode => ({ value: mode, title: mode })) } },
+  },
+  decorators: [(Story, context) => <ReferenceThemePreview theme={context.globals.crmTheme || 'default'} mode={context.globals.crmMode || 'default'}><Story /></ReferenceThemePreview>],
   parameters: {
     controls: {
       matchers: {
@@ -36,6 +44,7 @@ const preview: Preview = {
           ],
           'Work Items',
           [
+            'Template Preview',
             'Sort values for all layouts',
             'Related List Views',
             'Field History Tracking',

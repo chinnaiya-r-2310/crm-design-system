@@ -1,171 +1,114 @@
-import type { Meta, StoryObj } from '@storybook/react';
-import colorTokens from './tokens/color.json';
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
+import { Input } from '../components/Input/Input';
+import { Tabs } from '../components/Tabs/Tabs';
+import reference from './tokens/reference-colors.json';
+import './Colors.css';
 
-interface ColorToken {
-  path: string;
-  hex: string;
-  alpha: number;
-  isAlias: boolean;
-}
-
-interface TokenGroup {
-  group: string;
-  tokens: ColorToken[];
-}
-
-type TokenNode = {
-  $type?: string;
-  $value?: { hex: string; alpha: number } | string;
-  [key: string]: unknown;
+type ReferenceVariable = { value: string; raw: string; group: string; isColor: boolean };
+type ComponentToken = { name: string; value: string };
+type ReferenceComponent = {
+  id: string; name: string; description: string;
+  variants: { label: string; tokens: Record<string, Record<string, ComponentToken>> }[];
 };
+const components = reference.components as unknown as ReferenceComponent[];
+const variables: Record<string, ReferenceVariable> = reference.variables;
+const tabs = [
+  { id: 'brand', label: 'Brand colors' },
+  { id: 'components', label: 'Component colors' },
+  { id: 'variables', label: 'All variables' },
+];
 
-function collectTokens(node: TokenNode, pathParts: string[]): ColorToken[] {
-  if (node.$type === 'color') {
-    const val = node.$value;
-    if (typeof val === 'string') {
-      return [{ path: pathParts.join('.'), hex: '#888888', alpha: 1, isAlias: true }];
-    }
-    if (val && typeof val === 'object' && 'hex' in val) {
-      return [{ path: pathParts.join('.'), hex: val.hex as string, alpha: (val.alpha as number) ?? 1, isAlias: false }];
-    }
-    return [];
-  }
-
-  const results: ColorToken[] = [];
-  for (const [key, value] of Object.entries(node)) {
-    if (key.startsWith('$')) continue;
-    if (value && typeof value === 'object') {
-      results.push(...collectTokens(value as TokenNode, [...pathParts, key]));
-    }
-  }
-  return results;
+// Gradients can include a transparent background layer or border-box suffixes.
+// Preserve the source value in the label; CSS background accepts the whole value.
+function previewBackground(value: string) {
+  if (/^\s*\d+\s*,\s*\d+\s*,\s*\d+\s*$/.test(value)) return `rgb(${value})`;
+  if (value === 'none') return 'transparent';
+  return value;
 }
 
-function buildGroups(): TokenGroup[] {
-  const groups: TokenGroup[] = [];
-  for (const [groupKey, groupValue] of Object.entries(colorTokens)) {
-    if (groupKey.startsWith('$')) continue;
-    const tokens = collectTokens(groupValue as TokenNode, [groupKey]);
-    if (tokens.length > 0) {
-      groups.push({ group: groupKey, tokens });
-    }
-  }
-  return groups;
-}
-
-const groups = buildGroups();
-
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.substring(0, 2), 16);
-  const g = parseInt(clean.substring(2, 4), 16);
-  const b = parseInt(clean.substring(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
-}
-
-function getLuminance(hex: string): number {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.substring(0, 2), 16) / 255;
-  const g = parseInt(clean.substring(2, 4), 16) / 255;
-  const b = parseInt(clean.substring(4, 6), 16) / 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function SwatchCard({ token }: { token: ColorToken }) {
-  const bg = token.isAlias ? '#888888' : hexToRgba(token.hex, token.alpha);
-  const textColor = getLuminance(token.isAlias ? '#888888' : token.hex) > 0.4 ? '#1a1a2e' : '#ffffff';
-  const shortPath = token.path.split('.').slice(1).join('.');
-
+function Swatch({ name, value, label, detail }: { name: string; value: string; label?: string; detail?: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: 160 }}>
-      <div
-        title={token.path}
-        style={{
-          height: 72,
-          borderRadius: 8,
-          background: bg,
-          border: '1px solid rgba(0,0,0,0.08)',
-          display: 'flex',
-          alignItems: 'flex-end',
-          padding: '6px 8px',
-          boxSizing: 'border-box',
-        }}
-      >
-        {token.isAlias && (
-          <span style={{ fontSize: 10, color: textColor, opacity: 0.8 }}>alias</span>
-        )}
-      </div>
-      <div style={{ marginTop: 6 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: '#1a1a2e', lineHeight: 1.3, wordBreak: 'break-all' }}>
-          {shortPath || token.path}
-        </div>
-        <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2, fontFamily: 'monospace' }}>
-          {token.isAlias ? 'alias' : token.hex.toUpperCase()}
-          {!token.isAlias && token.alpha < 1 && ` / ${Math.round(token.alpha * 100)}%`}
-        </div>
-      </div>
-    </div>
+    <article className="color-foundations__card" aria-label={label || name}>
+      <div className="color-foundations__swatch" style={{ background: previewBackground(value) }} aria-hidden="true" />
+      {label && <h3>{label}</h3>}
+      <code>{name}</code>
+      <p>{value}</p>
+      {detail && <p>{detail}</p>}
+    </article>
   );
 }
 
-const GROUP_LABELS: Record<string, string> = {
-  bg: 'Background',
-  text: 'Text',
-  border: 'Border',
-  neutral: 'Neutral',
-  icon: 'Icon',
-  status: 'Status',
-  shadow: 'Shadow',
-  focus: 'Focus',
-  components: 'Components',
-  products: 'Products',
-};
-
 function ColorFoundationsPage() {
+  const [activeTab, setActiveTab] = useState('brand');
+  const [query, setQuery] = useState('');
+  const matches = (...values: (string | null | undefined)[]) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase());
+  const groups = [...new Set(Object.values(variables).map(token => token.group))];
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, sans-serif', padding: 32, background: '#f8f9fb', minHeight: '100vh' }}>
-      <div style={{ marginBottom: 40 }}>
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: '#111827' }}>Color Foundations</h1>
-        <p style={{ margin: '8px 0 0', color: '#6b7280', fontSize: 15 }}>
-          {groups.reduce((n, g) => n + g.tokens.length, 0)} tokens across {groups.length} groups — Day Mode NXT GEN
-        </p>
+    <main className="color-foundations">
+      <h1>Color Foundations</h1>
+      <p>Canonical CRM reference names and final resolved code values. Existing --ds-* names remain compatibility aliases.</p>
+      <p><a href="https://ui-comp-prompt-pfxhmmoq.onslate.in/#/foundation">Source foundation</a> · {Object.keys(variables).length} variables · {reference.components.length} component groups</p>
+      <div className="color-foundations__controls">
+        <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+        <Input type="search" aria-label="Search colors" placeholder="Search names, variants, states or values" layout="vertical" width="min(100%, 480px)" value={query} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)} />
       </div>
-
-      {groups.map(({ group, tokens }) => (
-        <section key={group} style={{ marginBottom: 48 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 20 }}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#1f2937', textTransform: 'capitalize' }}>
-              {GROUP_LABELS[group] ?? group}
-            </h2>
-            <span style={{ fontSize: 13, color: '#9ca3af' }}>{tokens.length} tokens</span>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
-            {tokens.map((token) => (
-              <SwatchCard key={token.path} token={token} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
+      <div role="tabpanel" aria-label={tabs.find(tab => tab.id === activeTab)?.label}>
+        {activeTab === 'brand' && reference.palette.map(group => {
+          const items = group.items.filter(item => matches(group.name, item.label, item.style, item.variable, item.variable ? variables[item.variable]?.value : item.swatch));
+          if (!items.length) return null;
+          return <section key={group.name}>
+            <h2>{group.name}</h2>
+            <div className="color-foundations__grid">{items.map((item, index) => {
+              const canonical = item.variable ? variables[item.variable] : undefined;
+              return <Swatch key={`${item.label}-${index}`} name={item.variable || item.style || item.label} label={item.label} value={canonical?.value || item.swatch || item.hex} detail={canonical ? 'Final code value' : 'Design-only swatch; no reference code variable'} />;
+            })}</div>
+          </section>;
+        })}
+        {activeTab === 'components' && components.map(component => {
+          const variants = component.variants.filter(variant => matches(component.name, variant.label, ...Object.entries(variant.tokens).flatMap(([state, properties]) => [state, ...Object.values(properties).flatMap(token => [token.name, token.value])])));
+          if (!variants.length) return null;
+          return <section key={component.id}>
+            <h2>{component.name}</h2><p>{component.description}</p>
+            <div className="color-foundations__variants">{variants.map(variant => <div className="color-foundations__variant" key={variant.label}>
+              <h3>{variant.label}</h3>
+              <div className="color-foundations__grid">{Object.entries(variant.tokens).flatMap(([state, properties]) => Object.entries(properties).map(([property, token]) => <Swatch key={`${state}-${property}`} name={token.name} label={`${state} · ${property}`} value={variables[token.name]?.value || token.value} />))}</div>
+            </div>)}</div>
+          </section>;
+        })}
+        {activeTab === 'variables' && groups.map(group => {
+          const items = Object.entries(variables).filter(([name, token]) => token.group === group && matches(group, name, token.value));
+          if (!items.length) return null;
+          return <section key={group}><h2>{group}</h2><div className="color-foundations__grid">{items.map(([name, token]) => <Swatch key={name} name={name} value={token.value} />)}</div></section>;
+        })}
+        {query && <p role="status">Showing matches for “{query}”. Clear search to show all colors.</p>}
+      </div>
+    </main>
   );
 }
 
 const meta: Meta = {
   title: 'Design System/Foundations/Colors',
   component: ColorFoundationsPage,
-  parameters: {
-    layout: 'fullscreen',
-    docs: {
-      description: {
-        component: 'All color design tokens from the Day Mode NXT GEN token set, grouped by category.',
-      },
-    },
-  },
+  parameters: { layout: 'fullscreen', docs: { description: { component: 'CRM source-of-truth color names, variants, states, and resolved code values. Refresh with node scripts/sync-reference-colors.mjs --refresh.' } } },
 };
-
 export default meta;
-
 export const AllColors: StoryObj = {
-  name: 'All Colors',
   render: () => <ColorFoundationsPage />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const search = canvas.getByRole('searchbox', { name: 'Search colors' });
+    await userEvent.click(canvas.getByRole('tab', { name: 'All variables' }));
+    await userEvent.type(search, '--formBorder');
+    await expect(canvas.getByText('--formBorder', { exact: true })).toBeVisible();
+    await expect(canvas.getByText('#C5C4D3', { exact: true })).toBeVisible();
+    await userEvent.clear(search);
+    await userEvent.click(canvas.getByRole('tab', { name: 'Component colors' }));
+    await userEvent.type(search, 'Outline primary');
+    await expect(canvas.getByRole('heading', { name: 'Outline primary' })).toBeVisible();
+    await expect(canvas.getByText('--oulinePrimaryBackground', { exact: true })).toBeVisible();
+    await userEvent.clear(search);
+    await userEvent.click(canvas.getByRole('tab', { name: 'Brand colors' }));
+  },
 };

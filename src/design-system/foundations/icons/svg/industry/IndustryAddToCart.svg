@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryAddToCart-title IndustryAddToCart-description">
+  <title id="IndustryAddToCart-title">Add to cart</title>
+  <desc id="IndustryAddToCart-description">Retail: Add to cart icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryAddToCart&quot;,&quot;name&quot;:&quot;Add to cart&quot;,&quot;category&quot;:&quot;Retail&quot;,&quot;keywords&quot;:[&quot;add to cart&quot;,&quot;retail&quot;,&quot;plus&quot;,&quot;shopping&quot;,&quot;purchase&quot;]}</metadata>
+  <path d="M5 12h14"/><path d="M12 5v14"/>
+</svg>

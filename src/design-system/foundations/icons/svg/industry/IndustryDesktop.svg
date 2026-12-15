@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryDesktop-title IndustryDesktop-description">
+  <title id="IndustryDesktop-title">Desktop</title>
+  <desc id="IndustryDesktop-description">Technology: Desktop icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryDesktop&quot;,&quot;name&quot;:&quot;Desktop&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;keywords&quot;:[&quot;desktop&quot;,&quot;technology&quot;,&quot;monitor&quot;,&quot;computer&quot;,&quot;workstation&quot;]}</metadata>
+  <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>
+</svg>

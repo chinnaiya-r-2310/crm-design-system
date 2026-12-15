@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryCode-title IndustryCode-description">
+  <title id="IndustryCode-title">Code</title>
+  <desc id="IndustryCode-description">Technology: Code icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryCode&quot;,&quot;name&quot;:&quot;Code&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;keywords&quot;:[&quot;code&quot;,&quot;technology&quot;,&quot;programming&quot;,&quot;brackets&quot;,&quot;development&quot;]}</metadata>
+  <path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>
+</svg>

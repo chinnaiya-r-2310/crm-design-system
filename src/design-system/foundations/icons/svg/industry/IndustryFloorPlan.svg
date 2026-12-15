@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryFloorPlan-title IndustryFloorPlan-description">
+  <title id="IndustryFloorPlan-title">Floor plan</title>
+  <desc id="IndustryFloorPlan-description">Real Estate: Floor plan icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryFloorPlan&quot;,&quot;name&quot;:&quot;Floor plan&quot;,&quot;category&quot;:&quot;Real Estate&quot;,&quot;keywords&quot;:[&quot;floor plan&quot;,&quot;real estate&quot;,&quot;blueprint&quot;,&quot;rooms&quot;,&quot;layout&quot;]}</metadata>
+  <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+</svg>

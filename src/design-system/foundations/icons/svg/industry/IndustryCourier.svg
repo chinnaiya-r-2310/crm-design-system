@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryCourier-title IndustryCourier-description">
+  <title id="IndustryCourier-title">Courier</title>
+  <desc id="IndustryCourier-description">Logistics: Courier icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryCourier&quot;,&quot;name&quot;:&quot;Courier&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;courier&quot;,&quot;logistics&quot;,&quot;delivery person&quot;,&quot;parcel&quot;,&quot;express&quot;]}</metadata>
+  <circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+</svg>

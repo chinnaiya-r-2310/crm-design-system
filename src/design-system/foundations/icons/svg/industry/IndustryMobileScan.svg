@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryMobileScan-title IndustryMobileScan-description">
+  <title id="IndustryMobileScan-title">Mobile scan</title>
+  <desc id="IndustryMobileScan-description">Logistics: Mobile scan icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryMobileScan&quot;,&quot;name&quot;:&quot;Mobile scan&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;mobile scan&quot;,&quot;logistics&quot;,&quot;phone&quot;,&quot;barcode&quot;,&quot;scanner&quot;]}</metadata>
+  <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+</svg>

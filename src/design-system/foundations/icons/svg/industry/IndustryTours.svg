@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryTours-title IndustryTours-description">
+  <title id="IndustryTours-title">Tours</title>
+  <desc id="IndustryTours-description">Hospitality: Tours icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryTours&quot;,&quot;name&quot;:&quot;Tours&quot;,&quot;category&quot;:&quot;Hospitality&quot;,&quot;keywords&quot;:[&quot;tours&quot;,&quot;hospitality&quot;,&quot;sightseeing&quot;,&quot;excursion&quot;,&quot;travel&quot;]}</metadata>
+  <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryAppointment-title IndustryAppointment-description">
+  <title id="IndustryAppointment-title">Appointment</title>
+  <desc id="IndustryAppointment-description">Healthcare: Appointment icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryAppointment&quot;,&quot;name&quot;:&quot;Appointment&quot;,&quot;category&quot;:&quot;Healthcare&quot;,&quot;keywords&quot;:[&quot;appointment&quot;,&quot;healthcare&quot;,&quot;calendar&quot;,&quot;booking&quot;,&quot;schedule&quot;]}</metadata>
+  <path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>
+</svg>

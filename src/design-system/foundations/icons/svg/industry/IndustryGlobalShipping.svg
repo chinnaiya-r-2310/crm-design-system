@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="IndustryGlobalShipping-title IndustryGlobalShipping-description">
+  <title id="IndustryGlobalShipping-title">Global shipping</title>
+  <desc id="IndustryGlobalShipping-description">Logistics: Global shipping icon.</desc>
+  <metadata>{&quot;id&quot;:&quot;IndustryGlobalShipping&quot;,&quot;name&quot;:&quot;Global shipping&quot;,&quot;category&quot;:&quot;Logistics&quot;,&quot;keywords&quot;:[&quot;global shipping&quot;,&quot;logistics&quot;,&quot;globe&quot;,&quot;international&quot;,&quot;cargo&quot;]}</metadata>
+  <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+</svg>
