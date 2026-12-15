@@ -125,7 +125,27 @@ function Section({ title, subtitle, target, children }) {
             aria-label={`Show ${title} - ${subtitle} in preview`}
             onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); }}
           >
-            <Icon name="RtExpand" size={16} className="tp-section-preview-icon" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="tp-section-preview-icon"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="m16 16-1.9-1.9" />
+            </svg>
           </button>
         </Tooltip>
       </h3>
@@ -343,14 +363,6 @@ function DesignedTemplate(props) {
   };
   const left = (
     <>
-      <MergeFieldSection
-        name="last-name"
-        parentUnavailable={!componentSelected}
-        subtitle="Last Name (${leads.lastname})"
-        boxed
-        showField="Last Name (${leads.lastname})"
-        fallbackField="Lead Name (${leads.leadname})"
-      />
       <Section title="Components" subtitle="Text Component 1" target="component">
         <div className="tp-cards" data-wide>
           <div
@@ -376,6 +388,14 @@ function DesignedTemplate(props) {
           </div>
         </div>
       </Section>
+      <MergeFieldSection
+        name="last-name"
+        parentUnavailable={!componentSelected}
+        subtitle="Last Name (${leads.lastname})"
+        boxed
+        showField="Last Name (${leads.lastname})"
+        fallbackField="Lead Name (${leads.leadname})"
+      />
       <MergeFieldSection
         name="company-name"
         subtitle="Company Name (${leads.companyname})"
@@ -505,6 +525,10 @@ export const DesignedTemplatePreview = {
     await expect(getComputedStyle(close).borderRadius).toBe('50%');
     await expect(dialog.querySelector('.tp-preview-table .table-report')).toBeInTheDocument();
     const sections = dialog.querySelector('.tp-sections');
+    const componentSection = sections.querySelector('.tp-section[data-target="component"]');
+    await expect(sections.querySelector('.tp-section')).toBe(componentSection);
+    await expect(componentSection.nextElementSibling).toHaveAttribute('data-target', 'last-name');
+    await expect(componentSection.nextElementSibling.nextElementSibling).toHaveAttribute('data-target', 'company-name');
     const sectionHeading = sections.querySelector('.tp-section-title');
     for (const heading of sections.querySelectorAll('.tp-section-title, .tp-section-subtitle')) {
       await expect(getComputedStyle(heading).fontFamily).toBe(getComputedStyle(heading).getPropertyValue('--crm-font-semibold').trim());
@@ -650,6 +674,11 @@ export const DesignedTemplatePreview = {
     const selectedCard = dialog.querySelector('.tp-section[data-target="last-name"] .tp-card[data-selected]');
     const card = dialog.querySelector('.tp-section[data-target="last-name"] .tp-card:not([data-selected])');
     const target = dialog.querySelector('.tp-target[data-target="last-name"]');
+    for (const condition of dialog.querySelectorAll('.tp-card:has(.radio-circle)')) {
+      await expect(getComputedStyle(condition.querySelector('.radio-circle')).visibility).toBe(
+        condition.hasAttribute('data-selected') ? 'visible' : 'hidden',
+      );
+    }
     const selectedBorder = getComputedStyle(selectedCard).borderColor;
     const selectedBackground = getComputedStyle(selectedCard).backgroundColor;
     await userEvent.hover(selectedCard);
@@ -718,6 +747,12 @@ export const DesignedTemplatePreview = {
         await expect(destination.getAnimations()).toHaveLength(0);
         await expect(getComputedStyle(headingText).cursor).not.toBe('pointer');
         await expect(previewIcon).toHaveAttribute('aria-hidden', 'true');
+        await expect(previewIcon.getBoundingClientRect().width).toBe(16);
+        await expect(previewIcon.getBoundingClientRect().height).toBe(16);
+        for (const shape of previewIcon.children) {
+          await expect(getComputedStyle(shape).strokeWidth).toBe('1.5px');
+          await expect(getComputedStyle(shape).vectorEffect).toBe('non-scaling-stroke');
+        }
         destination.scrollIntoView({ block: 'center', behavior: 'instant' });
         await waitFor(() => expect(section).toHaveAttribute('data-preview-visible'));
         heading.focus();

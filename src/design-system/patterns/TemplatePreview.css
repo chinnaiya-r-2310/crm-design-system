@@ -150,8 +150,14 @@
 
 .tp-section-preview-icon {
   flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   color: var(--ds-text-label);
   visibility: hidden;
+}
+
+.tp-section-preview-icon > * {
+  vector-effect: non-scaling-stroke;
 }
 
 .tp-section[data-preview-visible]:not(:has(fieldset:disabled)):hover .tp-section-preview-icon,
@@ -342,6 +348,10 @@ button.tp-card { text-align: start; }
 .tp-card:disabled .tp-card-head,
 .tp-merge-field-cards:disabled .tp-card > * {
   opacity: 0.65;
+}
+
+.tp-card:not([data-selected]) .radio-circle {
+  visibility: hidden;
 }
 
 .tp-card .radio-label-text {
