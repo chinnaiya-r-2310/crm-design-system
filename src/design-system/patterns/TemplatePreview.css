@@ -127,6 +127,23 @@
   color: var(--ds-text-base);
 }
 
+.tp-section-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tp-section-trigger:focus-visible {
+  outline: var(--ds-border-width-1, 1px) solid var(--ds-text-link);
+  outline-offset: var(--ds-space-1);
+}
+
 .tp-section-subtitle {
   font-weight: inherit;
   color: var(--ds-text-muted);
