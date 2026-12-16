@@ -1,0 +1,9 @@
+.ai-field-success-alert {
+  position: fixed;
+  inset-block-start: calc(var(--ds-line-height-base) * 3.5);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - var(--ds-line-height-base) * 2);
+}

@@ -44,6 +44,7 @@ const preview: Preview = {
           ],
           'Work Items',
           [
+            'AI field Success alert',
             'Template Preview',
             'Sort values for all layouts',
             'Related List Views',
