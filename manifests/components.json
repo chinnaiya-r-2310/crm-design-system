@@ -5237,6 +5237,24 @@
       ],
       "import": "import {\n    Button,\n    Checkbox,\n    DatePicker,\n    Dropdown,\n    FormSection,\n    Info,\n    Input,\n    Modal,\n    Textarea,\n    Tooltip,\n} from \"@chinnaiya-r-2310/design-system\";"
     },
+    "work-items-ai-field-success-alert": {
+      "id": "work-items-ai-field-success-alert",
+      "name": "AIfieldSuccessalert",
+      "path": "./src/design-system/patterns/AiFieldSuccessAlert.stories.tsx",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\n   9 | const message = 'AI summary field from IBM Enterprises updated successfully.';\n  10 |\n> 11 | const meta = {\n     | ^\n  12 |   title: 'Work Items/AI field Success alert',\n  13 |   parameters: {\n  14 |     layout: 'fullscreen',\n\n./src/design-system/patterns/AiFieldSuccessAlert.stories.tsx:\nimport { useState } from 'react';\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { expect, userEvent, waitFor, within } from 'storybook/test';\nimport { MessageBox } from '../components/MessageBox/MessageBox';\nimport { DetailPage } from './CrmScreens.page';\nimport { FieldHistorySection } from './FieldHistoryTracking.stories';\nimport './AiFieldSuccessAlert.css';\n\nconst message = 'AI summary field from IBM Enterprises updated successfully.';\n\nconst meta = {\n  title: 'Work Items/AI field Success alert',\n  parameters: {\n    layout: 'fullscreen',\n    docs: {\n      description: {\n        component: 'A dismissible floating success alert over the existing CRM detail page. This demo shows a completed AI summary update; it does not perform an AI request or update a CRM record.',\n      },\n    },\n  },\n} satisfies Meta;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\nexport const DetailPageSuccess: Story = {\n  name: 'Detail page',\n  render: function AiFieldSuccessAlertStory() {\n    const [visible, setVisible] = useState(true);\n\n    return (\n      <>\n        <DetailPage\n          variant=\"fieldHistory\"\n          showContacts\n          historySection={<FieldHistorySection plainFirstColumn rowLimit={2} />}\n        />\n        {visible && (\n          <div className=\"ai-field-success-alert\">\n            <MessageBox variant=\"success\" message={message} onClose={() => setVisible(false)} />\n          </div>\n        )}\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole('heading', { name: 'HM Watches - $ 2,43,556.00' })).toBeVisible();\n    const alert = canvas.getByRole('status');\n    await expect(alert).toHaveTextContent(message);\n    await expect(alert).toHaveClass('message-box-success');\n    await waitFor(() => expect(alert).toBeVisible());\n    const floating = alert.parentElement!;\n    await expect(getComputedStyle(floating).position).toBe('fixed');\n    const bounds = floating.getBoundingClientRect();\n    await expect(bounds.top).toBeGreaterThanOrEqual(0);\n    await expect(bounds.top).toBeLessThan(100);\n    await expect(bounds.left).toBeGreaterThanOrEqual(0);\n    await expect(bounds.right).toBeLessThanOrEqual(canvasElement.ownerDocument.defaultView!.innerWidth);\n    await userEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }));\n    await expect(canvas.queryByText(message)).not.toBeInTheDocument();\n    await expect(canvas.getByRole('heading', { name: 'HM Watches - $ 2,43,556.00' })).toBeVisible();\n  },\n};\n"
+      },
+      "stories": [
+        {
+          "id": "work-items-ai-field-success-alert--detail-page-success",
+          "name": "Detail page",
+          "snippet": "const DetailPageSuccess = function AiFieldSuccessAlertStory() {\n  const [visible, setVisible] = useState(true);\n\n  return (\n    <>\n      <DetailPage\n        variant=\"fieldHistory\"\n        showContacts\n        historySection={<FieldHistorySection plainFirstColumn rowLimit={2} />}\n      />\n      {visible && (\n        <div className=\"ai-field-success-alert\">\n          <MessageBox variant=\"success\" message={message} onClose={() => setVisible(false)} />\n        </div>\n      )}\n    </>\n  );\n};"
+        }
+      ],
+      "import": "import { DetailPage, FieldHistorySection, MessageBox } from \"@chinnaiya-r-2310/design-system\";"
+    },
     "work-items-template-preview": {
       "id": "work-items-template-preview",
       "name": "TemplatePreview",
@@ -5860,6 +5878,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6946
+    "durationMs": 8944
   }
 }
