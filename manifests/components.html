@@ -594,7 +594,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>8.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -25850,12 +25850,12 @@ function Section({ title, subtitle, target, children }) {
 }
 
 // Merge field block: one or more conditions plus the fallback.
-function MergeFieldSection({ name, subtitle, boxed, wide, showField, fallbackField, parentUnavailable = false }) {
+function MergeFieldSection({ name, subtitle, boxed, wide, showField, fallbackField, parentUnavailable = false, parentName = &#39;Text component 1&#39; }) {
   const [active, setActive] = useState(&#39;c1&#39;);
   return (
     &lt;Section title=&quot;Merge Field&quot; subtitle={subtitle} target={name}&gt;
       &lt;Tooltip
-        content={&#39;Conditions for the merge field cannot be edited as the parent component &quot;Text component 1&quot; is not available.&#39;}
+        content={`Conditions for the merge field cannot be edited as the parent component &quot;${parentName}&quot; is not available.`}
         disabled={!parentUnavailable}
         variant=&quot;white&quot;
         placement=&quot;top&quot;
@@ -25905,42 +25905,18 @@ function PreviewFrame({ left, right, mobileRight, surface, isOpen, onClose }) {
     const panels = panelsRef.current;
     if (!panels) return;
     const preview = panels.querySelector(&#39;.tp-right&#39;);
-    const visible = new Map();
+    // Locators must remain available for targets outside the scroll viewport.
     const syncHeadings = () =&gt; {
+      const targets = new Set([...preview.querySelectorAll(&#39;.tp-target[data-target]&#39;)]
+        .map((element) =&gt; element.dataset.target));
       panels.querySelectorAll(&#39;.tp-section&#39;).forEach((section) =&gt; {
-        const available = [...visible].some(([element, intersects]) =&gt;
-          intersects &amp;&amp; element.isConnected &amp;&amp; element.dataset.target === section.dataset.target);
-        section.toggleAttribute(&#39;data-preview-visible&#39;, available);
+        section.toggleAttribute(&#39;data-preview-visible&#39;, targets.has(section.dataset.target));
       });
     };
-    const observer = new IntersectionObserver((entries) =&gt; {
-      entries.forEach(({ target, isIntersecting, intersectionRect }) =&gt; {
-        visible.set(target, isIntersecting &amp;&amp; intersectionRect.width &gt; 0 &amp;&amp; intersectionRect.height &gt; 0);
-      });
-      syncHeadings();
-    }, { root: preview });
-    const observeTargets = () =&gt; {
-      for (const element of visible.keys()) {
-        if (!preview.contains(element)) {
-          observer.unobserve(element);
-          visible.delete(element);
-        }
-      }
-      preview.querySelectorAll(&#39;.tp-target[data-target]&#39;).forEach((element) =&gt; {
-        if (!visible.has(element)) {
-          visible.set(element, false);
-          observer.observe(element);
-        }
-      });
-      syncHeadings();
-    };
-    observeTargets();
-    const mutations = new MutationObserver(observeTargets);
+    syncHeadings();
+    const mutations = new MutationObserver(syncHeadings);
     mutations.observe(preview, { childList: true, subtree: true });
-    return () =&gt; {
-      observer.disconnect();
-      mutations.disconnect();
-    };
+    return () =&gt; mutations.disconnect();
   }, [isOpen, device]);
   const cardTarget = (event) =&gt; {
     const card = event.target.closest(&#39;.tp-card&#39;);
@@ -25958,7 +25934,7 @@ function PreviewFrame({ left, right, mobileRight, surface, isOpen, onClose }) {
     const target = targets?.[0];
     if (!target) return;
     revealAnimations.current.forEach((animation) =&gt; animation.cancel());
-    const green = [&#39;component&#39;, &#39;table&#39;, &#39;table-row&#39;, &#39;table-column&#39;].includes(name);
+    const green = [&#39;greeting&#39;, &#39;component&#39;, &#39;table&#39;, &#39;table-row&#39;, &#39;table-column&#39;].includes(name);
     const styles = getComputedStyle(panelsRef.current);
     const color = styles.getPropertyValue(green ? &#39;--tp-success-border&#39; : &#39;--ds-text-link&#39;).trim();
     revealAnimations.current = Array.from(targets, (element) =&gt; element.animate([
@@ -26048,6 +26024,7 @@ function PreviewStory({ children }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function DesignedTemplate(props) {
+  const [greetingSelected, setGreetingSelected] = useState(true);
   const [componentSelected, setComponentSelected] = useState(true);
   const [tableSelection, setTableSelection] = useState({ table: true, row: true, column: true });
   const toggleTableSelection = (part) =&gt; {
@@ -26058,6 +26035,33 @@ function DesignedTemplate(props) {
   };
   const left = (
     &lt;&gt;
+      &lt;Section title=&quot;Components&quot; subtitle=&quot;Greeting&quot; target=&quot;greeting&quot;&gt;
+        &lt;div className=&quot;tp-cards&quot; data-wide&gt;
+          &lt;button
+            type=&quot;button&quot;
+            className=&quot;tp-card&quot;
+            data-success={greetingSelected || undefined}
+            aria-label=&quot;Greeting condition&quot;
+            aria-pressed={greetingSelected}
+            onClick={() =&gt; setGreetingSelected((selected) =&gt; !selected)}
+          &gt;
+            {greetingSelected &amp;&amp; &lt;CheckBadge /&gt;}
+            &lt;span className=&quot;tp-card-head&quot;&gt;
+              &lt;span className=&quot;tp-card-title&quot;&gt;Condition&lt;/span&gt;
+              &lt;Criteria field=&quot;Annual Revenue&quot; operator=&quot;IS GREATER THAN&quot; value=&quot;$1000&quot; /&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;last-name&quot;
+        parentUnavailable={!greetingSelected}
+        parentName=&quot;Greeting&quot;
+        subtitle=&quot;Last Name (${leads.lastname})&quot;
+        boxed
+        showField=&quot;Last Name (${leads.lastname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;Section title=&quot;Components&quot; subtitle=&quot;Text Component 1&quot; target=&quot;component&quot;&gt;
         &lt;div className=&quot;tp-cards&quot; data-wide&gt;
           &lt;div
@@ -26083,21 +26087,6 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
-      &lt;MergeFieldSection
-        name=&quot;last-name&quot;
-        parentUnavailable={!componentSelected}
-        subtitle=&quot;Last Name (${leads.lastname})&quot;
-        boxed
-        showField=&quot;Last Name (${leads.lastname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
-      &lt;MergeFieldSection
-        name=&quot;company-name&quot;
-        subtitle=&quot;Company Name (${leads.companyname})&quot;
-        boxed
-        showField=&quot;Lead Name (${leads.leadname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
       &lt;Section title=&quot;Table Component&quot; subtitle=&quot;Holiday offers&quot; target=&quot;table&quot;&gt;
         &lt;div className=&quot;tp-cards&quot;&gt;
           &lt;button
@@ -26150,6 +26139,13 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;company-name&quot;
+        subtitle=&quot;Company Name (${leads.companyname})&quot;
+        boxed
+        showField=&quot;Lead Name (${leads.leadname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;AttachmentsSection /&gt;
     &lt;/&gt;
   );
@@ -26159,12 +26155,12 @@ function DesignedTemplate(props) {
       &lt;div className=&quot;tp-email-artwork&quot;&gt;
         &lt;img className=&quot;tp-preview-image&quot; src={asset(&#39;holidays-email.png&#39;)} alt=&quot;Happy Holidays email template&quot; /&gt;
       &lt;/div&gt;
-      &lt;EmailContent componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
+      &lt;EmailContent greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
       &lt;PreviewAttachments /&gt;
     &lt;/div&gt;
   );
 
-  return &lt;PreviewFrame {...props} left={left} right={right} mobileRight={&lt;MobilePreview componentSelected={componentSelected} tableSelection={tableSelection} /&gt;} surface=&quot;muted&quot; /&gt;;
+  return &lt;PreviewFrame {...props} left={left} right={right} mobileRight={&lt;MobilePreview greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;} surface=&quot;muted&quot; /&gt;;
 }
 
 export const DesignedTemplatePreview = {
@@ -26220,10 +26216,9 @@ export const DesignedTemplatePreview = {
     await expect(getComputedStyle(close).borderRadius).toBe(&#39;50%&#39;);
     await expect(dialog.querySelector(&#39;.tp-preview-table .table-report&#39;)).toBeInTheDocument();
     const sections = dialog.querySelector(&#39;.tp-sections&#39;);
-    const componentSection = sections.querySelector(&#39;.tp-section[data-target=&quot;component&quot;]&#39;);
-    await expect(sections.querySelector(&#39;.tp-section&#39;)).toBe(componentSection);
-    await expect(componentSection.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;last-name&#39;);
-    await expect(componentSection.nextElementSibling.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;company-name&#39;);
+    await expect([...sections.querySelectorAll(&#39;.tp-section&#39;)].map((section) =&gt; section.dataset.target)).toEqual([
+      &#39;greeting&#39;, &#39;last-name&#39;, &#39;component&#39;, &#39;table&#39;, &#39;company-name&#39;, &#39;attachments&#39;,
+    ]);
     const sectionHeading = sections.querySelector(&#39;.tp-section-title&#39;);
     for (const heading of sections.querySelectorAll(&#39;.tp-section-title, .tp-section-subtitle&#39;)) {
       await expect(getComputedStyle(heading).fontFamily).toBe(getComputedStyle(heading).getPropertyValue(&#39;--crm-font-semibold&#39;).trim());
@@ -26246,6 +26241,18 @@ export const DesignedTemplatePreview = {
       const expectedInset = parseFloat(containerStyle.paddingRight) + parseFloat(containerStyle.borderRightWidth);
       await expect(Math.abs(container.getBoundingClientRect().right - card.getBoundingClientRect().right - expectedInset)).toBeLessThan(1);
     }
+    // A section&#39;s sticky heading must meet the next heading without a blank gap.
+    const sectionList = [...sections.querySelectorAll(&#39;.tp-section&#39;)];
+    for (let index = 0; index &lt; sectionList.length - 1; index += 1) {
+      const currentHeading = sectionList[index].querySelector(&#39;.tp-section-title&#39;);
+      const nextHeading = sectionList[index + 1].querySelector(&#39;.tp-section-title&#39;);
+      const nextTop = nextHeading.getBoundingClientRect().top - sections.getBoundingClientRect().top + sections.scrollTop;
+      const transitionScrollTop = nextTop - currentHeading.getBoundingClientRect().height / 2;
+      // The final sections may not reach the floating area before scroll ends.
+      if (transitionScrollTop &gt; sections.scrollHeight - sections.clientHeight) continue;
+      sections.scrollTop = transitionScrollTop;
+      await waitFor(() =&gt; expect(Math.abs(nextHeading.getBoundingClientRect().top - currentHeading.getBoundingClientRect().bottom)).toBeLessThan(1));
+    }
     sections.scrollTop = 0;
     await expect(page.queryByRole(&#39;navigation&#39;, { name: &#39;Template&#39; })).not.toBeInTheDocument();
     await expect(page.getByRole(&#39;region&#39;, { name: &#39;Email attachments&#39; })).toBeInTheDocument();
@@ -26254,12 +26261,14 @@ export const DesignedTemplatePreview = {
     const badge = componentCard.querySelector(&#39;.tp-success-badge&#39;);
     await expect(getComputedStyle(badge).boxShadow).toBe(&#39;rgb(255, 255, 255) 0px 0px 0px 2px&#39;);
     await expect(badge.getBoundingClientRect().width).toBe(16);
+    const greetingCard = page.getByRole(&#39;button&#39;, { name: &#39;Greeting condition&#39; });
     for (const selected of [false, true, false, true]) {
-      await userEvent.click(componentCard);
-      await expect(componentCard).toHaveAttribute(&#39;aria-pressed&#39;, String(selected));
-      await expect(componentCard.hasAttribute(&#39;data-success&#39;)).toBe(selected);
-      await expect(Boolean(componentCard.querySelector(&#39;.tp-success-badge&#39;))).toBe(selected);
-      await expect(Boolean(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;))).toBe(selected);
+      await userEvent.click(greetingCard);
+      await expect(greetingCard).toHaveAttribute(&#39;aria-pressed&#39;, String(selected));
+      await expect(greetingCard.hasAttribute(&#39;data-success&#39;)).toBe(selected);
+      await expect(Boolean(greetingCard.querySelector(&#39;.tp-success-badge&#39;))).toBe(selected);
+      await expect(Boolean(dialog.querySelector(&#39;.tp-right [data-target=&quot;greeting&quot;]&#39;))).toBe(selected);
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;)).not.toBeNull();
       const mergeSection = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;]&#39;);
       const radios = within(mergeSection).getAllByRole(&#39;radio&#39;);
       const unrelatedRadios = within(dialog.querySelector(&#39;.tp-section[data-target=&quot;company-name&quot;]&#39;)).getAllByRole(&#39;radio&#39;);
@@ -26279,7 +26288,7 @@ export const DesignedTemplatePreview = {
           await expect(radios.map((radio) =&gt; radio.checked)).toEqual(selection);
         }
         await userEvent.hover(mergeSection.querySelector(&#39;.tp-merge-field-tooltip&#39;));
-        await expect(page.getByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Conditions for the merge field cannot be edited as the parent component &quot;Text component 1&quot; is not available.&#39;);
+        await expect(page.getByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Conditions for the merge field cannot be edited as the parent component &quot;Greeting&quot; is not available.&#39;);
         await expect(page.getByRole(&#39;tooltip&#39;)).toHaveClass(&#39;tooltip-white&#39;);
         await expect(dialog.querySelector(&#39;.tp-panels&#39;)).not.toHaveAttribute(&#39;data-highlight&#39;, &#39;last-name&#39;);
         await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;)).toBeNull();
@@ -26370,9 +26379,7 @@ export const DesignedTemplatePreview = {
     const card = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card:not([data-selected])&#39;);
     const target = dialog.querySelector(&#39;.tp-target[data-target=&quot;last-name&quot;]&#39;);
     for (const condition of dialog.querySelectorAll(&#39;.tp-card:has(.radio-circle)&#39;)) {
-      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(
-        condition.hasAttribute(&#39;data-selected&#39;) ? &#39;visible&#39; : &#39;hidden&#39;,
-      );
+      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(&#39;visible&#39;);
     }
     const selectedBorder = getComputedStyle(selectedCard).borderColor;
     const selectedBackground = getComputedStyle(selectedCard).backgroundColor;
@@ -26418,6 +26425,19 @@ export const DesignedTemplatePreview = {
     for (const device of [&#39;Desktop&#39;, &#39;Mobile&#39;]) {
       await userEvent.click(page.getByRole(&#39;tab&#39;, { name: device, exact: true }));
       await waitFor(() =&gt; expect(dialog.querySelector(&#39;.tp-device-panel&#39;).getAnimations({ subtree: true }).some((animation) =&gt; animation.playState === &#39;running&#39;)).toBe(false));
+      // Full-component highlights reach the email edges; merge fields stay inline.
+      const emailBounds = dialog.querySelector(&#39;.tp-email-content&#39;).getBoundingClientRect();
+      for (const name of [&#39;greeting&#39;, &#39;component&#39;, &#39;table&#39;, &#39;company-name&#39;]) {
+        const bounds = dialog.querySelector(`.tp-right .tp-target[data-target=&quot;${name}&quot;]`).getBoundingClientRect();
+        await expect(Math.abs(bounds.left - emailBounds.left)).toBeLessThan(1);
+        await expect(Math.abs(bounds.right - emailBounds.right)).toBeLessThan(1);
+      }
+      const mergeBounds = dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;).getBoundingClientRect();
+      await expect(mergeBounds.width).toBeLessThan(emailBounds.width);
+      await userEvent.click(greetingCard);
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;greeting&quot;]&#39;)).toBeNull();
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;)).toBeNull();
+      await userEvent.click(greetingCard);
       // Green-card visibility stays synchronized across both device previews.
       await userEvent.click(componentCard);
       await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;)).toBeNull();
@@ -26448,7 +26468,9 @@ export const DesignedTemplatePreview = {
           await expect(getComputedStyle(shape).strokeWidth).toBe(&#39;1.5px&#39;);
           await expect(getComputedStyle(shape).vectorEffect).toBe(&#39;non-scaling-stroke&#39;);
         }
-        destination.scrollIntoView({ block: &#39;center&#39;, behavior: &#39;instant&#39; });
+        // Even off-screen destinations must keep their locator available.
+        rightPanel.scrollTop = destination.offsetTop &lt; rightPanel.scrollHeight / 2
+          ? rightPanel.scrollHeight : 0;
         await waitFor(() =&gt; expect(section).toHaveAttribute(&#39;data-preview-visible&#39;));
         heading.focus();
         await expect(getComputedStyle(previewIcon).visibility).toBe(&#39;visible&#39;);
@@ -26601,24 +26623,22 @@ function PreviewTable({ row, column }) {
 }
 
 // Mobile uses flowing email content rather than scaling down a desktop screenshot.
-function MobilePreview({ componentSelected, tableSelection }) {
+function MobilePreview({ greetingSelected, componentSelected, tableSelection }) {
   return (
     &lt;article className=&quot;tp-mobile-email&quot;&gt;
         &lt;div className=&quot;tp-mobile-art&quot;&gt;&lt;img src={asset(&#39;holidays-email.png&#39;)} alt=&quot;Snowman in a winter landscape&quot; /&gt;&lt;/div&gt;
-        &lt;EmailContent mobile componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
+        &lt;EmailContent mobile greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
         &lt;PreviewAttachments /&gt;
     &lt;/article&gt;
   );
 }
 
-function EmailContent({ mobile = false, componentSelected, tableSelection }) {
+function EmailContent({ mobile = false, greetingSelected, componentSelected, tableSelection }) {
   return (
         &lt;div className=&quot;tp-mobile-content tp-email-content&quot;&gt;
           {mobile &amp;&amp; &lt;h2&gt;Happy Holidays&lt;/h2&gt;}
-          {componentSelected &amp;&amp; &lt;&gt;
-            &lt;p className=&quot;tp-target&quot; data-target=&quot;last-name&quot;&gt;{&#39;Dear ${leads.lastname},&#39;}&lt;/p&gt;
-            &lt;p className=&quot;tp-target&quot; data-target=&quot;component&quot;&gt;During this holiday season, our thoughts turn gratefully to those who have made our success possible. It is in this spirit that we say thank you and best wishes for the holidays and New Year.&lt;/p&gt;
-          &lt;/&gt;}
+          {greetingSelected &amp;&amp; &lt;p className=&quot;tp-target tp-email-greeting&quot; data-target=&quot;greeting&quot;&gt;Dear &lt;span className=&quot;tp-target&quot; data-target=&quot;last-name&quot;&gt;{&#39;${leads.lastname}&#39;}&lt;/span&gt;,&lt;/p&gt;}
+          {componentSelected &amp;&amp; &lt;p className=&quot;tp-target&quot; data-target=&quot;component&quot;&gt;During this holiday season, our thoughts turn gratefully to those who have made our success possible. It is in this spirit that we say thank you and best wishes for the holidays and New Year.&lt;/p&gt;}
           &lt;p&gt;As a special thank you, we’ve attached a coupon for a Christmas present from us. Happy Holidays!&lt;/p&gt;
           {tableSelection.table &amp;&amp; &lt;PreviewTable row={tableSelection.row} column={tableSelection.column} /&gt;}
           &lt;div className=&quot;tp-email-cta&quot; role=&quot;img&quot; aria-label=&quot;More Offers button in email template&quot; /&gt;
@@ -47744,12 +47764,12 @@ function Section({ title, subtitle, target, children }) {
 }
 
 // Merge field block: one or more conditions plus the fallback.
-function MergeFieldSection({ name, subtitle, boxed, wide, showField, fallbackField, parentUnavailable = false }) {
+function MergeFieldSection({ name, subtitle, boxed, wide, showField, fallbackField, parentUnavailable = false, parentName = &#39;Text component 1&#39; }) {
   const [active, setActive] = useState(&#39;c1&#39;);
   return (
     &lt;Section title=&quot;Merge Field&quot; subtitle={subtitle} target={name}&gt;
       &lt;Tooltip
-        content={&#39;Conditions for the merge field cannot be edited as the parent component &quot;Text component 1&quot; is not available.&#39;}
+        content={`Conditions for the merge field cannot be edited as the parent component &quot;${parentName}&quot; is not available.`}
         disabled={!parentUnavailable}
         variant=&quot;white&quot;
         placement=&quot;top&quot;
@@ -47799,42 +47819,18 @@ function PreviewFrame({ left, right, mobileRight, surface, isOpen, onClose }) {
     const panels = panelsRef.current;
     if (!panels) return;
     const preview = panels.querySelector(&#39;.tp-right&#39;);
-    const visible = new Map();
+    // Locators must remain available for targets outside the scroll viewport.
     const syncHeadings = () =&gt; {
+      const targets = new Set([...preview.querySelectorAll(&#39;.tp-target[data-target]&#39;)]
+        .map((element) =&gt; element.dataset.target));
       panels.querySelectorAll(&#39;.tp-section&#39;).forEach((section) =&gt; {
-        const available = [...visible].some(([element, intersects]) =&gt;
-          intersects &amp;&amp; element.isConnected &amp;&amp; element.dataset.target === section.dataset.target);
-        section.toggleAttribute(&#39;data-preview-visible&#39;, available);
+        section.toggleAttribute(&#39;data-preview-visible&#39;, targets.has(section.dataset.target));
       });
     };
-    const observer = new IntersectionObserver((entries) =&gt; {
-      entries.forEach(({ target, isIntersecting, intersectionRect }) =&gt; {
-        visible.set(target, isIntersecting &amp;&amp; intersectionRect.width &gt; 0 &amp;&amp; intersectionRect.height &gt; 0);
-      });
-      syncHeadings();
-    }, { root: preview });
-    const observeTargets = () =&gt; {
-      for (const element of visible.keys()) {
-        if (!preview.contains(element)) {
-          observer.unobserve(element);
-          visible.delete(element);
-        }
-      }
-      preview.querySelectorAll(&#39;.tp-target[data-target]&#39;).forEach((element) =&gt; {
-        if (!visible.has(element)) {
-          visible.set(element, false);
-          observer.observe(element);
-        }
-      });
-      syncHeadings();
-    };
-    observeTargets();
-    const mutations = new MutationObserver(observeTargets);
+    syncHeadings();
+    const mutations = new MutationObserver(syncHeadings);
     mutations.observe(preview, { childList: true, subtree: true });
-    return () =&gt; {
-      observer.disconnect();
-      mutations.disconnect();
-    };
+    return () =&gt; mutations.disconnect();
   }, [isOpen, device]);
   const cardTarget = (event) =&gt; {
     const card = event.target.closest(&#39;.tp-card&#39;);
@@ -47852,7 +47848,7 @@ function PreviewFrame({ left, right, mobileRight, surface, isOpen, onClose }) {
     const target = targets?.[0];
     if (!target) return;
     revealAnimations.current.forEach((animation) =&gt; animation.cancel());
-    const green = [&#39;component&#39;, &#39;table&#39;, &#39;table-row&#39;, &#39;table-column&#39;].includes(name);
+    const green = [&#39;greeting&#39;, &#39;component&#39;, &#39;table&#39;, &#39;table-row&#39;, &#39;table-column&#39;].includes(name);
     const styles = getComputedStyle(panelsRef.current);
     const color = styles.getPropertyValue(green ? &#39;--tp-success-border&#39; : &#39;--ds-text-link&#39;).trim();
     revealAnimations.current = Array.from(targets, (element) =&gt; element.animate([
@@ -47942,6 +47938,7 @@ function PreviewStory({ children }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function DesignedTemplate(props) {
+  const [greetingSelected, setGreetingSelected] = useState(true);
   const [componentSelected, setComponentSelected] = useState(true);
   const [tableSelection, setTableSelection] = useState({ table: true, row: true, column: true });
   const toggleTableSelection = (part) =&gt; {
@@ -47952,6 +47949,33 @@ function DesignedTemplate(props) {
   };
   const left = (
     &lt;&gt;
+      &lt;Section title=&quot;Components&quot; subtitle=&quot;Greeting&quot; target=&quot;greeting&quot;&gt;
+        &lt;div className=&quot;tp-cards&quot; data-wide&gt;
+          &lt;button
+            type=&quot;button&quot;
+            className=&quot;tp-card&quot;
+            data-success={greetingSelected || undefined}
+            aria-label=&quot;Greeting condition&quot;
+            aria-pressed={greetingSelected}
+            onClick={() =&gt; setGreetingSelected((selected) =&gt; !selected)}
+          &gt;
+            {greetingSelected &amp;&amp; &lt;CheckBadge /&gt;}
+            &lt;span className=&quot;tp-card-head&quot;&gt;
+              &lt;span className=&quot;tp-card-title&quot;&gt;Condition&lt;/span&gt;
+              &lt;Criteria field=&quot;Annual Revenue&quot; operator=&quot;IS GREATER THAN&quot; value=&quot;$1000&quot; /&gt;
+            &lt;/span&gt;
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;last-name&quot;
+        parentUnavailable={!greetingSelected}
+        parentName=&quot;Greeting&quot;
+        subtitle=&quot;Last Name (${leads.lastname})&quot;
+        boxed
+        showField=&quot;Last Name (${leads.lastname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;Section title=&quot;Components&quot; subtitle=&quot;Text Component 1&quot; target=&quot;component&quot;&gt;
         &lt;div className=&quot;tp-cards&quot; data-wide&gt;
           &lt;div
@@ -47977,21 +48001,6 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
-      &lt;MergeFieldSection
-        name=&quot;last-name&quot;
-        parentUnavailable={!componentSelected}
-        subtitle=&quot;Last Name (${leads.lastname})&quot;
-        boxed
-        showField=&quot;Last Name (${leads.lastname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
-      &lt;MergeFieldSection
-        name=&quot;company-name&quot;
-        subtitle=&quot;Company Name (${leads.companyname})&quot;
-        boxed
-        showField=&quot;Lead Name (${leads.leadname})&quot;
-        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
-      /&gt;
       &lt;Section title=&quot;Table Component&quot; subtitle=&quot;Holiday offers&quot; target=&quot;table&quot;&gt;
         &lt;div className=&quot;tp-cards&quot;&gt;
           &lt;button
@@ -48044,6 +48053,13 @@ function DesignedTemplate(props) {
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/Section&gt;
+      &lt;MergeFieldSection
+        name=&quot;company-name&quot;
+        subtitle=&quot;Company Name (${leads.companyname})&quot;
+        boxed
+        showField=&quot;Lead Name (${leads.leadname})&quot;
+        fallbackField=&quot;Lead Name (${leads.leadname})&quot;
+      /&gt;
       &lt;AttachmentsSection /&gt;
     &lt;/&gt;
   );
@@ -48053,12 +48069,12 @@ function DesignedTemplate(props) {
       &lt;div className=&quot;tp-email-artwork&quot;&gt;
         &lt;img className=&quot;tp-preview-image&quot; src={asset(&#39;holidays-email.png&#39;)} alt=&quot;Happy Holidays email template&quot; /&gt;
       &lt;/div&gt;
-      &lt;EmailContent componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
+      &lt;EmailContent greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
       &lt;PreviewAttachments /&gt;
     &lt;/div&gt;
   );
 
-  return &lt;PreviewFrame {...props} left={left} right={right} mobileRight={&lt;MobilePreview componentSelected={componentSelected} tableSelection={tableSelection} /&gt;} surface=&quot;muted&quot; /&gt;;
+  return &lt;PreviewFrame {...props} left={left} right={right} mobileRight={&lt;MobilePreview greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;} surface=&quot;muted&quot; /&gt;;
 }
 
 export const DesignedTemplatePreview = {
@@ -48114,10 +48130,9 @@ export const DesignedTemplatePreview = {
     await expect(getComputedStyle(close).borderRadius).toBe(&#39;50%&#39;);
     await expect(dialog.querySelector(&#39;.tp-preview-table .table-report&#39;)).toBeInTheDocument();
     const sections = dialog.querySelector(&#39;.tp-sections&#39;);
-    const componentSection = sections.querySelector(&#39;.tp-section[data-target=&quot;component&quot;]&#39;);
-    await expect(sections.querySelector(&#39;.tp-section&#39;)).toBe(componentSection);
-    await expect(componentSection.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;last-name&#39;);
-    await expect(componentSection.nextElementSibling.nextElementSibling).toHaveAttribute(&#39;data-target&#39;, &#39;company-name&#39;);
+    await expect([...sections.querySelectorAll(&#39;.tp-section&#39;)].map((section) =&gt; section.dataset.target)).toEqual([
+      &#39;greeting&#39;, &#39;last-name&#39;, &#39;component&#39;, &#39;table&#39;, &#39;company-name&#39;, &#39;attachments&#39;,
+    ]);
     const sectionHeading = sections.querySelector(&#39;.tp-section-title&#39;);
     for (const heading of sections.querySelectorAll(&#39;.tp-section-title, .tp-section-subtitle&#39;)) {
       await expect(getComputedStyle(heading).fontFamily).toBe(getComputedStyle(heading).getPropertyValue(&#39;--crm-font-semibold&#39;).trim());
@@ -48140,6 +48155,18 @@ export const DesignedTemplatePreview = {
       const expectedInset = parseFloat(containerStyle.paddingRight) + parseFloat(containerStyle.borderRightWidth);
       await expect(Math.abs(container.getBoundingClientRect().right - card.getBoundingClientRect().right - expectedInset)).toBeLessThan(1);
     }
+    // A section&#39;s sticky heading must meet the next heading without a blank gap.
+    const sectionList = [...sections.querySelectorAll(&#39;.tp-section&#39;)];
+    for (let index = 0; index &lt; sectionList.length - 1; index += 1) {
+      const currentHeading = sectionList[index].querySelector(&#39;.tp-section-title&#39;);
+      const nextHeading = sectionList[index + 1].querySelector(&#39;.tp-section-title&#39;);
+      const nextTop = nextHeading.getBoundingClientRect().top - sections.getBoundingClientRect().top + sections.scrollTop;
+      const transitionScrollTop = nextTop - currentHeading.getBoundingClientRect().height / 2;
+      // The final sections may not reach the floating area before scroll ends.
+      if (transitionScrollTop &gt; sections.scrollHeight - sections.clientHeight) continue;
+      sections.scrollTop = transitionScrollTop;
+      await waitFor(() =&gt; expect(Math.abs(nextHeading.getBoundingClientRect().top - currentHeading.getBoundingClientRect().bottom)).toBeLessThan(1));
+    }
     sections.scrollTop = 0;
     await expect(page.queryByRole(&#39;navigation&#39;, { name: &#39;Template&#39; })).not.toBeInTheDocument();
     await expect(page.getByRole(&#39;region&#39;, { name: &#39;Email attachments&#39; })).toBeInTheDocument();
@@ -48148,12 +48175,14 @@ export const DesignedTemplatePreview = {
     const badge = componentCard.querySelector(&#39;.tp-success-badge&#39;);
     await expect(getComputedStyle(badge).boxShadow).toBe(&#39;rgb(255, 255, 255) 0px 0px 0px 2px&#39;);
     await expect(badge.getBoundingClientRect().width).toBe(16);
+    const greetingCard = page.getByRole(&#39;button&#39;, { name: &#39;Greeting condition&#39; });
     for (const selected of [false, true, false, true]) {
-      await userEvent.click(componentCard);
-      await expect(componentCard).toHaveAttribute(&#39;aria-pressed&#39;, String(selected));
-      await expect(componentCard.hasAttribute(&#39;data-success&#39;)).toBe(selected);
-      await expect(Boolean(componentCard.querySelector(&#39;.tp-success-badge&#39;))).toBe(selected);
-      await expect(Boolean(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;))).toBe(selected);
+      await userEvent.click(greetingCard);
+      await expect(greetingCard).toHaveAttribute(&#39;aria-pressed&#39;, String(selected));
+      await expect(greetingCard.hasAttribute(&#39;data-success&#39;)).toBe(selected);
+      await expect(Boolean(greetingCard.querySelector(&#39;.tp-success-badge&#39;))).toBe(selected);
+      await expect(Boolean(dialog.querySelector(&#39;.tp-right [data-target=&quot;greeting&quot;]&#39;))).toBe(selected);
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;)).not.toBeNull();
       const mergeSection = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;]&#39;);
       const radios = within(mergeSection).getAllByRole(&#39;radio&#39;);
       const unrelatedRadios = within(dialog.querySelector(&#39;.tp-section[data-target=&quot;company-name&quot;]&#39;)).getAllByRole(&#39;radio&#39;);
@@ -48173,7 +48202,7 @@ export const DesignedTemplatePreview = {
           await expect(radios.map((radio) =&gt; radio.checked)).toEqual(selection);
         }
         await userEvent.hover(mergeSection.querySelector(&#39;.tp-merge-field-tooltip&#39;));
-        await expect(page.getByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Conditions for the merge field cannot be edited as the parent component &quot;Text component 1&quot; is not available.&#39;);
+        await expect(page.getByRole(&#39;tooltip&#39;)).toHaveTextContent(&#39;Conditions for the merge field cannot be edited as the parent component &quot;Greeting&quot; is not available.&#39;);
         await expect(page.getByRole(&#39;tooltip&#39;)).toHaveClass(&#39;tooltip-white&#39;);
         await expect(dialog.querySelector(&#39;.tp-panels&#39;)).not.toHaveAttribute(&#39;data-highlight&#39;, &#39;last-name&#39;);
         await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;)).toBeNull();
@@ -48264,9 +48293,7 @@ export const DesignedTemplatePreview = {
     const card = dialog.querySelector(&#39;.tp-section[data-target=&quot;last-name&quot;] .tp-card:not([data-selected])&#39;);
     const target = dialog.querySelector(&#39;.tp-target[data-target=&quot;last-name&quot;]&#39;);
     for (const condition of dialog.querySelectorAll(&#39;.tp-card:has(.radio-circle)&#39;)) {
-      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(
-        condition.hasAttribute(&#39;data-selected&#39;) ? &#39;visible&#39; : &#39;hidden&#39;,
-      );
+      await expect(getComputedStyle(condition.querySelector(&#39;.radio-circle&#39;)).visibility).toBe(&#39;visible&#39;);
     }
     const selectedBorder = getComputedStyle(selectedCard).borderColor;
     const selectedBackground = getComputedStyle(selectedCard).backgroundColor;
@@ -48312,6 +48339,19 @@ export const DesignedTemplatePreview = {
     for (const device of [&#39;Desktop&#39;, &#39;Mobile&#39;]) {
       await userEvent.click(page.getByRole(&#39;tab&#39;, { name: device, exact: true }));
       await waitFor(() =&gt; expect(dialog.querySelector(&#39;.tp-device-panel&#39;).getAnimations({ subtree: true }).some((animation) =&gt; animation.playState === &#39;running&#39;)).toBe(false));
+      // Full-component highlights reach the email edges; merge fields stay inline.
+      const emailBounds = dialog.querySelector(&#39;.tp-email-content&#39;).getBoundingClientRect();
+      for (const name of [&#39;greeting&#39;, &#39;component&#39;, &#39;table&#39;, &#39;company-name&#39;]) {
+        const bounds = dialog.querySelector(`.tp-right .tp-target[data-target=&quot;${name}&quot;]`).getBoundingClientRect();
+        await expect(Math.abs(bounds.left - emailBounds.left)).toBeLessThan(1);
+        await expect(Math.abs(bounds.right - emailBounds.right)).toBeLessThan(1);
+      }
+      const mergeBounds = dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;).getBoundingClientRect();
+      await expect(mergeBounds.width).toBeLessThan(emailBounds.width);
+      await userEvent.click(greetingCard);
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;greeting&quot;]&#39;)).toBeNull();
+      await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;last-name&quot;]&#39;)).toBeNull();
+      await userEvent.click(greetingCard);
       // Green-card visibility stays synchronized across both device previews.
       await userEvent.click(componentCard);
       await expect(dialog.querySelector(&#39;.tp-right [data-target=&quot;component&quot;]&#39;)).toBeNull();
@@ -48342,7 +48382,9 @@ export const DesignedTemplatePreview = {
           await expect(getComputedStyle(shape).strokeWidth).toBe(&#39;1.5px&#39;);
           await expect(getComputedStyle(shape).vectorEffect).toBe(&#39;non-scaling-stroke&#39;);
         }
-        destination.scrollIntoView({ block: &#39;center&#39;, behavior: &#39;instant&#39; });
+        // Even off-screen destinations must keep their locator available.
+        rightPanel.scrollTop = destination.offsetTop &lt; rightPanel.scrollHeight / 2
+          ? rightPanel.scrollHeight : 0;
         await waitFor(() =&gt; expect(section).toHaveAttribute(&#39;data-preview-visible&#39;));
         heading.focus();
         await expect(getComputedStyle(previewIcon).visibility).toBe(&#39;visible&#39;);
@@ -48495,24 +48537,22 @@ function PreviewTable({ row, column }) {
 }
 
 // Mobile uses flowing email content rather than scaling down a desktop screenshot.
-function MobilePreview({ componentSelected, tableSelection }) {
+function MobilePreview({ greetingSelected, componentSelected, tableSelection }) {
   return (
     &lt;article className=&quot;tp-mobile-email&quot;&gt;
         &lt;div className=&quot;tp-mobile-art&quot;&gt;&lt;img src={asset(&#39;holidays-email.png&#39;)} alt=&quot;Snowman in a winter landscape&quot; /&gt;&lt;/div&gt;
-        &lt;EmailContent mobile componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
+        &lt;EmailContent mobile greetingSelected={greetingSelected} componentSelected={componentSelected} tableSelection={tableSelection} /&gt;
         &lt;PreviewAttachments /&gt;
     &lt;/article&gt;
   );
 }
 
-function EmailContent({ mobile = false, componentSelected, tableSelection }) {
+function EmailContent({ mobile = false, greetingSelected, componentSelected, tableSelection }) {
   return (
         &lt;div className=&quot;tp-mobile-content tp-email-content&quot;&gt;
           {mobile &amp;&amp; &lt;h2&gt;Happy Holidays&lt;/h2&gt;}
-          {componentSelected &amp;&amp; &lt;&gt;
-            &lt;p className=&quot;tp-target&quot; data-target=&quot;last-name&quot;&gt;{&#39;Dear ${leads.lastname},&#39;}&lt;/p&gt;
-            &lt;p className=&quot;tp-target&quot; data-target=&quot;component&quot;&gt;During this holiday season, our thoughts turn gratefully to those who have made our success possible. It is in this spirit that we say thank you and best wishes for the holidays and New Year.&lt;/p&gt;
-          &lt;/&gt;}
+          {greetingSelected &amp;&amp; &lt;p className=&quot;tp-target tp-email-greeting&quot; data-target=&quot;greeting&quot;&gt;Dear &lt;span className=&quot;tp-target&quot; data-target=&quot;last-name&quot;&gt;{&#39;${leads.lastname}&#39;}&lt;/span&gt;,&lt;/p&gt;}
+          {componentSelected &amp;&amp; &lt;p className=&quot;tp-target&quot; data-target=&quot;component&quot;&gt;During this holiday season, our thoughts turn gratefully to those who have made our success possible. It is in this spirit that we say thank you and best wishes for the holidays and New Year.&lt;/p&gt;}
           &lt;p&gt;As a special thank you, we’ve attached a coupon for a Christmas present from us. Happy Holidays!&lt;/p&gt;
           {tableSelection.table &amp;&amp; &lt;PreviewTable row={tableSelection.row} column={tableSelection.column} /&gt;}
           &lt;div className=&quot;tp-email-cta&quot; role=&quot;img&quot; aria-label=&quot;More Offers button in email template&quot; /&gt;
