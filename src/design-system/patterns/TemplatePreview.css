@@ -96,7 +96,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 30px;
+  gap: 0;
   min-height: 0;
   padding: 0 var(--tp-panel-inset) var(--tp-panel-inset);
   overflow-y: auto;
@@ -107,6 +107,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Keep spacing inside the sticky boundary so the next heading takes over
+   without an empty strip between floating section headings. */
+.tp-section:not(:last-child) > .tp-cards {
+  margin-bottom: var(--ds-space-6, 24px);
 }
 
 .tp-section:first-child {
@@ -223,6 +229,7 @@
   border-color: var(--ds-border-strong);
 }
 
+.tp-panels[data-highlight="greeting"] .tp-target[data-target="greeting"],
 .tp-panels[data-highlight="last-name"] .tp-target[data-target="last-name"],
 .tp-panels[data-highlight="component"] .tp-target[data-target="component"],
 .tp-panels[data-highlight="company-name"] .tp-target[data-target="company-name"],
@@ -232,6 +239,7 @@
   outline-offset: -1px;
 }
 
+.tp-panels[data-highlight="greeting"] .tp-target[data-target="greeting"],
 .tp-panels[data-highlight="component"] .tp-target[data-target="component"] {
   background: color-mix(in srgb, var(--tp-success-border) 12%, transparent);
   outline-color: var(--tp-success-border);
@@ -348,10 +356,6 @@ button.tp-card { text-align: start; }
 .tp-card:disabled .tp-card-head,
 .tp-merge-field-cards:disabled .tp-card > * {
   opacity: 0.65;
-}
-
-.tp-card:not([data-selected]) .radio-circle {
-  visibility: hidden;
 }
 
 .tp-card .radio-label-text {
@@ -513,7 +517,16 @@ button.tp-card { text-align: start; }
   line-height: var(--ds-line-height-normal, 1.5);
 }
 .tp-preview .tp-email-content { text-align: center; }
-.tp-preview .tp-email-content > [data-target="last-name"] { text-align: start; }
+.tp-email-content > .tp-target {
+  margin-inline: calc(-1 * var(--ds-space-6, 24px));
+  padding-inline: var(--ds-space-6, 24px);
+  border-radius: 0;
+}
+.tp-email-content > .tp-preview-table {
+  padding-inline: calc(var(--ds-space-6, 24px) + var(--ds-space-5, 20px));
+}
+.tp-email-content > .tp-email-greeting { text-align: start; }
+.tp-email-greeting > .tp-target { display: inline-block; }
 .tp-email-artwork .tp-preview-image { inset: 0; width: 100%; height: 100%; }
 .tp-preview[data-designed] .tp-preview-image { height: 100%; }
 .tp-email-artwork .tp-dear { left: 8%; top: 51%; font-size: var(--ds-font-size-base); }
